@@ -99,14 +99,12 @@ export default function App() {
 
   const tabs = [
     { id: 'legendary', label: 'Legendary pets', sub: '32 pets + 6 Higher Forms' },
-    { id: 'epic', label: 'Epic pets', sub: '11 pets' },
-    { id: 'rare', label: 'Rare pets', sub: '17 pets' },
-    { id: 'items-legendary', label: 'Legendary items', sub: '38 Legendary + 2 Uber' },
-    { id: 'items-epic', label: 'Epic items', sub: '28 items' },
-    { id: 'items-rare', label: 'Rare items', sub: '28 items' },
-    { id: 'items-other', label: 'Other items', sub: 'Common · Unclassified' },
+    { id: 'epic-rare', label: 'Epic & Rare pets', sub: '28 pets' },
+    { id: 'items-legendary', label: 'Legendary items', sub: '54 Legendary + 7 Uber' },
+    { id: 'items-epic-rare', label: 'Epic & Rare items', sub: '56 items' },
+    { id: 'items-other', label: 'Other items', sub: '10 Common items' },
   ]
-  const ITEM_TABS = ['items-legendary', 'items-epic', 'items-rare', 'items-other']
+  const ITEM_TABS = ['items-legendary', 'items-epic-rare', 'items-other']
 
   useEffect(() => {
     if (!supabase) return
@@ -181,8 +179,7 @@ export default function App() {
     if (ITEM_TABS.includes(tab)) {
       if (entry.category !== 'item') return false
       if (tab === 'items-legendary' && !['Legendary', 'Uber'].includes(entry.rarity)) return false
-      if (tab === 'items-epic' && entry.rarity !== 'Epic') return false
-      if (tab === 'items-rare' && entry.rarity !== 'Rare') return false
+      if (tab === 'items-epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
       if (tab === 'items-other' && ['Legendary', 'Epic', 'Rare', 'Uber'].includes(entry.rarity)) return false
       const isDungeon = !!entry.item_slot
       if (collectionFilter === 'garden' && isDungeon) return false
@@ -191,8 +188,7 @@ export default function App() {
       if (slotFilter !== 'all' && entry.item_slot !== slotFilter) return false
     } else if (entry.category !== 'pet') return false
     else if (tab === 'legendary' && !(entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form'))) return false
-    else if (tab === 'epic' && entry.rarity !== 'Epic') return false
-    else if (tab === 'rare' && entry.rarity !== 'Rare') return false
+    else if (tab === 'epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
     return entry.name.toLowerCase().includes(search.toLowerCase())
       && (tierFilter === 'all' || communityTier(entry.id) === tierFilter)
     })
