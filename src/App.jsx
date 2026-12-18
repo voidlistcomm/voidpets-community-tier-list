@@ -125,6 +125,10 @@ const fmtDate = (iso) => {
 
 export default function App() {
   const [tab, setTab] = useState('legendary')
+  // Top-level Pets / Items switch. `tab` is the rarity sub-tab within
+  // the current section: pets = 'legendary' | 'epic-rare',
+  // items = 'items-legendary' | 'items-epic-rare'.
+  const [section, setSection] = useState('pets')
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
@@ -168,12 +172,25 @@ export default function App() {
   const [floorSource, setFloorSource] = useState('') // 'db' | 'local' | ''
   const [profilesByUser, setProfilesByUser] = useState({})
 
-  const tabs = [
+  const PET_TABS = [
     { id: 'legendary', label: 'Legendary pets', sub: '32 pets + 6 Higher Forms' },
     { id: 'epic-rare', label: 'Epic & Rare pets', sub: '28 pets' },
+  ]
+  const ITEM_TABS_LIST = [
     { id: 'items-legendary', label: 'Legendary items', sub: '57 Legendary + 7 Uber' },
     { id: 'items-epic-rare', label: 'Epic & Rare items', sub: '56 items' },
   ]
+  // Only the current section's rarity tabs are shown; the Pets / Items
+  // switch (below) is what moves between the two lists.
+  const tabs = section === 'pets' ? PET_TABS : ITEM_TABS_LIST
+  const switchSection = (next) => {
+    if (next === section) return
+    setSection(next)
+    setTab(next === 'pets' ? 'legendary' : 'items-legendary')
+    setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
+    if (next === 'items') setClassFilter('all')
+    // Search text is kept across the switch.
+  }
   const ITEM_TABS = ['items-legendary', 'items-epic-rare']
 
   useEffect(() => {
@@ -503,7 +520,26 @@ export default function App() {
             <div className="live-pill"><i /> COMMUNITY BOARD</div>
           </div>
 
-          {!ITEM_TABS.includes(tab) && (
+          <div className="section-switch" role="group" aria-label="Choose pets or items">
+            <button
+              type="button"
+              className={section === 'pets' ? 'active' : ''}
+              aria-pressed={section === 'pets'}
+              onClick={() => switchSection('pets')}
+            >
+              <span>Pets</span><small>60 species · 6 Higher Forms</small>
+            </button>
+            <button
+              type="button"
+              className={section === 'items' ? 'active' : ''}
+              aria-pressed={section === 'items'}
+              onClick={() => switchSection('items')}
+            >
+              <span>Items</span><small>120 catalogued items</small>
+            </button>
+          </div>
+
+          {section === 'pets' && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
               <span>CLASS</span>
               {['all', 'tank', 'support', 'healer', 'attacker'].map((c) => (
