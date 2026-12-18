@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://voidpets-community-tier-list-woad.vercel.app/sitemap.xml
