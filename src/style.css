@@ -45,3 +45,28 @@
 .section-switch button.active{background:#2d4737;color:#fff;box-shadow:0 3px 0 #1a2b1f}
 .section-switch button.active small{color:#c7d1ba}
 @media(max-width:700px){.section-switch{gap:8px;margin-bottom:18px}.section-switch button{padding:12px 14px}.section-switch button span{font-size:14px}}
+
+/* --- My Collection (Dec 18, 2026) --- */
+.collection-btn{border:2px solid #2d4737;background:#f7f4eb;color:#2d4737;padding:10px 16px;border-radius:999px;font:800 12px DM Sans;letter-spacing:.05em;cursor:pointer}
+.collection-btn:hover{background:#e8eadf}
+.collection-count{display:inline-block;background:#2d4737;color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:11px}
+.owned-toggle{border:2px solid #2d4737;background:#f7f4eb;color:#2d4737;padding:9px 14px;border-radius:999px;font:800 11px DM Sans;letter-spacing:.05em;cursor:pointer;white-space:nowrap}
+.owned-toggle.active{background:#2d4737;color:#fff;box-shadow:0 2px 0 #1a2b1f}
+.own-toggle{display:block;margin:4px 0 10px;border:2px solid #2d4737;background:#f7f4eb;color:#2d4737;padding:9px 16px;border-radius:999px;font:800 12px DM Sans;cursor:pointer}
+.own-toggle.active{background:#2d4737;color:#fff}
+.entry-chip.owned{border-color:#8da17a;background:#f2f4ea}
+.owned-mark{color:#2d4737;font-weight:800}
+.text-btn.inline{display:inline;margin:0 0 0 6px;font-weight:700}
+.collection-modal{width:min(100%,640px)}
+.collection-search{max-width:none;margin:14px 0 6px}
+.collection-switch button{max-width:none}
+.collection-list{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}
+.collection-row{display:flex;align-items:center;gap:10px;border:1px solid #e1e0d6;background:#fffdf7;padding:7px 10px;cursor:pointer;font-size:12px;color:#435345}
+.collection-row.owned{border-color:#8da17a;background:#f2f4ea}
+.collection-row input{width:16px;height:16px;accent-color:#2d4737;flex-shrink:0}
+.collection-row img{width:30px;height:30px;object-fit:contain;background:#f0efe6;border-radius:2px;flex-shrink:0}
+.collection-row .collection-name{font-weight:700}
+.collection-row small{margin-left:auto;font-size:10px;color:#9a9d91;text-align:right}
+.collection-actions{display:flex;align-items:center;gap:16px;margin-top:18px}
+.collection-actions .text-btn{margin:0}
+@media(max-width:700px){.collection-btn{padding:9px 12px;font-size:11px}.owned-toggle{flex-basis:100%}.collection-row small{display:none}}

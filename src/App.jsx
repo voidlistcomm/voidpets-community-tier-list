@@ -150,6 +150,37 @@ export default function App() {
   const CLASS_ROLES = { tank: ['Tank'], support: ['Support'], healer: ['Healer'], attacker: ['Fighter'] }
   const CLASS_LABELS = { all: 'All classes', tank: 'Tank', support: 'Support', healer: 'Healer', attacker: 'Attacker' }
   const classMatches = (entry) => classFilter === 'all' || (CLASS_ROLES[classFilter] || []).includes(entry.role)
+  // --- My Collection -------------------------------------------------
+  // What the visitor owns, stored on this device only (localStorage).
+  // No sign-in needed; no new Supabase table in this step — if the user
+  // is signed in, a future step could sync this set to Supabase
+  // (e.g. a `user_collection` table), but localStorage is the store now.
+  const COLLECTION_STORAGE_KEY = 'voidpets-my-collection'
+  const loadCollection = () => {
+    try {
+      const raw = window.localStorage.getItem(COLLECTION_STORAGE_KEY)
+      const arr = raw ? JSON.parse(raw) : []
+      return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === 'string') : [])
+    } catch { return new Set() }
+  }
+  const [owned, setOwned] = useState(loadCollection)
+  const [ownedOnly, setOwnedOnly] = useState(false)
+  const [collectionOpen, setCollectionOpen] = useState(false)
+  const [collectionSearch, setCollectionSearch] = useState('')
+  const [collectionSection, setCollectionSection] = useState('pets')
+  const toggleOwned = (id) => {
+    setOwned((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id); else next.add(id)
+      try { window.localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify([...next])) } catch {}
+      return next
+    })
+  }
+  const isOwned = (id) => owned.has(id)
+  const ownedPetCount = entries.filter((e) => e.category === 'pet' && owned.has(e.id)).length
+  const ownedItemCount = entries.filter((e) => e.category === 'item' && owned.has(e.id)).length
+  const ownedHfCount = HIGHER_FORM_SLUGS.filter((slug) => owned.has(`${slug}-higher-form`)).length
+  const ownedTotal = owned.size
   const [votes, setVotes] = useState([])
   const [descriptions, setDescriptions] = useState([])
   const [authMode, setAuthMode] = useState('signin')
@@ -357,12 +388,32 @@ export default function App() {
     else if (classView) { if (!classMatches(entry)) return false }
     else if (tab === 'legendary' && !(entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form'))) return false
     else if (tab === 'epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
+    if (ownedOnly && !owned.has(entry.id)) return false
     return entry.name.toLowerCase().includes(search.toLowerCase())
       && (tierFilter === 'all' || communityTier(entry.id) === tierFilter)
     })
-  }, [entries, tab, search, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, user])
+  }, [entries, tab, search, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, user, owned, ownedOnly])
 
   const tierRows = TIERS.map((t) => ({ tier: t, entries: visible.filter((e) => communityTier(e.id) === t) }))
+  // Full roster for the collection picker: base entries plus the 6
+  // Higher Form entries (same synthetic ids as the tier board uses).
+  const collectionEntries = useMemo(() => entries.flatMap((entry) =>
+    entry.category === 'pet' && hasHigherForm(entry) && !entry.id.endsWith('-higher-form')
+      ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber',
+          summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
+          image_url: entry.higher_form_image_url || `/items/hf-${entry.id}.png`,
+          passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
+          skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
+      : [entry]), [entries])
+  const collectionFiltered = collectionEntries.filter((e) =>
+    (collectionSection === 'pets' ? e.category === 'pet' : e.category === 'item') &&
+    e.name.toLowerCase().includes(collectionSearch.toLowerCase()))
+  const collectionGroups = collectionSection === 'pets'
+    ? [{ label: 'Legendary pets', list: collectionFiltered.filter((e) => e.rarity === 'Legendary') },
+       { label: 'Higher Forms', list: collectionFiltered.filter((e) => e.rarity === 'Uber') },
+       { label: 'Epic & Rare pets', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
+    : [{ label: 'Legendary & Uber items', list: collectionFiltered.filter((e) => ['Legendary', 'Uber'].includes(e.rarity)) },
+       { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
   const itemRarities = [...new Set(entries.filter((e) => e.category === 'item').map((e) => e.rarity).filter(Boolean))].sort()
   const itemSlots = [...new Set(entries.filter((e) => e.category === 'item').map((e) => e.item_slot).filter(Boolean))].sort()
 
@@ -478,6 +529,9 @@ export default function App() {
               {floorSource === 'local' && floorInput && <span className="floor-local-note" title="Saved on this device only until the profiles table is set up">this device only</span>}
             </label>
           )}
+          <button className="collection-btn" onClick={() => setCollectionOpen(true)} title="Pick the pets and items you own, then filter the tier list to just those">
+            My Collection {ownedTotal > 0 && <span className="collection-count">{ownedTotal}</span>}
+          </button>
           <button className="account-btn" onClick={() => user ? signOut() : setAuthOpen(true)}>
             {user ? 'Sign out' : 'Sign in'} <span>↗</span>
           </button>
@@ -598,12 +652,19 @@ export default function App() {
                 </div>
               </>
             )}
+            <button type="button" className={ownedOnly ? 'owned-toggle active' : 'owned-toggle'} aria-pressed={ownedOnly}
+              onClick={() => setOwnedOnly(!ownedOnly)} title="Show only the pets and items you own">
+              {ownedOnly ? '✓ Only mine' : 'Only mine'}
+            </button>
             <span className="result-count">{visible.length} ENTRIES</span>
           </div>
 
           {loading && <p className="muted">Loading the field guide…</p>}
           {!loading && classView && (
             <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms. Tap {CLASS_LABELS[classFilter]} again or All to go back to the rarity tabs.</p>
+          )}
+          {!loading && ownedOnly && (
+            <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 120 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={() => setCollectionOpen(true)}>Edit my collection</button></p>
           )}
           {!loading && dataSource === 'bundled' && (
             <p className="muted">Roster, artwork, stats and skills come from the bundled catalogue. Community votes and field notes live in the database.</p>
@@ -619,7 +680,8 @@ export default function App() {
                 <div className="tier-label" style={{ background: TIER_COLORS[row.tier] }}><b>{row.tier}</b><small>TIER</small></div>
                 <div className="tier-content">
                   {row.entries.length ? row.entries.map((entry) => (
-                    <button key={entry.id} className="entry-chip" onClick={() => { setSelected(entry); setToast('') }}>
+                    <button key={entry.id} className={isOwned(entry.id) ? 'entry-chip owned' : 'entry-chip'} onClick={() => { setSelected(entry); setToast('') }}>
+                      {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
                       {entry.image_url
                         ? <img className="chip-image" src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                         : <span className="chip-symbol">{entry.category === 'item' ? '✧' : '✿'}</span>}
@@ -666,6 +728,9 @@ export default function App() {
             <h2>{selected.name}</h2>
             <p className="muted">{selected.summary || 'No official entry description has been added yet.'}</p>
             {selected.rarity && <p className="muted">Rarity: <b>{selected.rarity}</b></p>}
+            <button type="button" className={isOwned(selected.id) ? 'own-toggle active' : 'own-toggle'} aria-pressed={isOwned(selected.id)} onClick={() => toggleOwned(selected.id)}>
+              {isOwned(selected.id) ? '✓ I own this' : 'I own this'}
+            </button>
             {hasHigherForm(selected) && selected.category === 'pet' && (
               <p className="muted">Higher Form available — Uber variant, {HIGHER_FORM_DUST.toLocaleString()} Vivid Dust.</p>
             )}
@@ -752,6 +817,47 @@ export default function App() {
               {TIERS.map((t) => (
                 <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)}>{t}</button>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {collectionOpen && (
+        <div className="overlay" onClick={() => setCollectionOpen(false)}>
+          <div className="modal collection-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="close" onClick={() => setCollectionOpen(false)}>×</button>
+            <div className="eyebrow">YOUR ROSTER</div>
+            <h2>My <em>Collection</em></h2>
+            <p className="muted">Tick what you own, then turn on “Only mine” on the tier list to see the ranking based on what you have. Saved on this device — no sign-in needed.</p>
+            <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 120 items.</b></p>
+            <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
+              <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
+              <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 120 owned</small></button>
+            </div>
+            <label className="searchbox collection-search"><span>⌕</span>
+              <input value={collectionSearch} onChange={(e) => setCollectionSearch(e.target.value)} placeholder="Search your collection..." />
+            </label>
+            {collectionGroups.map((g) => g.list.length > 0 && (
+              <div key={g.label}>
+                <div className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</div>
+                <div className="collection-list">
+                  {g.list.map((e) => (
+                    <label key={e.id} className={isOwned(e.id) ? 'collection-row owned' : 'collection-row'}>
+                      <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} />
+                      {e.image_url
+                        ? <img src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                        : <span className="chip-symbol">{e.category === 'item' ? '✧' : '✿'}</span>}
+                      <span className="collection-name">{e.name}</span>
+                      <small>{e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''} · Tier {communityTier(e.id)}</small>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
+            <div className="collection-actions">
+              <button type="button" className="primary-btn" onClick={() => { setCollectionOpen(false); setOwnedOnly(true) }}>Show my ranking ↗</button>
+              <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
             </div>
           </div>
         </div>
