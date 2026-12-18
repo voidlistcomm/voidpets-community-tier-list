@@ -138,6 +138,14 @@ export default function App() {
   const [rarityFilter, setRarityFilter] = useState('all')
   const [slotFilter, setSlotFilter] = useState('all')
   const [collectionFilter, setCollectionFilter] = useState('all')
+  // Class/role filter (pets only). UI labels vs data roles:
+  //   Attacker = Fighter, Support = Support + Healer (healers are the
+  //   support class in-game), Tank = Tank. When a class is selected the
+  //   pet board mixes all rarities (see `visible` below).
+  const [classFilter, setClassFilter] = useState('all')
+  const CLASS_ROLES = { tank: ['Tank'], support: ['Support', 'Healer'], attacker: ['Fighter'] }
+  const CLASS_LABELS = { all: 'All classes', tank: 'Tank', support: 'Support', attacker: 'Attacker' }
+  const classMatches = (entry) => classFilter === 'all' || (CLASS_ROLES[classFilter] || []).includes(entry.role)
   const [votes, setVotes] = useState([])
   const [descriptions, setDescriptions] = useState([])
   const [authMode, setAuthMode] = useState('signin')
@@ -300,8 +308,11 @@ export default function App() {
 
   // In the Legendary tab, the 6 Higher Form species appear twice:
   // once as their base form, once as a separate "HigherForm X" entry.
+  // The same expansion applies in the mixed class view (below), so a
+  // Higher Form shows up in its class whatever pet tab is active.
+  const classView = classFilter !== 'all' && !ITEM_TABS.includes(tab)
   const visible = useMemo(() => {
-    const expanded = tab === 'legendary'
+    const expanded = (tab === 'legendary' || classView)
       ? entries.flatMap((entry) => entry.category === 'pet' && hasHigherForm(entry) && !entry.id.endsWith('-higher-form')
         ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', base_tier: HF_BASE_TIER[entry.id] || entry.base_tier || 'B', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
             // Higher Form art: cropped from the user's tier-list screenshot (35820_29_rtb7.png),
@@ -323,12 +334,16 @@ export default function App() {
       if (rarityFilter !== 'all' && entry.rarity !== rarityFilter) return false
       if (slotFilter !== 'all' && entry.item_slot !== slotFilter) return false
     } else if (entry.category !== 'pet') return false
+    // Class view: ignore the rarity tab — Tank/Support/Attacker pets of
+    // ALL rarities (Legendary, Epic, Rare, plus Higher Forms) are mixed
+    // together in the same tier rows. Otherwise the rarity tab applies.
+    else if (classView) { if (!classMatches(entry)) return false }
     else if (tab === 'legendary' && !(entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form'))) return false
     else if (tab === 'epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
     return entry.name.toLowerCase().includes(search.toLowerCase())
       && (tierFilter === 'all' || communityTier(entry.id) === tierFilter)
     })
-  }, [entries, tab, search, tierFilter, rarityFilter, slotFilter, collectionFilter, votes, user])
+  }, [entries, tab, search, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, user])
 
   const tierRows = TIERS.map((t) => ({ tier: t, entries: visible.filter((e) => communityTier(e.id) === t) }))
   const itemRarities = [...new Set(entries.filter((e) => e.category === 'item').map((e) => e.rarity).filter(Boolean))].sort()
@@ -488,9 +503,27 @@ export default function App() {
             <div className="live-pill"><i /> COMMUNITY BOARD</div>
           </div>
 
+          {!ITEM_TABS.includes(tab) && (
+            <div className="class-buttons" role="group" aria-label="Filter pets by class">
+              <span>CLASS</span>
+              {['all', 'tank', 'support', 'attacker'].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={classFilter === c ? 'active' : ''}
+                  aria-pressed={classFilter === c}
+                  title={c === 'support' ? 'Support and Healer pets' : c === 'attacker' ? 'Fighter pets' : c === 'all' ? 'Show all pets' : 'Tank pets'}
+                  onClick={() => setClassFilter(classFilter === c ? 'all' : c)}
+                >
+                  {c === 'all' ? 'All' : CLASS_LABELS[c]}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="tabs">
             {tabs.map((t) => (
-              <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { setTab(t.id); setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all') }}>
+              <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { setTab(t.id); setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all'); if (ITEM_TABS.includes(t.id)) setClassFilter('all') }}>
                 <span>{t.label}</span><small>{t.sub}</small>
               </button>
             ))}
@@ -533,6 +566,9 @@ export default function App() {
           </div>
 
           {loading && <p className="muted">Loading the field guide…</p>}
+          {!loading && classView && (
+            <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms. Tap {CLASS_LABELS[classFilter]} again or All to go back to the rarity tabs.</p>
+          )}
           {!loading && dataSource === 'bundled' && (
             <p className="muted">Roster, artwork, stats and skills come from the bundled catalogue. Community votes and field notes live in the database.</p>
           )}
