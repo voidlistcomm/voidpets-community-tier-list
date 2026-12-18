@@ -99,7 +99,7 @@
       },
       {
         "name": "Sabotage",
-        "damage": null,
+        "damage": 69,
         "cooldown": 4,
         "effect": "Attack an enemy. Reduce their defense by 30% for 2 turns. Enables Rip to Shreds."
       },
@@ -135,28 +135,28 @@
     "rarity": "Legendary",
     "element": "Earth",
     "role": "Fighter",
-    "stamina": null,
-    "attack": null,
-    "defense": null,
-    "speed": null,
-    "crit": null,
+    "stamina": 44,
+    "attack": 76,
+    "defense": 53,
+    "speed": 45,
+    "crit": 5,
     "passive": "Relentless Assault — Rancor gains increased attack for 1 turn at the start of battle. Additionally, whenever Rancor deals more than 50% (10% for bosses) of an enemy's max health with a skill, that skill does not go on cooldown and Rancor gains increased attack for 1 turn.",
     "skills": [
       {
         "name": "Pincer Strike",
-        "damage": null,
+        "damage": 21,
         "cooldown": null,
         "effect": "Attack an enemy. Hits 2 times."
       },
       {
         "name": "Impaling Stab",
-        "damage": null,
+        "damage": 75,
         "cooldown": 3,
         "effect": "Attack an enemy. Ignores 30% of defense plus an additional 10% defense per debuff on the target."
       },
       {
         "name": "Barbed Whirl",
-        "damage": null,
+        "damage": 42,
         "cooldown": 3,
         "effect": "Attack all enemies. Hits enemies with at least one debuff an additional time."
       }
@@ -174,16 +174,16 @@
     "rarity": "Legendary",
     "element": "Fire",
     "role": "Support",
-    "stamina": null,
-    "attack": null,
-    "defense": null,
-    "speed": null,
-    "crit": null,
+    "stamina": 57,
+    "attack": 64,
+    "defense": 36,
+    "speed": 49,
+    "crit": 5,
     "passive": "Trailblazer — Dauntless and its allies deal 25% increased damage to enemies with a burn debuff.",
     "skills": [
       {
         "name": "Flare",
-        "damage": null,
+        "damage": 36,
         "cooldown": null,
         "effect": "Attack an enemy. Apply a burn for 25% of the damage dealt."
       },
@@ -195,7 +195,7 @@
       },
       {
         "name": "Mass Ignition",
-        "damage": null,
+        "damage": 48,
         "cooldown": 3,
         "effect": "Increase all allies' attack for 2 turns. Then attack all enemies and apply a burn for 50% of the damage dealt."
       }
