@@ -53,6 +53,11 @@ const bundledEntries = catalogue.map((x) => ({
 }))
 
 const shortId = (id) => (id ? `…${String(id).slice(-6)}` : 'anonymous')
+// Show just the stat names for items with no published numbers
+// ("Stat types: Speed (no numeric values…)" -> "Speed").
+const cleanStatEffects = (s) => typeof s === 'string'
+  ? s.replace(/^Stat types:\s*/, '').replace(/\s*\(no numeric values published in sources checked\)\s*$/, '').trim()
+  : s
 const fmtDate = (iso) => {
   try { return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) } catch { return '' }
 }
@@ -460,7 +465,7 @@ export default function App() {
                 <p className="muted">Stage V basic stats (Voidpet Dungeon wiki / NamuWiki).</p>
               </>
             )}
-            {selected.stat_effects && <p className="muted"><b>Equipment effects:</b> {selected.stat_effects}</p>}
+            {selected.stat_effects && <p className="muted"><b>Equipment effects:</b> {cleanStatEffects(selected.stat_effects)}</p>}
             {selected.passive && (
               <>
                 <div className="detail-heading">PASSIVE ABILITY</div>
