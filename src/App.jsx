@@ -139,12 +139,12 @@ export default function App() {
   const [slotFilter, setSlotFilter] = useState('all')
   const [collectionFilter, setCollectionFilter] = useState('all')
   // Class/role filter (pets only). UI labels vs data roles:
-  //   Attacker = Fighter, Support = Support + Healer (healers are the
-  //   support class in-game), Tank = Tank. When a class is selected the
-  //   pet board mixes all rarities (see `visible` below).
+  //   Attacker = Fighter, Support = Support only, Healer = Healer only,
+  //   Tank = Tank. When a class is selected the pet board mixes all
+  //   rarities (see `visible` below).
   const [classFilter, setClassFilter] = useState('all')
-  const CLASS_ROLES = { tank: ['Tank'], support: ['Support', 'Healer'], attacker: ['Fighter'] }
-  const CLASS_LABELS = { all: 'All classes', tank: 'Tank', support: 'Support', attacker: 'Attacker' }
+  const CLASS_ROLES = { tank: ['Tank'], support: ['Support'], healer: ['Healer'], attacker: ['Fighter'] }
+  const CLASS_LABELS = { all: 'All classes', tank: 'Tank', support: 'Support', healer: 'Healer', attacker: 'Attacker' }
   const classMatches = (entry) => classFilter === 'all' || (CLASS_ROLES[classFilter] || []).includes(entry.role)
   const [votes, setVotes] = useState([])
   const [descriptions, setDescriptions] = useState([])
@@ -334,7 +334,7 @@ export default function App() {
       if (rarityFilter !== 'all' && entry.rarity !== rarityFilter) return false
       if (slotFilter !== 'all' && entry.item_slot !== slotFilter) return false
     } else if (entry.category !== 'pet') return false
-    // Class view: ignore the rarity tab — Tank/Support/Attacker pets of
+    // Class view: ignore the rarity tab — Tank/Support/Attacker/Healer pets of
     // ALL rarities (Legendary, Epic, Rare, plus Higher Forms) are mixed
     // together in the same tier rows. Otherwise the rarity tab applies.
     else if (classView) { if (!classMatches(entry)) return false }
@@ -506,13 +506,13 @@ export default function App() {
           {!ITEM_TABS.includes(tab) && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
               <span>CLASS</span>
-              {['all', 'tank', 'support', 'attacker'].map((c) => (
+              {['all', 'tank', 'support', 'healer', 'attacker'].map((c) => (
                 <button
                   key={c}
                   type="button"
                   className={classFilter === c ? 'active' : ''}
                   aria-pressed={classFilter === c}
-                  title={c === 'support' ? 'Support and Healer pets' : c === 'attacker' ? 'Fighter pets' : c === 'all' ? 'Show all pets' : 'Tank pets'}
+                  title={c === 'support' ? 'Support pets' : c === 'healer' ? 'Healer pets' : c === 'attacker' ? 'Fighter pets' : c === 'all' ? 'Show all pets' : 'Tank pets'}
                   onClick={() => setClassFilter(classFilter === c ? 'all' : c)}
                 >
                   {c === 'all' ? 'All' : CLASS_LABELS[c]}
