@@ -70,7 +70,7 @@ const isPopulated = (rows) =>
   Array.isArray(rows) && rows.some((x) => x.category === 'pet' && x.image_url)
 
 export default function App() {
-  const [tab, setTab] = useState('higher')
+  const [tab, setTab] = useState('legendary')
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
@@ -98,8 +98,7 @@ export default function App() {
   const [reporting, setReporting] = useState({})
 
   const tabs = [
-    { id: 'higher', label: 'Higher forms', sub: 'Legendary & evolved' },
-    { id: 'legendary', label: 'Legendary pets', sub: '26 pets' },
+    { id: 'legendary', label: 'Legendary pets', sub: '32 pets + 6 Higher Forms' },
     { id: 'epic', label: 'Epic pets', sub: '11 pets' },
     { id: 'rare', label: 'Rare pets', sub: '17 pets' },
     { id: 'items-legendary', label: 'Legendary items', sub: '38 items' },
@@ -170,7 +169,15 @@ export default function App() {
   const hasHigherForm = (entry) =>
     entry.has_higher_form === true || HIGHER_FORM_SLUGS.includes(entry.id)
 
-  const visible = useMemo(() => entries.filter((entry) => {
+  // In the Legendary tab, the 6 Higher Form species appear twice:
+  // once as their base form, once as a separate "HigherForm X" entry.
+  const visible = useMemo(() => {
+    const expanded = tab === 'legendary'
+      ? entries.flatMap((entry) => entry.category === 'pet' && hasHigherForm(entry) && !entry.id.endsWith('-higher-form')
+        ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.` }]
+        : [entry])
+      : entries
+    return expanded.filter((entry) => {
     if (ITEM_TABS.includes(tab)) {
       if (entry.category !== 'item') return false
       if (tab === 'items-legendary' && entry.rarity !== 'Legendary') return false
@@ -183,13 +190,13 @@ export default function App() {
       if (rarityFilter !== 'all' && entry.rarity !== rarityFilter) return false
       if (slotFilter !== 'all' && entry.item_slot !== slotFilter) return false
     } else if (entry.category !== 'pet') return false
-    else if (tab === 'higher' && !hasHigherForm(entry)) return false
-    else if (tab === 'legendary' && (hasHigherForm(entry) || entry.rarity !== 'Legendary')) return false
+    else if (tab === 'legendary' && !(entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form'))) return false
     else if (tab === 'epic' && entry.rarity !== 'Epic') return false
     else if (tab === 'rare' && entry.rarity !== 'Rare') return false
     return entry.name.toLowerCase().includes(search.toLowerCase())
       && (tierFilter === 'all' || communityTier(entry.id) === tierFilter)
-  }), [entries, tab, search, tierFilter, rarityFilter, slotFilter, collectionFilter, votes, user])
+    })
+  }, [entries, tab, search, tierFilter, rarityFilter, slotFilter, collectionFilter, votes, user])
 
   const tierRows = TIERS.map((t) => ({ tier: t, entries: visible.filter((e) => communityTier(e.id) === t) }))
   const itemRarities = [...new Set(entries.filter((e) => e.category === 'item').map((e) => e.rarity).filter(Boolean))].sort()
