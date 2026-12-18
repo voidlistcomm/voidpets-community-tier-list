@@ -161,9 +161,8 @@ export default function App() {
     { id: 'epic-rare', label: 'Epic & Rare pets', sub: '28 pets' },
     { id: 'items-legendary', label: 'Legendary items', sub: '57 Legendary + 7 Uber' },
     { id: 'items-epic-rare', label: 'Epic & Rare items', sub: '56 items' },
-    { id: 'items-other', label: 'Other items', sub: '10 Common items' },
   ]
-  const ITEM_TABS = ['items-legendary', 'items-epic-rare', 'items-other']
+  const ITEM_TABS = ['items-legendary', 'items-epic-rare']
 
   useEffect(() => {
     if (!supabase) return
@@ -242,7 +241,6 @@ export default function App() {
       if (entry.category !== 'item') return false
       if (tab === 'items-legendary' && !['Legendary', 'Uber'].includes(entry.rarity)) return false
       if (tab === 'items-epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
-      if (tab === 'items-other' && ['Legendary', 'Epic', 'Rare', 'Uber'].includes(entry.rarity)) return false
       const isDungeon = !!entry.item_slot
       if (collectionFilter === 'garden' && isDungeon) return false
       if (collectionFilter === 'dungeon' && !isDungeon) return false
