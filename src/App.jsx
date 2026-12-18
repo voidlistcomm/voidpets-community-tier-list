@@ -649,31 +649,6 @@ export default function App() {
       </header>
 
       <main>
-        <section className="hero">
-          <div className="hero-copy">
-            <div className="eyebrow"><span /> THE COMMUNITY COMPENDIUM</div>
-            <h1>Every feeling has<br /><em>a place in the wild.</em></h1>
-            <p>A living field guide to Voidpets, shaped by the people who know them best. Explore the roster, compare community rankings, and add your own observations.</p>
-            <div className="hero-actions">
-              <a className="primary-btn" href="#tier-list">Explore the tiers <span>↓</span></a>
-              <span className="roster-note">60 species · full Dungeon equipment index · community ranked</span>
-            </div>
-          </div>
-          <div className="hero-art">
-            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-            <div className="art-center"><span>✺</span><small>FIELD<br />NOTES<br />№ 001</small></div>
-            <div className="floating-tag tag-a">VOL. 01 / PETS</div>
-            <div className="floating-tag tag-b">A COMMUNITY ATLAS</div>
-          </div>
-        </section>
-
-        <section className="stats-strip">
-          <div><strong>60</strong><span>Known species</span></div>
-          <div><strong>300</strong><span>Evolution forms</span></div>
-          <div><strong>{entries.filter((e) => e.category === 'item').length}</strong><span>Catalogued items</span></div>
-          <div><strong>6</strong><span>Higher Forms</span></div>
-        </section>
-
         <section className="tier-section" id="tier-list">
           <div className="section-heading">
             <div>
