@@ -17,3 +17,13 @@
   .filter-wrap select{max-width:120px}
   .vote-buttons{flex-wrap:wrap}
 }
+.account-area{display:flex;align-items:center;gap:12px}
+.floor-control{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:.13em;color:#859078;font-weight:700}
+.floor-control input{width:56px;border:1px solid #deddd2;background:#fffdf7;padding:8px 7px;font:12px DM Sans;color:#354739;outline-color:#8fa17e}
+.floor-control input::-webkit-outer-spin-button,.floor-control input::-webkit-inner-spin-button{-webkit-appearance:none}
+.floor-control input{-moz-appearance:textfield;appearance:textfield}
+.floor-save{border:1px solid #d9ddcf;background:#e8eadf;color:#2e4838;padding:8px 10px;font:600 10px DM Sans;cursor:pointer}
+.floor-save:disabled{opacity:.45;cursor:default}
+.floor-local-note{font-size:8px;color:#a09f91;letter-spacing:.05em;font-weight:400}
+.floor-badge{display:inline-block;background:#2d4737;color:#fff;padding:2px 7px;border-radius:2px;font-size:9px;font-weight:700;letter-spacing:.08em}
+@media(max-width:700px){.floor-control span:first-child{display:none}.floor-control input{width:48px}}

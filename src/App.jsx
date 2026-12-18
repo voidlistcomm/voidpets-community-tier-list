@@ -30,7 +30,7 @@ import catalogue from './data/catalogue.json'
 // present) while the cleanup SQL (04/05/06) was never run. To change an
 // entry, edit catalogue.json and redeploy; do not edit the DB.
 // Supabase is used ONLY for community data: entry_votes,
-// entry_descriptions, and Auth. Those are read from it when available
+// entry_descriptions, profiles (floor), and Auth. Those are read from it when available
 // and, when writes fail, the app says so instead of crashing or
 // silently dropping the vote/note.
 // ---------------------------------------------------------------------------
@@ -146,6 +146,15 @@ export default function App() {
   const [editingDesc, setEditingDesc] = useState(null)
   const [editingText, setEditingText] = useState('')
   const [reporting, setReporting] = useState({})
+  // Profile floor (Voidpet Dungeon floor the signed-in user is on,
+  // 1-100, blank = not set). Stored in Supabase `profiles` when that
+  // table exists; falls back to localStorage on this device when it
+  // does not (SQL not run yet), so the control never breaks the app.
+  const [myFloor, setMyFloor] = useState('')
+  const [floorInput, setFloorInput] = useState('')
+  const [floorSaving, setFloorSaving] = useState(false)
+  const [floorSource, setFloorSource] = useState('') // 'db' | 'local' | ''
+  const [profilesByUser, setProfilesByUser] = useState({})
 
   const tabs = [
     { id: 'legendary', label: 'Legendary pets', sub: '32 pets + 6 Higher Forms' },
@@ -161,6 +170,65 @@ export default function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user || null))
     return () => subscription.unsubscribe()
   }, [])
+
+
+  // --- Profile floor -------------------------------------------------
+  const FLOOR_STORAGE_KEY = 'voidpets-my-floor'
+  const parseFloor = (v) => {
+    if (v === '' || v == null) return null
+    const n = Number(v)
+    return Number.isInteger(n) && n >= 1 && n <= 100 ? n : null
+  }
+  // Floor to show for a given author: their profile row if loaded,
+  // otherwise (for the signed-in user) the floor held locally.
+  const floorForUser = (userId) => {
+    if (userId && profilesByUser[userId] != null) return profilesByUser[userId]
+    if (user && userId === user.id && parseFloor(myFloor) != null) return parseFloor(myFloor)
+    return null
+  }
+  const loadMyFloor = async (u) => {
+    if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); return }
+    // Local copy first so the control shows something immediately.
+    let local = null
+    try { local = window.localStorage.getItem(FLOOR_STORAGE_KEY) } catch {}
+    if (parseFloor(local) != null) { setMyFloor(local); setFloorInput(local); setFloorSource('local') }
+    if (!supabase) return
+    try {
+      const { data, error } = await supabase.from('profiles').select('floor').eq('user_id', u.id).maybeSingle()
+      if (error) return // table missing / RLS: stay on the local copy
+      if (data && parseFloor(data.floor) != null) {
+        setMyFloor(String(data.floor)); setFloorInput(String(data.floor)); setFloorSource('db')
+        try { window.localStorage.setItem(FLOOR_STORAGE_KEY, String(data.floor)) } catch {}
+      } else if (parseFloor(local) != null) {
+        // Floor was set locally before the table existed: push it up.
+        await supabase.from('profiles').upsert({ user_id: u.id, floor: parseFloor(local), updated_at: new Date().toISOString() })
+        setFloorSource('db')
+      }
+    } catch { /* keep the local copy */ }
+  }
+  const saveFloor = async () => {
+    if (!user) { setToast('Sign in to set your floor.'); return }
+    const n = parseFloor(floorInput)
+    if (floorInput !== '' && n == null) { setToast('Floor must be a number from 1 to 100.'); return }
+    setFloorSaving(true)
+    setMyFloor(n == null ? '' : String(n))
+    try { window.localStorage.setItem(FLOOR_STORAGE_KEY, n == null ? '' : String(n)) } catch {}
+    if (n == null) { try { window.localStorage.removeItem(FLOOR_STORAGE_KEY) } catch {} }
+    let savedToDb = false
+    if (supabase) {
+      try {
+        const { error } = n == null
+          ? await supabase.from('profiles').delete().eq('user_id', user.id)
+          : await supabase.from('profiles').upsert({ user_id: user.id, floor: n, updated_at: new Date().toISOString() })
+        savedToDb = !error
+      } catch { savedToDb = false }
+    }
+    setFloorSource(savedToDb ? 'db' : (n == null ? '' : 'local'))
+    setFloorSaving(false)
+    setToast(n == null
+      ? 'Your floor was cleared.'
+      : savedToDb ? `Your floor is set to ${n}.` : `Floor ${n} saved on this device only — the profiles table is not set up yet, so other visitors won't see it.`)
+  }
 
   // Entries come ONLY from the bundled catalogue — the Supabase
   // `entries` table is never read (it is stale; see header comment).
@@ -188,6 +256,22 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
+  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource('') } }, [user])
+  // Load floors for the authors of the notes currently in view, in
+  // one batched query. If the profiles table does not exist yet this
+  // fails silently and no badges are shown.
+  useEffect(() => {
+    const ids = [...new Set(descriptions.map((d) => d.user_id).filter(Boolean))]
+    if (!supabase || !ids.length) { if (!ids.length) setProfilesByUser({}); return }
+    let cancelled = false
+    supabase.from('profiles').select('user_id,floor').in('user_id', ids).then(({ data, error }) => {
+      if (cancelled || error || !data) return
+      const map = {}
+      data.forEach((row) => { if (parseFloor(row.floor) != null) map[row.user_id] = parseFloor(row.floor) })
+      setProfilesByUser(map)
+    }).catch(() => {})
+    return () => { cancelled = true }
+  }, [descriptions])
 
   const voteCount = (entryId) => votes.filter((v) => v.entry_id === entryId).length
   const myVote = (entryId) => votes.find((v) => v.entry_id === entryId && user && v.user_id === user.id)
@@ -207,6 +291,9 @@ export default function App() {
     const expanded = tab === 'legendary'
       ? entries.flatMap((entry) => entry.category === 'pet' && hasHigherForm(entry) && !entry.id.endsWith('-higher-form')
         ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
+            // Higher Form art: cropped from the user's tier-list screenshot (35820_29_rtb7.png),
+            // self-hosted at /items/hf-<slug>.png — NOT the base Stage V art.
+            image_url: entry.higher_form_image_url || `/items/hf-${entry.id}.png`,
             // Higher Form shows its own kit, not the base kit (see HF_KITS above).
             passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
             skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
@@ -328,9 +415,28 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
         <nav><a href="#tier-list">Tier list</a><a href="#about">About</a></nav>
-        <button className="account-btn" onClick={() => user ? signOut() : setAuthOpen(true)}>
-          {user ? 'Sign out' : 'Sign in'} <span>↗</span>
-        </button>
+        <div className="account-area">
+          {user && (
+            <label className="floor-control" title="What floor are you on in Voidpet Dungeon?">
+              <span>My floor</span>
+              <input
+                type="number" min="1" max="100" inputMode="numeric"
+                value={floorInput}
+                onChange={(e) => setFloorInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveFloor() } }}
+                onBlur={() => { if (floorInput !== myFloor) saveFloor() }}
+                placeholder="—" aria-label="Your current floor in Voidpet Dungeon"
+              />
+              <button type="button" className="floor-save" onClick={saveFloor} disabled={floorSaving || floorInput === myFloor}>
+                {floorSaving ? 'Saving…' : 'Save'}
+              </button>
+              {floorSource === 'local' && floorInput && <span className="floor-local-note" title="Saved on this device only until the profiles table is set up">this device only</span>}
+            </label>
+          )}
+          <button className="account-btn" onClick={() => user ? signOut() : setAuthOpen(true)}>
+            {user ? 'Sign out' : 'Sign in'} <span>↗</span>
+          </button>
+        </div>
       </header>
 
       <main>
@@ -533,7 +639,7 @@ export default function App() {
                 ) : (
                   <>
                     <p className="muted">{d.body}</p>
-                    <p className="note-meta">by contributor {shortId(d.user_id)}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}</p>
+                    <p className="note-meta">by contributor {shortId(d.user_id)}{floorForUser(d.user_id) != null && <> · <span className="floor-badge">Floor {floorForUser(d.user_id)}</span></>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}</p>
                     <div className="note-actions">
                       {user && d.user_id === user.id && (
                         <>

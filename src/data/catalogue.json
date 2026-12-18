@@ -749,7 +749,8 @@
           "effect": "Increase all allies' attack by 40% and speed by 30% for two turns. Then attack all enemies."
         }
       ]
-    }
+    },
+    "higher_form_image_url": "/items/hf-pride.png"
   },
   {
     "id": "lust",
@@ -811,7 +812,8 @@
           "effect": "Attack an enemy. Can bypass the tank. Deals 30% more damage if the target's HP is above 80%."
         }
       ]
-    }
+    },
+    "higher_form_image_url": "/items/hf-lust.png"
   },
   {
     "id": "sloth",
@@ -873,7 +875,8 @@
           "effect": "Attack all enemies. Stun all enemies for one turn. Reduce enemies' speed by 25% for two turns."
         }
       ]
-    }
+    },
+    "higher_form_image_url": "/items/hf-sloth.png"
   },
   {
     "id": "wrath",
@@ -974,7 +977,8 @@
           "effect": "Attack all enemies. Apply a burn for 200% of the damage dealt. Reduce their defense by 30% for 2 turns. Apply Brittle 2."
         }
       ]
-    }
+    },
+    "higher_form_image_url": "/items/hf-greed.png"
   },
   {
     "id": "estrangement",
@@ -1036,7 +1040,8 @@
           "effect": "Reduce all enemies' speed by 25% for 2 turns. Increase all allies' attack by 40% for 2 turns. Then attack all enemies."
         }
       ]
-    }
+    },
+    "higher_form_image_url": "/items/hf-estrangement.png"
   },
   {
     "id": "nostalgia",
@@ -1248,7 +1253,8 @@
           "effect": "Increase the speed of all allies for two turns. Increase your speed for three turns instead. Extra Action."
         }
       ]
-    }
+    },
+    "higher_form_image_url": "/items/hf-down-bad.png"
   },
   {
     "id": "cringe",
