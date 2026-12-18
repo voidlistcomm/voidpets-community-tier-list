@@ -101,10 +101,10 @@ export default function App() {
     { id: 'legendary', label: 'Legendary pets', sub: '32 pets + 6 Higher Forms' },
     { id: 'epic', label: 'Epic pets', sub: '11 pets' },
     { id: 'rare', label: 'Rare pets', sub: '17 pets' },
-    { id: 'items-legendary', label: 'Legendary items', sub: '38 items' },
+    { id: 'items-legendary', label: 'Legendary items', sub: '38 Legendary + 2 Uber' },
     { id: 'items-epic', label: 'Epic items', sub: '28 items' },
     { id: 'items-rare', label: 'Rare items', sub: '28 items' },
-    { id: 'items-other', label: 'Other items', sub: 'Common · Uber · Unclassified' },
+    { id: 'items-other', label: 'Other items', sub: 'Common · Unclassified' },
   ]
   const ITEM_TABS = ['items-legendary', 'items-epic', 'items-rare', 'items-other']
 
@@ -180,10 +180,10 @@ export default function App() {
     return expanded.filter((entry) => {
     if (ITEM_TABS.includes(tab)) {
       if (entry.category !== 'item') return false
-      if (tab === 'items-legendary' && entry.rarity !== 'Legendary') return false
+      if (tab === 'items-legendary' && !['Legendary', 'Uber'].includes(entry.rarity)) return false
       if (tab === 'items-epic' && entry.rarity !== 'Epic') return false
       if (tab === 'items-rare' && entry.rarity !== 'Rare') return false
-      if (tab === 'items-other' && ['Legendary', 'Epic', 'Rare'].includes(entry.rarity)) return false
+      if (tab === 'items-other' && ['Legendary', 'Epic', 'Rare', 'Uber'].includes(entry.rarity)) return false
       const isDungeon = !!entry.item_slot
       if (collectionFilter === 'garden' && isDungeon) return false
       if (collectionFilter === 'dungeon' && !isDungeon) return false
