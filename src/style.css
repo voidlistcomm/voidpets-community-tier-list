@@ -60,6 +60,9 @@
 .collection-modal{width:min(100%,640px)}
 .collection-search{max-width:none;margin:14px 0 6px}
 .collection-switch button{max-width:none}
+.collection-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.collection-group-head .detail-heading{flex:1;min-width:0}
+.collection-group-head .text-btn{margin:0;flex-shrink:0;white-space:nowrap}
 .collection-list{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}
 .collection-row{display:flex;align-items:center;gap:10px;border:1px solid #e1e0d6;background:#fffdf7;padding:7px 10px;cursor:pointer;font-size:12px;color:#435345}
 .collection-row.owned{border-color:#8da17a;background:#f2f4ea}
@@ -91,3 +94,11 @@
   .tier-section .floor-control{padding:10px 12px;gap:8px}
   .tier-section .floor-control input{width:64px}
 }
+
+/* Comment likes: heart + count on each field note. Filled when the
+   signed-in user liked it; disabled (dimmed) when the user has no floor
+   set or the comment_likes table has not been created yet. */
+.like-btn{border:1px solid #deddd2;background:#fffdf7;color:#718367;font:700 11px DM Sans;padding:6px 10px;border-radius:999px;cursor:pointer;margin:0}
+.like-btn:hover:not(:disabled){border-color:#93a582;background:#f3f0e6}
+.like-btn.liked{background:#2d4737;border-color:#2d4737;color:#fff}
+.like-btn:disabled{opacity:.45;cursor:not-allowed}

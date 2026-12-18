@@ -30,7 +30,7 @@ import catalogue from './data/catalogue.json'
 // present) while the cleanup SQL (04/05/06) was never run. To change an
 // entry, edit catalogue.json and redeploy; do not edit the DB.
 // Supabase is used ONLY for community data: entry_votes,
-// entry_descriptions, profiles (floor), and Auth. Those are read from it when available
+// entry_descriptions, comment_likes, profiles (floor), and Auth. Those are read from it when available
 // and, when writes fail, the app says so instead of crashing or
 // silently dropping the vote/note.
 // ---------------------------------------------------------------------------
@@ -177,12 +177,33 @@ export default function App() {
     })
   }
   const isOwned = (id) => owned.has(id)
+  // Per-group Select all: applies to the entries currently listed in that
+  // group — i.e. the whole group when no search is active, or only the
+  // search-matching entries in that group when a search is active
+  // (collectionGroups are built from the search-filtered list).
+  // Toggles to Deselect all when every listed entry is already owned.
+  const toggleGroupOwned = (list) => {
+    const ids = list.map((e) => e.id)
+    const allOwned = ids.length > 0 && ids.every((id) => owned.has(id))
+    setOwned((prev) => {
+      const next = new Set(prev)
+      if (allOwned) ids.forEach((id) => next.delete(id)); else ids.forEach((id) => next.add(id))
+      try { window.localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify([...next])) } catch {}
+      return next
+    })
+  }
   const ownedPetCount = entries.filter((e) => e.category === 'pet' && owned.has(e.id)).length
   const ownedItemCount = entries.filter((e) => e.category === 'item' && owned.has(e.id)).length
   const ownedHfCount = HIGHER_FORM_SLUGS.filter((slug) => owned.has(`${slug}-higher-form`)).length
   const ownedTotal = owned.size
   const [votes, setVotes] = useState([])
   const [descriptions, setDescriptions] = useState([])
+  // Comment likes: one row per (comment, user) in public.comment_likes.
+  // likesAvailable is false until that migration has been run — the Like
+  // buttons then show 0 and stay disabled instead of crashing.
+  const [commentLikes, setCommentLikes] = useState([])
+  const [likesAvailable, setLikesAvailable] = useState(true)
+  const [liking, setLiking] = useState({})
   const [authMode, setAuthMode] = useState('signin')
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -315,14 +336,19 @@ export default function App() {
       setLoading(false)
       return
     }
-    let votesRes, descsRes
+    let votesRes, descsRes, likesRes
     try { votesRes = await supabase.from('entry_votes').select('*') } catch (err) { votesRes = { error: err } }
     try { descsRes = await supabase.from('entry_descriptions').select('*').order('created_at', { ascending: false }) } catch (err) { descsRes = { error: err } }
+    try { likesRes = await supabase.from('comment_likes').select('*') } catch (err) { likesRes = { error: err } }
 
     if (votesRes.error) setLoadError((prev) => prev || 'Votes: ' + (votesRes.error.message || 'could not reach the database'))
     else if (votesRes.data) setVotes(votesRes.data)
     if (descsRes.error) setLoadError((prev) => prev || 'Descriptions: ' + (descsRes.error.message || 'could not reach the database'))
     else if (descsRes.data) setDescriptions(descsRes.data)
+    // Likes failing (table not created yet) is not fatal: show 0 and
+    // disable the buttons; notes keep their newest-first order.
+    if (likesRes.error) { setLikesAvailable(false); setCommentLikes([]) }
+    else if (likesRes.data) { setLikesAvailable(true); setCommentLikes(likesRes.data) }
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
@@ -501,6 +527,37 @@ export default function App() {
     await loadAll(); setToast('Your field note was deleted.')
   }
 
+
+  // Comment likes: count, whether the signed-in user liked this note,
+  // and the toggle. One like per user per comment (UNIQUE in the DB);
+  // tapping again removes it. Same gate as voting/commenting: sign-in
+  // + a floor set. Re-loads after the write so the sort order updates.
+  const likeCount = (commentId) => commentLikes.filter((l) => l.comment_id === commentId).length
+  const likedByMe = (commentId) => !!(user && commentLikes.some((l) => l.comment_id === commentId && l.user_id === user.id))
+  const toggleLike = async (desc) => {
+    if (!user) { setToast('Sign in to like a field note.'); setAuthOpen(true); return }
+    if (!hasFloor) { focusFloorInput(); return }
+    if (!supabase) { dbUnavailable(); return }
+    if (!likesAvailable) { setToast('Comment likes are not set up yet — the comment_likes table has not been created in the database.'); return }
+    if (liking[desc.id]) return
+    setLiking((m) => ({ ...m, [desc.id]: true }))
+    let error = null
+    try {
+      if (likedByMe(desc.id)) {
+        ;({ error } = await supabase.from('comment_likes').delete().eq('comment_id', desc.id).eq('user_id', user.id))
+      } else {
+        ;({ error } = await supabase.from('comment_likes').insert({ comment_id: desc.id, user_id: user.id }))
+      }
+    } catch (err) { error = err }
+    setLiking((m) => ({ ...m, [desc.id]: false }))
+    if (error) {
+      // Most likely the table does not exist yet (migration not run).
+      if (/comment_likes|relation .* does not exist|42P01/i.test(error.message || '')) setLikesAvailable(false)
+      setToast('Could not save your like: ' + (error.message || 'database unreachable')); return
+    }
+    await loadAll()
+  }
+
   const reportNote = async (desc) => {
     if (reporting[desc.id]) return
     if (!supabase) { dbUnavailable(); return }
@@ -516,7 +573,12 @@ export default function App() {
     setReporting((r) => ({ ...r, [desc.id]: false }))
   }
 
-  const entryNotes = selected ? descriptions.filter((d) => d.entry_id === selected.id) : []
+  // Notes are ranked by likes: most-liked first, newest first on ties.
+  // Re-sorts live after a like toggle because loadAll refreshes the data.
+  const entryNotes = selected
+    ? descriptions.filter((d) => d.entry_id === selected.id)
+        .sort((a, b) => likeCount(b.id) - likeCount(a.id) || new Date(b.created_at || 0) - new Date(a.created_at || 0))
+    : []
   const selectedMyVote = selected ? myVote(selected.id) : null
 
   return (
@@ -806,6 +868,16 @@ export default function App() {
                     <p className="muted">{d.body}</p>
                     <p className="note-meta">by contributor {shortId(d.user_id)}{floorForUser(d.user_id) != null && <> · <span className="floor-badge">Floor {floorForUser(d.user_id)}</span></>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}</p>
                     <div className="note-actions">
+                      <button
+                        type="button"
+                        className={`like-btn${likedByMe(d.id) ? ' liked' : ''}`}
+                        onClick={() => toggleLike(d)}
+                        disabled={(!!user && !hasFloor) || !likesAvailable || !!liking[d.id]}
+                        aria-pressed={likedByMe(d.id)}
+                        title={!likesAvailable ? 'Comment likes are not set up yet' : user && !hasFloor ? 'Set your floor first to like' : !user ? 'Sign in to like this note' : likedByMe(d.id) ? 'Unlike this note' : 'Like this note'}
+                      >
+                        {likedByMe(d.id) ? '♥' : '♡'} {likeCount(d.id)}
+                      </button>
                       {user && d.user_id === user.id && (
                         <>
                           <button className="text-btn" onClick={() => { setEditingDesc(d.id); setEditingText(d.body) }}>Edit</button>
@@ -864,7 +936,12 @@ export default function App() {
             </label>
             {collectionGroups.map((g) => g.list.length > 0 && (
               <div key={g.label}>
-                <div className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</div>
+                <div className="collection-group-head">
+                  <div className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</div>
+                  <button type="button" className="text-btn inline" onClick={() => toggleGroupOwned(g.list)}>
+                    {g.list.every((e) => isOwned(e.id)) ? 'Deselect all' : 'Select all'}
+                  </button>
+                </div>
                 <div className="collection-list">
                   {g.list.map((e) => (
                     <label key={e.id} className={isOwned(e.id) ? 'collection-row owned' : 'collection-row'}>
