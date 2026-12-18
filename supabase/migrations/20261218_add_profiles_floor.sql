@@ -1,3 +1,10 @@
+-- *** SUPERSEDED — DO NOT RUN ***
+-- This file's CREATE TABLE (user_id PK + floor 1-100) was never the
+-- table that was actually created live. The live public.profiles is
+-- keyed by `id` (= auth.users id) with username/display_name/
+-- avatar_url/floor_layout columns and no `floor` column. Run
+-- 20261218_add_floor_column_to_profiles.sql instead.
+--
 -- Profiles — what floor a contributor is on in Voidpet Dungeon.
 -- Run this in the Supabase SQL Editor for project
 -- voidpets-community-tier-list (ref ewcqmkjkvborcvsryyxk) BEFORE other

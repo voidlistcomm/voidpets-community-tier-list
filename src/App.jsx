@@ -216,13 +216,64 @@ export default function App() {
   const [reporting, setReporting] = useState({})
   // Profile floor (Voidpet Dungeon floor the signed-in user is on,
   // 1 and up, no upper limit, blank = not set). Stored in Supabase `profiles` when that
-  // table exists; falls back to localStorage on this device when it
+  // table has a `floor` column; falls back to localStorage on this device when it
   // does not (SQL not run yet), so the control never breaks the app.
+  // LIVE TABLE (verified Dec 18, 2026): public.profiles is keyed by `id`
+  // (= auth.users id), NOT `user_id` — columns id, username, display_name,
+  // avatar_url, floor_layout, created_at, updated_at. All queries below
+  // therefore use `id`, and the floor column is added by migration
+  // 20261218_add_floor_column_to_profiles.sql.
   const [myFloor, setMyFloor] = useState('')
   const [floorInput, setFloorInput] = useState('')
   const [floorSaving, setFloorSaving] = useState(false)
   const [floorSource, setFloorSource] = useState('') // 'db' | 'local' | ''
   const [profilesByUser, setProfilesByUser] = useState({})
+
+  // --- Bug report ----------------------------------------------------
+  // No sign-in required. The report is saved to Supabase (bug_reports)
+  // and the reporter's own email app opens a prefilled message to
+  // voidlistcomm@gmail.com — a static site has no server to send
+  // email silently, so the mailto step is the actual delivery.
+  const [bugName, setBugName] = useState('')
+  const [bugEmail, setBugEmail] = useState('')
+  const [bugPage, setBugPage] = useState('')
+  const [bugMessage, setBugMessage] = useState('')
+  const [bugSending, setBugSending] = useState(false)
+  const [bugSent, setBugSent] = useState(false)
+
+  const submitBugReport = async (e) => {
+    e.preventDefault()
+    const message = bugMessage.trim()
+    if (!message) { setToast('Please describe what went wrong.'); return }
+    setBugSending(true)
+    let saved = false
+    if (supabase) {
+      try {
+        const { error } = await supabase.from('bug_reports').insert({
+          name: bugName.trim() || null,
+          email: bugEmail.trim() || null,
+          page: bugPage.trim() || null,
+          message,
+        })
+        saved = !error
+      } catch { saved = false }
+    }
+    const lines = [
+      `What went wrong: ${message}`,
+      bugPage.trim() ? `Page / pet or item: ${bugPage.trim()}` : null,
+      bugName.trim() ? `Name: ${bugName.trim()}` : null,
+      bugEmail.trim() ? `Email: ${bugEmail.trim()}` : null,
+      `Sent from: https://voidpets-community-tier-list-woad.vercel.app/`,
+    ].filter(Boolean)
+    const mailto = `mailto:voidlistcomm@gmail.com?subject=${encodeURIComponent('Voidpets bug report')}&body=${encodeURIComponent(lines.join('\n\n'))}`
+    window.location.href = mailto
+    setBugSending(false)
+    setBugSent(true)
+    setToast(saved
+      ? 'Saved — your email app will open to send it to voidlistcomm@gmail.com.'
+      : 'Your email app will open to send the report to voidlistcomm@gmail.com.')
+    setBugName(''); setBugEmail(''); setBugPage(''); setBugMessage('')
+  }
 
   const PET_TABS = [
     { id: 'legendary', label: 'Legendary pets', sub: '32 pets + 6 Higher Forms' },
@@ -285,14 +336,14 @@ export default function App() {
     if (parseFloor(local) != null) { setMyFloor(local); setFloorInput(local); setFloorSource('local') }
     if (!supabase) return
     try {
-      const { data, error } = await supabase.from('profiles').select('floor').eq('user_id', u.id).maybeSingle()
-      if (error) return // table missing / RLS: stay on the local copy
+      const { data, error } = await supabase.from('profiles').select('floor').eq('id', u.id).maybeSingle()
+      if (error) return // floor column / table missing, or RLS: stay on the local copy
       if (data && parseFloor(data.floor) != null) {
         setMyFloor(String(data.floor)); setFloorInput(String(data.floor)); setFloorSource('db')
         try { window.localStorage.setItem(FLOOR_STORAGE_KEY, String(data.floor)) } catch {}
       } else if (parseFloor(local) != null) {
-        // Floor was set locally before the table existed: push it up.
-        await supabase.from('profiles').upsert({ user_id: u.id, floor: parseFloor(local), updated_at: new Date().toISOString() })
+        // Floor was set locally before the floor column existed: push it up.
+        await supabase.from('profiles').upsert({ id: u.id, floor: parseFloor(local), updated_at: new Date().toISOString() })
         setFloorSource('db')
       }
     } catch { /* keep the local copy */ }
@@ -309,8 +360,8 @@ export default function App() {
     if (supabase) {
       try {
         const { error } = n == null
-          ? await supabase.from('profiles').delete().eq('user_id', user.id)
-          : await supabase.from('profiles').upsert({ user_id: user.id, floor: n, updated_at: new Date().toISOString() })
+          ? await supabase.from('profiles').delete().eq('id', user.id)
+          : await supabase.from('profiles').upsert({ id: user.id, floor: n, updated_at: new Date().toISOString() })
         savedToDb = !error
       } catch { savedToDb = false }
     }
@@ -318,7 +369,7 @@ export default function App() {
     setFloorSaving(false)
     setToast(n == null
       ? 'Your floor was cleared.'
-      : savedToDb ? `Your floor is set to ${n}.` : `Floor ${n} saved on this device only — the profiles table is not set up yet, so other visitors won't see it.`)
+      : savedToDb ? `Your floor is set to ${n}.` : `Floor ${n} saved on this device only — the floor column is not set up yet, so other visitors won't see it.`)
   }
 
   // Entries come ONLY from the bundled catalogue — the Supabase
@@ -354,16 +405,17 @@ export default function App() {
   useEffect(() => { loadAll() }, [user])
   useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource('') } }, [user])
   // Load floors for the authors of the notes currently in view, in
-  // one batched query. If the profiles table does not exist yet this
-  // fails silently and no badges are shown.
+  // one batched query. Profiles rows are keyed by `id` (= auth user id).
+  // If the floor column does not exist yet this fails silently and no
+  // badges are shown.
   useEffect(() => {
     const ids = [...new Set(descriptions.map((d) => d.user_id).filter(Boolean))]
     if (!supabase || !ids.length) { if (!ids.length) setProfilesByUser({}); return }
     let cancelled = false
-    supabase.from('profiles').select('user_id,floor').in('user_id', ids).then(({ data, error }) => {
+    supabase.from('profiles').select('id,floor').in('id', ids).then(({ data, error }) => {
       if (cancelled || error || !data) return
       const map = {}
-      data.forEach((row) => { if (parseFloor(row.floor) != null) map[row.user_id] = parseFloor(row.floor) })
+      data.forEach((row) => { if (parseFloor(row.floor) != null) map[row.id] = parseFloor(row.floor) })
       setProfilesByUser(map)
     }).catch(() => {})
     return () => { cancelled = true }
@@ -647,7 +699,7 @@ export default function App() {
               <button type="button" className="floor-save" onClick={saveFloor} disabled={floorSaving || floorInput === myFloor}>
                 {floorSaving ? 'Saving…' : 'Save'}
               </button>
-              {floorSource === 'local' && floorInput && <span className="floor-local-note" title="Saved on this device only until the profiles table is set up">this device only</span>}
+              {floorSource === 'local' && floorInput && <span className="floor-local-note" title="Saved on this device only until the floor column is set up">this device only</span>}
               {user && !hasFloor && <span className="floor-needed-note">Set to vote &amp; comment</span>}
             </label>
           )}

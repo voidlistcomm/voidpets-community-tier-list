@@ -1,3 +1,11 @@
+-- *** SUPERSEDED — DO NOT RUN ***
+-- This file assumed a `floor` column with a 1-100 CHECK constraint
+-- (from 20261218_add_profiles_floor.sql). The live table has NO
+-- `floor` column and NO CHECK at all, so there is nothing here to
+-- drop and the ADD CONSTRAINT would fail. Run
+-- 20261218_add_floor_column_to_profiles.sql instead — it adds the
+-- `floor` column with the floor >= 1 (no upper limit) rule.
+--
 -- Floor numbers: remove the upper limit (was 1-100).
 -- Run this in the Supabase SQL Editor for project
 -- voidpets-community-tier-list (ref ewcqmkjkvborcvsryyxk) after pushing
