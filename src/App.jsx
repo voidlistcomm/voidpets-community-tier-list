@@ -917,9 +917,15 @@ export default function App() {
                 <div className="detail-heading">ATTACKS &amp; SKILLS</div>
                 {selected.skills.map((skill, i) => (
                   <div className="skill-card" key={i}>
-                    <b>{skill.name}</b>
-                    {skill.damage != null && <span> {skill.damage} DMG</span>}
-                    {skill.cooldown != null && <span> Cooldown {skill.cooldown}</span>}
+                    <div className="skill-head">
+                      <b>{skill.name}</b>
+                      {skill.damage == null
+                        ? <span className="skill-power skill-power-unknown" title="Power not verified yet">Power: ?</span>
+                        : skill.damage === 0
+                          ? <span className="skill-power skill-power-none" title="Buff / heal / utility — deals no damage">No damage</span>
+                          : <span className="skill-power">Power: {skill.damage}</span>}
+                      {skill.cooldown != null && <span className="skill-cooldown">Cooldown {skill.cooldown}</span>}
+                    </div>
                     <p>{skill.effect}</p>
                   </div>
                 ))}
