@@ -18,12 +18,12 @@
   .vote-buttons{flex-wrap:wrap}
 }
 .account-area{display:flex;align-items:center;gap:12px}
-.floor-control{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:.13em;color:#859078;font-weight:700}
-.floor-control input{width:56px;border:1px solid #deddd2;background:#fffdf7;padding:8px 7px;font:12px DM Sans;color:#354739;outline-color:#8fa17e}
+.floor-control{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;color:#1a2b1f;font-weight:800;background:#ffd400;border:2px solid #1a2b1f;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 2px 0 #1a2b1f}
+.floor-control input{width:64px;border:2px solid #1a2b1f;background:#fff;padding:8px 7px;font:800 15px DM Sans;color:#1a2b1f;outline-color:#8fa17e;border-radius:6px;text-align:center}
 .floor-control input::-webkit-outer-spin-button,.floor-control input::-webkit-inner-spin-button{-webkit-appearance:none}
 .floor-control input{-moz-appearance:textfield;appearance:textfield}
-.floor-save{border:1px solid #d9ddcf;background:#e8eadf;color:#2e4838;padding:8px 10px;font:600 10px DM Sans;cursor:pointer}
+.floor-save{border:2px solid #1a2b1f;background:#2d4737;color:#fff;padding:9px 14px;font:800 12px DM Sans;cursor:pointer;border-radius:999px;letter-spacing:.05em}
 .floor-save:disabled{opacity:.45;cursor:default}
 .floor-local-note{font-size:8px;color:#a09f91;letter-spacing:.05em;font-weight:400}
-.floor-badge{display:inline-block;background:#2d4737;color:#fff;padding:2px 7px;border-radius:2px;font-size:9px;font-weight:700;letter-spacing:.08em}
-@media(max-width:700px){.floor-control span:first-child{display:none}.floor-control input{width:48px}}
+.floor-badge{display:inline-block;background:#ffd400;color:#1a2b1f;padding:4px 11px;border-radius:999px;font-size:15px;font-weight:800;letter-spacing:.04em;border:2px solid #1a2b1f;box-shadow:0 2px 0 #1a2b1f;vertical-align:middle;line-height:1.2;text-transform:uppercase;white-space:nowrap}
+@media(max-width:700px){.floor-control{padding:5px 6px 5px 10px;font-size:11px}.floor-control input{width:48px;font-size:14px}}

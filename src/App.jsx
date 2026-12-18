@@ -37,6 +37,11 @@ import catalogue from './data/catalogue.json'
 
 const HIGHER_FORM_SLUGS = ['lust', 'greed', 'down-bad', 'sloth', 'estrangement', 'pride']
 const HIGHER_FORM_DUST = 16000
+// Base tiers for the 6 Uber Higher Forms, from the user's HF tier-list
+// screenshot 35820_31_emf6.png (SSS/SS map to S; the site only has S-D tiers).
+// NOTE: these differ from the base pets' base_tier — e.g. base Lust is unranked
+// (defaults to B) while HigherForm Lust is S. Do not inherit base_tier here.
+const HF_BASE_TIER = { lust: 'S', greed: 'S', 'down-bad': 'S', sloth: 'S', pride: 'A', estrangement: 'A' }
 
 // Correct Higher Form kits (SKILLS_PASSIVES_AUDIT.md §3; Down Bad HF verified
 // from the user's official Dex screenshots + voidpet.com/blog/higher-form-down-bad-guide).
@@ -277,7 +282,16 @@ export default function App() {
   const myVote = (entryId) => votes.find((v) => v.entry_id === entryId && user && v.user_id === user.id)
   const communityTier = (entryId) => {
     const list = votes.filter((v) => v.entry_id === entryId)
-    if (!list.length) return 'B'
+    if (!list.length) {
+      // No community votes yet: fall back to the base tier from the user's
+      // tier-list screenshots (catalogue.json `base_tier`, S-D only), else B.
+      if (entryId.endsWith('-higher-form')) {
+        const slug = entryId.replace(/-higher-form$/, '')
+        return HF_BASE_TIER[slug] || 'B'
+      }
+      const entry = entries.find((e) => e.id === entryId)
+      return (entry && TIERS.includes(entry.base_tier)) ? entry.base_tier : 'B'
+    }
     const ranked = TIERS.map((t) => ({ tier: t, count: list.filter((v) => v.tier === t).length }))
     ranked.sort((a, b) => b.count - a.count || TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier))
     return ranked[0].tier
@@ -290,7 +304,7 @@ export default function App() {
   const visible = useMemo(() => {
     const expanded = tab === 'legendary'
       ? entries.flatMap((entry) => entry.category === 'pet' && hasHigherForm(entry) && !entry.id.endsWith('-higher-form')
-        ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
+        ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', base_tier: HF_BASE_TIER[entry.id] || entry.base_tier || 'B', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
             // Higher Form art: cropped from the user's tier-list screenshot (35820_29_rtb7.png),
             // self-hosted at /items/hf-<slug>.png — NOT the base Stage V art.
             image_url: entry.higher_form_image_url || `/items/hf-${entry.id}.png`,

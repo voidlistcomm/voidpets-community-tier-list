@@ -243,7 +243,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/envy-5.f4642e44f065.svg",
     "summary": "Envy grows strong, rigid claws from its constant longing for more. This deadly predator seeks to obtain everything it sees and keep others under control, slowed only by the heavy metallic coat covering its body.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "C"
   },
   {
     "id": "anxious",
@@ -282,7 +283,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/anxious-5.de76cefe5ab5.svg",
     "summary": "Anxious cannot stop shaking, its heart beating as fast as a hummingbird's. Its immensely powerful wings function more as talkative heads sprouting intrusive thoughts, and it prefers to stay on the ground to be safe.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "sad",
@@ -321,7 +323,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/sad-5.889d1fb263c9.svg",
     "summary": "Young Sads have a hard shell but grow into streamlined aquatic creatures with dolphin-like skin. They tend to gaze downwards due to their neck structure and often suffer from early-onset myopia.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "anger",
@@ -360,7 +363,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/anger-5.d5b4d0f1b736.svg",
     "summary": "Baby Angers learn to roar by mimicking their parents, and with no legs they scream and wave their arms in frustration, becoming physically strong. By adulthood they attack with overwhelming power.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "pain",
@@ -393,7 +397,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/pain-5.364c404fcab3.svg",
     "summary": "Contrary to popular belief, Pain is not in constant physical agony; it is a vigilant creature on high alert for the safety of others, with high willpower and a willingness to face adversity head on.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "D"
   },
   {
     "id": "spite",
@@ -432,7 +437,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/spite-5.a706a6655a37.svg",
     "summary": "Spite is a precise and deliberate predator that locks onto a target with the intent of taking it out in a single strike. As a pet it will do anything to protect you, even sabotaging those who stand in your way.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "lonely",
@@ -465,7 +471,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/lonely-5.4b9153620925.svg",
     "summary": "Lonely is a common inhabitant of the Void whose eyes seem to have a mind of their own as they search, yearning to be loved and understood. Kept as a pet, it makes a very loyal companion.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "C"
   },
   {
     "id": "paranoia",
@@ -498,7 +505,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/paranoia-5.dc4d046fc463.svg",
     "summary": "Paranoia has an inflatable body like a pufferfish and takes deep breaths to calm down from the dangers it perceives, growing hazardous quills to ward off enemies. It is quick to flee and slow to trust.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "sonder",
@@ -537,7 +545,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/sonder-5.675f38ffbb57.svg",
     "summary": "Sonder is an amphibious creature that becomes more aquatic as it grows, developing soft fins to swim underwater. It likes intellectual stimulation, reading books and exploring the world.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "sanctimony",
@@ -576,7 +585,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/sanctimony-5.977de1c4f52e.svg",
     "summary": "An Earth-type tank whose passive raises defense in proportion to attack. Its kit cuts enemy healing and shreds defense across the enemy team.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "abandonment",
@@ -609,7 +619,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/abandonment-5.cfd6333d6d4e.svg",
     "summary": "Abandonment has a hard shell and is typically shy, curling into a ball when danger is near to protect its soft insides. It is a rare pet that prefers to keep to itself but makes a kind companion when befriended.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "jealous",
@@ -1119,7 +1130,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/judgement-5.bc54a3971fba.svg",
     "summary": "Judgement is a scavenger that picks off the weak, circling the skies in groups and using sharp vision to zero in on old, sick, and injured prey. Judgements hunt in flocks but never let down their guard around their own kind.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "D"
   },
   {
     "id": "salty",
@@ -1152,7 +1164,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/salty-5.b337fde34cc7.svg",
     "summary": "An Earth-type tank built to counterattack attackers with bleed. Its Hard Crust shield damages all enemies when it breaks or expires.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "C"
   },
   {
     "id": "sadge",
@@ -1191,7 +1204,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/sadge-5.3a212edd3c8c.svg",
     "summary": "Sadge is a plump pet with vestigial wings that don't do much, a social creature that relies on others to keep its looming depression at bay. It is said to be a domesticated relative of Sad, an aquatic creature with a soft fur coat like a seal.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "down-bad",
@@ -1293,7 +1307,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/cringe-5.0f6b7bb028b6.svg",
     "summary": "Cringe is a cold-blooded reptilian with the odd habit of freezing in place. It scurries quickly when no one is looking, but stands still and tries to camouflage itself when watched, sometimes sitting so long that vines and mosses grow on its body.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "grumpy",
@@ -1332,7 +1347,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/grumpy-5.26482c48c144.svg",
     "summary": "A baby Grumpy is squishy as it squirms and burrows through the earth, growing into a formidable beast with long muscular arms. Despite its rough exterior it is gentle most of the time, raging only when its loved ones are under attack.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "C"
   },
   {
     "id": "curious",
@@ -1365,7 +1381,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/curious-5.a4ad1ed0db49.svg",
     "summary": "Curious is a small, fluffy pet suitable for being kept indoors, until its curiosity gets the best of it. The eyes on its long, feathery tails are always poking into corners and investigating objects on the ground.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "D"
   },
   {
     "id": "glee",
@@ -1404,7 +1421,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/glee-5.a7027273621e.svg",
     "summary": "Many say Glee looks like a pig, but the creatures prefer to identify as dragons. As fervent enjoyers of life, they make loud slurping noises and squeals often, mostly oblivious to what others think.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "D"
   },
   {
     "id": "rejection",
@@ -1482,7 +1500,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/desperate-5.c8f15fa9654f.svg",
     "summary": "Desperate is a hardy scavenger that can survive tough conditions and eat virtually anything. Some are solitary hunters, but others band together and hunt in packs.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "C"
   },
   {
     "id": "defiance",
@@ -1560,7 +1579,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/merry-5.978aa6280ba4.svg",
     "summary": "Merry families tend to run large, living together in burrows decorated with flowers and lights. In Merry culture, happiness is not a reaction but something you must create for yourself, which is why they are often found celebrating year round.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "apathy",
@@ -1599,7 +1619,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/apathy-5.e84e4668883e.svg",
     "summary": "Apathy bears a perennial disinterest in pretty much everything, shambling about with an unruffled demeanor, indifferent to the scuffles of other creatures. Its charm lies in its tranquil disengagement from the chaos of the world.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "disdain",
@@ -1677,7 +1698,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/panic-5.e7a5b6d16fb3.svg",
     "summary": "Panic's heart races with the ferocity of a wildfire, its relentless pulse a reminder of ceaseless vigilance. Its wings are more likely to serve as feverish chatterboxes voicing urgent concerns than for flight.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "resistance",
@@ -1716,7 +1738,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/resistance-5.54e3fb840e07.svg",
     "summary": "Resistance is equipped with a sturdy hide and a knack for burrowing into the earth. Though hostile when disturbed, it typically exudes a steady tranquility, unleashing a formidable defense when its kin or caretaker is threatened.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "determination",
@@ -1755,7 +1778,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/determination-5.af5defc4a830.svg",
     "summary": "Determination is a magnificent flying creature symbolizing unwavering resolve and an unyielding spirit, its body ablaze as it takes to the skies casting a fiery trail. It is ever loyal to those who share its goals.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "wonder",
@@ -1794,7 +1818,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/wonder-5.357cc8dd5971.svg",
     "summary": "Young Wonder often daydreams of what it might grow up to become, loving to explore and often finding itself far from home, lost in the vastness of the void. It finds comfort in solitude and is at peace with change.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "mischief",
@@ -1938,7 +1963,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/conviction-5.dbc23b01831b.svg",
     "summary": "A steadfast guardian with jaws of steel, when a Conviction chomps on its prey it never lets go. Its unwavering focus makes it a fiercely loyal companion, though its single-mindedness can make it difficult to reason with.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "joy",
@@ -1977,7 +2003,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/joy-5.61fc6c4d3561.svg",
     "summary": "Beginning as a small ember, Joy evolves into an energetic flame trailing streaming ribbons of fire. These creatures gather to create spectacular light shows in the Void, and while their warmth brightens any home, they need a cozy, nourishing environment to unleash their full potential.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "wistful",
@@ -2010,7 +2037,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/wistful-5.4356ce5505fb.svg",
     "summary": "Wistful yearns for the skies above before discovering its wings, its body becoming more ethereal as it matures with gossamer appendages dancing in the wind like living shadows. It often pauses mid-air, hovering while gazing at distant horizons.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "scorn",
@@ -3019,7 +3047,8 @@
     "stat_effects": "Stamina, Attack",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/6/6a/-27.png/revision/latest?cb=20221110204928",
     "summary": "Drops from: Bogar, Flint, Voidweaver.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "cowboy-hat",
@@ -3179,7 +3208,8 @@
     "stat_effects": "Crit Chance, Defense",
     "image_url": "/items/purple-beanie.png",
     "summary": "Drops from: Death Quack, Krakoth.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "red-hat",
@@ -3599,7 +3629,8 @@
     "stat_effects": "Defense 15, Speed 4 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B8msidiMbUJzpn1X98Ud1-eyhaFsA_suWmx2qUF2vY4aIw-QvAVDA27v3Zxe2b6T4IBhdbsu2LTK0D-LsdR7Ya4W_N1wi2PBdpSPtT3m7kUMln3bymu7nUxnFLQWTjkReHEmrpzAkKaNbuXieEsjgmE.webp",
     "summary": "Drops from: Galax, Bogar, Meihua.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "wizard-hat",
@@ -3619,7 +3650,8 @@
     "stat_effects": "Speed 5, Crit Chance 2.4% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/d/d5/Wizardhat.png/revision/latest?cb=20230225021419",
     "summary": "Drops from: Vulko, Bogar, Gronk.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "red-horns",
@@ -3639,7 +3671,8 @@
     "stat_effects": "Attack 10, Crit Chance 3.7% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/6/69/Redhorns.png/revision/latest?cb=20230225020541",
     "summary": "Drops from: Breakfast Club, Bogar, Gronk.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "rainbow-party-hat-dungeon",
@@ -3659,7 +3692,8 @@
     "stat_effects": "Speed, Crit Chance",
     "image_url": "/items/rainbow-party-hat-dungeon.png",
     "summary": "Drops from: Death Quack, Bogar, Smokano.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "pirate-hat-dungeon",
@@ -3679,7 +3713,8 @@
     "stat_effects": "Defense, Stamina",
     "image_url": "/items/pirate-hat-dungeon.png",
     "summary": "Drops from: Krakoth, Bogar, Umbros.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "ice-cream-hat-dungeon",
@@ -3699,7 +3734,8 @@
     "stat_effects": "Attack, Speed",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/4/44/Icecreamhat.png/revision/latest?cb=20230225021818",
     "summary": "Drops from: Voidweaver, Bogar, Kartharok.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "ice-tiara",
@@ -3759,7 +3795,8 @@
     "stat_effects": "Stamina 15, Attack 15, Defense 15, Speed 4, Crit Chance 3% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": "https://i.namu.wiki/i/dpDCMNVNQ0kBj54R1T9A4jawORvLt63hCmBqfButcw9g9K_faY3mywAMN2gua6KZQBGLxxK2pUPDmT29d32fJ2qh5NPdjayPn-D-t_zGgLA.webp",
     "summary": "Drops from: Quasar, Bogar, Umbros.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "jester-hat",
@@ -3939,7 +3976,8 @@
     "stat_effects": "Stamina 15, Defense 15 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": "/items/checkered-scarf-dungeon.png",
     "summary": "Drops from: Breakfast Club, Tyrant, Bogar.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "jewel-pink-scarf",
@@ -4059,7 +4097,8 @@
     "stat_effects": "Crit Chance, Attack",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/3/39/59.png/revision/latest?cb=20221110215335",
     "summary": "Drops from: Voidweaver, Bogar, Juglaw.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "bubblegum-scarf-dungeon",
@@ -4099,7 +4138,8 @@
     "stat_effects": "Stamina 7, Attack 22 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/9/92/Jellyfishscarf.png/revision/latest?cb=20230425004108",
     "summary": "Drops from: Harold, Bogar, Tauron.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "prince-collar-dungeon",
@@ -4159,7 +4199,8 @@
     "stat_effects": "Attack, Speed",
     "image_url": "/items/wizard-cape-dungeon.png",
     "summary": "Drops from: Krakoth, Bogar, Juglaw.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "blue-tie-dungeon",
@@ -4179,7 +4220,8 @@
     "stat_effects": "Speed 4, Crit Chance 3% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B9I_gq9RjAlMVI4DMZTgKW05CyIWwZdTROxg-R-ZBHS5q7XtkC-qddhm_Q1BHNQ_CPgh0i0xt8EF8P14Yvbt83SiBKRNp-yRdJwiG2R8v0MP_E_N5IBMm2Da4vO1dGP_3Me2feKVzpqo9HTpzhJPQiY.webp",
     "summary": "Drops from: Krakoth, Bogar, Smokano.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "fluffy-rabbit",
@@ -4419,7 +4461,8 @@
     "stat_effects": "Stamina, Speed",
     "image_url": "/items/chef-hat.png",
     "summary": "Drops from: Harold, Bogar, Tauron.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "C"
   },
   {
     "id": "construction-hat",
@@ -4459,7 +4502,8 @@
     "stat_effects": "Speed, Defense",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/c/c3/Dogescarf.png/revision/latest?cb=20230425004011",
     "summary": "Drops from: All Bosses.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "A"
   },
   {
     "id": "frog-hat",
@@ -4519,7 +4563,8 @@
     "stat_effects": "Attack 40",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/5/56/Laserchickenhat.png/revision/latest?cb=20230225022100",
     "summary": "Drops from: All Bosses.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "lonely-hat",
@@ -4599,7 +4644,8 @@
     "stat_effects": "Crit Chance, Stamina",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/0/0f/Pinwheelhat.png/revision/latest?cb=20230225021230",
     "summary": "Drops from: Shift, Bogar, Syclinder Trio.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "D"
   },
   {
     "id": "rubber-duck-hat",
@@ -4679,7 +4725,8 @@
     "stat_effects": "Attack, Speed",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/c/cd/-28.png/revision/latest?cb=20221110205050",
     "summary": "Drops from: Death Quack, Bogar, Juglaw.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "C"
   },
   {
     "id": "viking-hat",
@@ -4719,7 +4766,8 @@
     "stat_effects": "Attack 15, Defense 15 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": "/items/felt-fedora.png",
     "summary": "Drops from: Bogar, Flint, Rosetti.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "silk-top-hat",
@@ -4759,7 +4807,8 @@
     "stat_effects": "Attack 15, Stamina 15 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": null,
     "summary": "Drops from: Bogar, Breakfast Club, Kartharok.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "base_tier": "S"
   },
   {
     "id": "floral-crochet-hat",
