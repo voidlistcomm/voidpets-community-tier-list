@@ -9,8 +9,9 @@ import catalogue from './data/catalogue.json'
 //    (Lust, Greed, Down Bad, Sloth, Estrangement, Pride). The DB column
 //    `has_higher_form` (migration 20261218) is the source of truth; the
 //    local list below is only a fallback until that migration has run.
-//  * Epic & Rare tab = the rest of the roster (Epic, Rare, and Legendary
-//    species without a Higher Form).
+//  * Legendary / Epic / Rare tabs = pets only, separated by rarity.
+//    Legendary = the 26 Legendary species without a Higher Form
+//    (the 6 Higher Form species live on their own tab).
 //  * Items tab = garden cosmetics vs dungeon equipment, with rarity and
 //    equipment-slot filters.
 //  * Descriptions: multiple contributions, edit your own, report abuse.
@@ -93,9 +94,15 @@ export default function App() {
 
   const tabs = [
     { id: 'higher', label: 'Higher forms', sub: 'Legendary & evolved' },
-    { id: 'epic-rare', label: 'Epic & rare', sub: 'The wider roster' },
-    { id: 'items', label: 'Items', sub: 'Wearables & effects' },
+    { id: 'legendary', label: 'Legendary pets', sub: '26 pets' },
+    { id: 'epic', label: 'Epic pets', sub: '11 pets' },
+    { id: 'rare', label: 'Rare pets', sub: '17 pets' },
+    { id: 'items-legendary', label: 'Legendary items', sub: '38 items' },
+    { id: 'items-epic', label: 'Epic items', sub: '28 items' },
+    { id: 'items-rare', label: 'Rare items', sub: '28 items' },
+    { id: 'items-other', label: 'Other items', sub: 'Common · Uber · Unclassified' },
   ]
+  const ITEM_TABS = ['items-legendary', 'items-epic', 'items-rare', 'items-other']
 
   useEffect(() => {
     if (!supabase) return
@@ -159,8 +166,12 @@ export default function App() {
     entry.has_higher_form === true || HIGHER_FORM_SLUGS.includes(entry.id)
 
   const visible = useMemo(() => entries.filter((entry) => {
-    if (tab === 'items') {
+    if (ITEM_TABS.includes(tab)) {
       if (entry.category !== 'item') return false
+      if (tab === 'items-legendary' && entry.rarity !== 'Legendary') return false
+      if (tab === 'items-epic' && entry.rarity !== 'Epic') return false
+      if (tab === 'items-rare' && entry.rarity !== 'Rare') return false
+      if (tab === 'items-other' && ['Legendary', 'Epic', 'Rare'].includes(entry.rarity)) return false
       const isDungeon = !!entry.item_slot
       if (collectionFilter === 'garden' && isDungeon) return false
       if (collectionFilter === 'dungeon' && !isDungeon) return false
@@ -168,7 +179,9 @@ export default function App() {
       if (slotFilter !== 'all' && entry.item_slot !== slotFilter) return false
     } else if (entry.category !== 'pet') return false
     else if (tab === 'higher' && !hasHigherForm(entry)) return false
-    else if (tab === 'epic-rare' && hasHigherForm(entry)) return false
+    else if (tab === 'legendary' && (hasHigherForm(entry) || entry.rarity !== 'Legendary')) return false
+    else if (tab === 'epic' && entry.rarity !== 'Epic') return false
+    else if (tab === 'rare' && entry.rarity !== 'Rare') return false
     return entry.name.toLowerCase().includes(search.toLowerCase())
       && (tierFilter === 'all' || communityTier(entry.id) === tierFilter)
   }), [entries, tab, search, tierFilter, rarityFilter, slotFilter, collectionFilter, votes, user])
@@ -330,7 +343,7 @@ export default function App() {
                 {TIERS.map((t) => <option key={t} value={t}>Tier {t}</option>)}
               </select>
             </div>
-            {tab === 'items' && (
+            {ITEM_TABS.includes(tab) && (
               <>
                 <div className="filter-wrap"><span>COLLECTION</span>
                   <select value={collectionFilter} onChange={(e) => setCollectionFilter(e.target.value)} aria-label="Filter by collection">
