@@ -837,6 +837,31 @@ export default function App() {
           </div>
           <div className="contribute-stamp">OPEN<br />FIELD<br />NOTES<span>✳</span></div>
         </section>
+
+        <section className="bug-report" id="report-bug">
+          <div className="eyebrow">03 / REPORT A BUG</div>
+          <h2>Something <em>not working?</em></h2>
+          <p>Spotted a wrong stat, a broken image, a vote that would not save, or something else off? Tell us what happened and we will look into it.</p>
+          <form onSubmit={submitBugReport}>
+            <div className="bug-row">
+              <div>
+                <label htmlFor="bug-name">YOUR NAME (OPTIONAL)</label>
+                <input id="bug-name" type="text" value={bugName} onChange={(e) => setBugName(e.target.value)} placeholder="Your name" autoComplete="name" />
+              </div>
+              <div>
+                <label htmlFor="bug-email">YOUR EMAIL (OPTIONAL)</label>
+                <input id="bug-email" type="email" value={bugEmail} onChange={(e) => setBugEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+              </div>
+            </div>
+            <label htmlFor="bug-page">WHAT PAGE / PET OR ITEM WAS IT ON? (OPTIONAL)</label>
+            <input id="bug-page" type="text" value={bugPage} onChange={(e) => setBugPage(e.target.value)} placeholder="e.g. Lust, Rubber Duck Hat, the tier board" />
+            <label htmlFor="bug-message">WHAT WENT WRONG? *</label>
+            <textarea id="bug-message" value={bugMessage} onChange={(e) => setBugMessage(e.target.value)} placeholder="Describe what happened — what you expected, and what you saw instead." required />
+            <button type="submit" className="primary-btn full" disabled={bugSending}>{bugSending ? 'Sending…' : 'Submit bug report'}</button>
+            <p className="bug-note">Submitting saves your report here and opens your email app with a prefilled message to voidlistcomm@gmail.com — just press send in your email app to deliver it. No sign-in needed.</p>
+            {bugSent && <p className="bug-done">Thanks — your report was saved. If your email app opened, press send there to deliver it to voidlistcomm@gmail.com. If it did not open, you can email the details to voidlistcomm@gmail.com directly.</p>}
+          </form>
+        </section>
       </main>
 
       <footer>
