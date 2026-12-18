@@ -215,7 +215,7 @@ export default function App() {
   const [editingText, setEditingText] = useState('')
   const [reporting, setReporting] = useState({})
   // Profile floor (Voidpet Dungeon floor the signed-in user is on,
-  // 1-100, blank = not set). Stored in Supabase `profiles` when that
+  // 1 and up, no upper limit, blank = not set). Stored in Supabase `profiles` when that
   // table exists; falls back to localStorage on this device when it
   // does not (SQL not run yet), so the control never breaks the app.
   const [myFloor, setMyFloor] = useState('')
@@ -258,7 +258,7 @@ export default function App() {
   const parseFloor = (v) => {
     if (v === '' || v == null) return null
     const n = Number(v)
-    return Number.isInteger(n) && n >= 1 && n <= 100 ? n : null
+    return Number.isInteger(n) && n >= 1 ? n : null
   }
   // Floor to show for a given author: their profile row if loaded,
   // otherwise (for the signed-in user) the floor held locally.
@@ -300,7 +300,7 @@ export default function App() {
   const saveFloor = async () => {
     if (!user) { setToast('Sign in to set your floor.'); return }
     const n = parseFloor(floorInput)
-    if (floorInput !== '' && n == null) { setToast('Floor must be a number from 1 to 100.'); return }
+    if (floorInput !== '' && n == null) { setToast('Floor must be a whole number of 1 or higher.'); return }
     setFloorSaving(true)
     setMyFloor(n == null ? '' : String(n))
     try { window.localStorage.setItem(FLOOR_STORAGE_KEY, n == null ? '' : String(n)) } catch {}
@@ -637,7 +637,7 @@ export default function App() {
               <span>My floor</span>
               <input
                 id="my-floor-input"
-                type="number" min="1" max="100" inputMode="numeric"
+                type="number" min="1" inputMode="numeric"
                 value={floorInput}
                 onChange={(e) => setFloorInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveFloor() } }}
