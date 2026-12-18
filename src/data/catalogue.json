@@ -2485,7 +2485,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/f/fd/Shitakemushroom.png/revision/latest?cb=20230225020635",
+    "image_url": "/items/shiitake-mushroom.png",
     "summary": "Drops from: Bogar, Krakoth, Flint, Voidweaver, Meihua, Smokano, Gronk.",
     "has_higher_form": false
   },
@@ -2505,7 +2505,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/3/34/Beeantennae.png/revision/latest?cb=20230225021740",
+    "image_url": "/items/bee-antennae.png",
     "summary": "Drops from: Bogar, Quasar, Galax, Zodeon, Syclinder Trio, Tyrant.",
     "has_higher_form": false
   },
@@ -2525,7 +2525,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Crit Chance, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/a/a6/-55.png/revision/latest?cb=20221110214601",
+    "image_url": "/items/bat-headband.png",
     "summary": "Drops from: Bogar, Vulko, Harold, Tauron, Rosetti.",
     "has_higher_form": false
   },
@@ -2545,7 +2545,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Attack",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/d/da/-25.png/revision/latest?cb=20221110204856",
+    "image_url": "/items/ruby-hair-ribbon.png",
     "summary": "Drops from: Bogar, Voidweaver, Breakfast Club, Meihua, Umbros.",
     "has_higher_form": false
   },
@@ -2565,7 +2565,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Speed, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/3/3a/-18.png/revision/latest?cb=20221110204524",
+    "image_url": "/items/poison-mushroom.png",
     "summary": "Drops from: Bogar, Krakoth, Shift, Galax, Juglaw, Smokano, Tyrant.",
     "has_higher_form": false
   },
@@ -2585,7 +2585,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Crit Chance, Stamina",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/e/e0/-23.png/revision/latest?cb=20221110204807",
+    "image_url": "/items/baseball-cap.png",
     "summary": "Drops from: Bogar, Flint, Harold, Gronk, Rosetti.",
     "has_higher_form": false
   },
@@ -2605,7 +2605,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Crit Chance, Attack",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/4/49/Backwardscap.png/revision/latest?cb=20230225021143",
+    "image_url": "/items/backwards-cap.png",
     "summary": "Drops from: Bogar, Death Quack, Kartharok.",
     "has_higher_form": false
   },
@@ -2705,7 +2705,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina, Attack",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/6/6f/-29.png/revision/latest?cb=20221110205353",
+    "image_url": "/items/red-ribbon-scarf.png",
     "summary": "Drops from: Bogar, Shift, Galax, Juglaw, Tyrant.",
     "has_higher_form": false
   },
@@ -2725,7 +2725,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Defense, Crit Chance",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/f/fd/-34.png/revision/latest?cb=20221110210818",
+    "image_url": "/items/blue-ribbon-scarf.png",
     "summary": "Drops from: Bogar, Death Quack, Quasar, Syclinder Trio, Katharok.",
     "has_higher_form": false
   },
@@ -2765,7 +2765,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Speed, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/d/db/-30.png/revision/latest?cb=20221110210908",
+    "image_url": "/items/green-ribbon-scarf.png",
     "summary": "Drops from: Bogar, Krakoth, Vulko, Voidweaver, Meihua, Smokano, Tauron.",
     "has_higher_form": false
   },
@@ -2785,7 +2785,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/8/87/Lavenderribbonscarf.png/revision/latest?cb=20230225015049",
+    "image_url": "/items/lavender-ribbon-scarf.png",
     "summary": "Drops from: Bogar, Harold, Breakfast Club, Umbros.",
     "has_higher_form": false
   },
@@ -2825,7 +2825,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/2/26/Bluebutterflychain.png/revision/latest?cb=20230225014841",
+    "image_url": "/items/blue-butterfly-chain.png",
     "summary": "Drops from: Bogar, Shift, Galax, Juglaw, Tyrant.",
     "has_higher_form": false
   },
@@ -2845,7 +2845,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Stamina",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/4/4d/-53.png/revision/latest?cb=20221110212630",
+    "image_url": "/items/platinum-diamond-necklace.png",
     "summary": "Drops from: Bogar, Krakoth, Vulko, Smokano, Tauron.",
     "has_higher_form": false
   },
@@ -2865,7 +2865,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/e/ec/-33.png/revision/latest?cb=20221110210718",
+    "image_url": "/items/wine-ribbon-scarf.png",
     "summary": "Drops from: Bogar, Death Quack, Kartharok.",
     "has_higher_form": false
   },
@@ -3045,7 +3045,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Attack",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/6/6a/-27.png/revision/latest?cb=20221110204928",
+    "image_url": "/items/top-hat-epic.png",
     "summary": "Drops from: Bogar, Flint, Voidweaver.",
     "has_higher_form": false,
     "base_tier": "A"
@@ -3066,7 +3066,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/2/24/Cowboyhat.png/revision/latest?cb=20230225021522",
+    "image_url": "/items/cowboy-hat.png",
     "summary": "Drops from: Bogar, Flint, Harold.",
     "has_higher_form": false
   },
@@ -3086,7 +3086,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/5/50/CoralSunHat-sad.png/revision/latest?cb=20230520005349",
+    "image_url": "/items/coral-sun-hat.png",
     "summary": "Drops from: Quasar, Galax.",
     "has_higher_form": false
   },
@@ -3287,7 +3287,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/6/68/Warmpinkscarf.png/revision/latest?cb=20230225012938",
+    "image_url": "/items/warm-pink-scarf.png",
     "summary": "Drops from: Voidweaver, Galax.",
     "has_higher_form": false
   },
@@ -3307,7 +3307,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/5/59/Cowboyscarf.png/revision/latest?cb=20230425004428",
+    "image_url": "/items/cowboy-scarf.png",
     "summary": "Drops from: Vulko, Harold.",
     "has_higher_form": false
   },
@@ -3367,7 +3367,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Defense, Attack",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/7/7a/Orangebutterflychain.png/revision/latest?cb=20230225015305",
+    "image_url": "/items/orange-butterfly-chain.png",
     "summary": "Drops from: Quasar, Breakfast Club.",
     "has_higher_form": false
   },
@@ -3387,7 +3387,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/0/06/Golddiamondnecklace.png/revision/latest?cb=20230225030906",
+    "image_url": "/items/gold-diamond-necklace.png",
     "summary": "Drops from: Krakoth, Breakfast Club.",
     "has_higher_form": false
   },
@@ -3407,7 +3407,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Attack",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/5/58/Blackspikedcollar.png/revision/latest?cb=20230225012607",
+    "image_url": "/items/black-spike-necklace.png",
     "summary": "Drops from: Death Quack, Quasar.",
     "has_higher_form": false
   },
@@ -3427,7 +3427,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Stamina",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/8/84/-39.png/revision/latest?cb=20221110211212",
+    "image_url": "/items/pink-spike-necklace.png",
     "summary": "Drops from: Death Quack, Krakoth.",
     "has_higher_form": false
   },
@@ -3627,7 +3627,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Defense 15, Speed 4",
-    "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B8msidiMbUJzpn1X98Ud1-eyhaFsA_suWmx2qUF2vY4aIw-QvAVDA27v3Zxe2b6T4IBhdbsu2LTK0D-LsdR7Ya4W_N1wi2PBdpSPtT3m7kUMln3bymu7nUxnFLQWTjkReHEmrpzAkKaNbuXieEsjgmE.webp",
+    "image_url": "/items/cake-hat.png",
     "summary": "Drops from: Galax, Bogar, Meihua.",
     "has_higher_form": false,
     "base_tier": "S"
@@ -3648,7 +3648,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Speed 5, Crit Chance 2.4%",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/d/d5/Wizardhat.png/revision/latest?cb=20230225021419",
+    "image_url": "/items/wizard-hat.png",
     "summary": "Drops from: Vulko, Bogar, Gronk.",
     "has_higher_form": false,
     "base_tier": "A"
@@ -3669,7 +3669,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack 10, Crit Chance 3.7%",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/6/69/Redhorns.png/revision/latest?cb=20230225020541",
+    "image_url": "/items/red-horns.png",
     "summary": "Drops from: Breakfast Club, Bogar, Gronk.",
     "has_higher_form": false,
     "base_tier": "B"
@@ -3732,7 +3732,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/4/44/Icecreamhat.png/revision/latest?cb=20230225021818",
+    "image_url": "/items/ice-cream-hat-dungeon.png",
     "summary": "Drops from: Voidweaver, Bogar, Kartharok.",
     "has_higher_form": false,
     "base_tier": "A"
@@ -3753,7 +3753,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Defense, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/b/b3/Icytiara.png/revision/latest?cb=20230225021706",
+    "image_url": "/items/ice-tiara.png",
     "summary": "Drops from: Harold, Bogar, Tyrant.",
     "has_higher_form": false
   },
@@ -3773,7 +3773,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack 15, Crit Chance 3%",
-    "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_Bzrxst9_hEWhqz9CCniItnUDPO1OUZbpA1_KQNZvAeCWJ_LTBtTUxmjcsYVOEdmxG2Wz2sVuENXiIyLRzlVuhoTb6jenjgyhnHUH1hZemXHzgEktijk8IHdQonehzE9qn6w8N3fMhP164HOt5k7Tg2Q.webp",
+    "image_url": "/items/special-top-hat-dungeon.png",
     "summary": "Drops from: Quasar, Bogar, Tauron.",
     "has_higher_form": false
   },
@@ -3793,7 +3793,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina 15, Attack 15, Defense 15, Speed 4, Crit Chance 3%",
-    "image_url": "https://i.namu.wiki/i/dpDCMNVNQ0kBj54R1T9A4jawORvLt63hCmBqfButcw9g9K_faY3mywAMN2gua6KZQBGLxxK2pUPDmT29d32fJ2qh5NPdjayPn-D-t_zGgLA.webp",
+    "image_url": "/items/plunger-hat.png",
     "summary": "Drops from: Quasar, Bogar, Umbros.",
     "has_higher_form": false,
     "base_tier": "S"
@@ -3854,7 +3854,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Defense 15, Speed 4",
-    "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_BzFEERjAyi3x-6-RCWKdGaMtrI7ZtFyUuLXEIYwCXlb2CvXgqR6ZwgXxhUGNxhKQ4N4l-4sDJq_5SM0sCN6fAnS4N6XgVtrGrLW2XAZVmk_UOTd8Ljc8lYx5M1e7q9goafC75J6FvuJKciGFuy2Q0Y0.webp",
+    "image_url": "/items/sorrow-scarf-dungeon.png",
     "summary": "Drops from: Bogar, Flint, Umbros.",
     "has_higher_form": false
   },
@@ -3894,7 +3894,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack 19, Crit Chance 2%",
-    "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_Byj7xY__4SRb8Eymo5COrhBRo7eIFH7tA-CIggvYNtIZTTAtCrJ4zewI2BLB-5xk4CKS2s8rEWUDSrbr4BKm8hi_AC0kIehd-fNv7HriGwnjWmwKg6ZXbve_x3n3ApYHf7Kumq8U3x216AXk2L_6tHE.webp",
+    "image_url": "/items/anger-scarf.png",
     "summary": "Drops from: Galax, Bogar, Tyrant.",
     "has_higher_form": false
   },
@@ -3914,7 +3914,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Defense 15, Crit Chance 3%",
-    "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B5AzRZBCuQTeP_KYeZ9jV0XzYeZovZGPDqMEeMt6B2CHsnV1rfGJ9LsD5gWwrdMQse8mHfoj-I3yAOWeXy3TPdXXC7ie3ibetCHz8pyDX7B9zhtNU00j24fon-Ccm5HZVn5m3a95mFLV1B5MOm-Y5Nc.webp",
+    "image_url": "/items/envy-scarf.png",
     "summary": "Drops from: Vulko, Bogar, Meihua.",
     "has_higher_form": false
   },
@@ -3954,7 +3954,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/9/96/Paisley.png/revision/latest?cb=20231104133138",
+    "image_url": "/items/paisley-cowboy-scarf-dungeon.png",
     "summary": "Drops from: Breakfast Club, Bogar, Kartharok.",
     "has_higher_form": false
   },
@@ -4035,7 +4035,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Speed 3, Crit Chance 3.7%",
-    "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B_9EB9dqlZZNin-L7j9mNCYfBHXtOPNN8Za4gR5C1eBOqf-vkZY2h3-Xo8NdmRmKD8lxT20q58BDiUpi-yyuka6fCZI1vC1457MuqcZGnuq3qztTN5Cyml-HTIFJbFAsyYWjyBIPrTPMkk5Mji08-2w.webp",
+    "image_url": "/items/watermelon-piercing-collar.png",
     "summary": "Drops from: Shift, Bogar, Meihua.",
     "has_higher_form": false
   },
@@ -4095,7 +4095,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Attack",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/3/39/59.png/revision/latest?cb=20221110215335",
+    "image_url": "/items/spider-necklace-dungeon.png",
     "summary": "Drops from: Voidweaver, Bogar, Juglaw.",
     "has_higher_form": false,
     "base_tier": "B"
@@ -4116,7 +4116,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina 12, Speed 5",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/e/e0/Bubblegumscarf.png/revision/latest?cb=20230225015207",
+    "image_url": "/items/bubblegum-scarf-dungeon.png",
     "summary": "Drops from: Harold, Bogar, Tauron.",
     "has_higher_form": false
   },
@@ -4136,7 +4136,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina 7, Attack 22",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/9/92/Jellyfishscarf.png/revision/latest?cb=20230425004108",
+    "image_url": "/items/jellyfish-scarf-dungeon.png",
     "summary": "Drops from: Harold, Bogar, Tauron.",
     "has_higher_form": false,
     "base_tier": "S"
@@ -4157,7 +4157,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina 12, Defense 18",
-    "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B0l04J3P9b2rBGADmA8tuK-fiZ9weiN57FglS4XdmNCTJXkMc1sKS8VCZzMQA_rI5x3jKxE7fuYFb0n5LECqHIjQwifEal-Z70_svktTH3u7Hz-Uf5JxAmFSF6a9Zd4Cr26UqmGgJK3I1Qcd5UmtxFg.webp",
+    "image_url": "/items/prince-collar-dungeon.png",
     "summary": "Drops from: Quasar, Bogar, Gronk.",
     "has_higher_form": false
   },
@@ -4218,7 +4218,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Speed 4, Crit Chance 3%",
-    "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B9I_gq9RjAlMVI4DMZTgKW05CyIWwZdTROxg-R-ZBHS5q7XtkC-qddhm_Q1BHNQ_CPgh0i0xt8EF8P14Yvbt83SiBKRNp-yRdJwiG2R8v0MP_E_N5IBMm2Da4vO1dGP_3Me2feKVzpqo9HTpzhJPQiY.webp",
+    "image_url": "/items/blue-tie-dungeon.png",
     "summary": "Drops from: Krakoth, Bogar, Smokano.",
     "has_higher_form": false,
     "base_tier": "A"
@@ -4259,7 +4259,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Defense, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/a/a3/-51.png/revision/latest?cb=20221110215019",
+    "image_url": "/items/ghost-scarf.png",
     "summary": "Drops from: McCornick, Fregnot.",
     "has_higher_form": false
   },
@@ -4279,7 +4279,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Speed, Crit Chance",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/6/61/-60.png/revision/latest?cb=20221110220615",
+    "image_url": "/items/black-cat-scarf.png",
     "summary": "Drops from: Arctus.",
     "has_higher_form": false
   },
@@ -4360,7 +4360,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/b/b5/Xavier_rabbit_scarf_pog.png/revision/latest?cb=20230108185001",
+    "image_url": "/items/golden-rabbit-scarf.png",
     "summary": "Drops from: Skeetus.",
     "has_higher_form": false
   },
@@ -4420,7 +4420,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina 20, Speed 5",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/d/d6/Alkestrangescarf.png/revision/latest?cb=20230425003931",
+    "image_url": "/items/alkali-alienation-scarf.png",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false
   },
@@ -4521,7 +4521,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Speed, Defense",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/c/c3/Dogescarf.png/revision/latest?cb=20230425004011",
+    "image_url": "/items/doge-scarf.png",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false,
     "base_tier": "A"
@@ -4582,7 +4582,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack 40",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/5/56/Laserchickenhat.png/revision/latest?cb=20230225022100",
+    "image_url": "/items/laser-chicken-hat.png",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false,
     "base_tier": "S"
@@ -4603,7 +4603,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina 20, Speed 5",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/7/79/Lonehat.png/revision/latest?cb=20230228222903",
+    "image_url": "/items/lonely-hat.png",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false
   },
@@ -4623,7 +4623,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Attack",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/1/11/Parasitescarf.png/revision/latest?cb=20230425004139",
+    "image_url": "/items/parasite-scarf.png",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false
   },
@@ -4643,7 +4643,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Speed, Stamina",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/9/9e/Pearlcloche.png/revision/latest?cb=20230425004240",
+    "image_url": "/items/pearl-cloche-hat.png",
     "summary": "Drops from: Shift, Bogar, Juglaw.",
     "has_higher_form": false
   },
@@ -4663,7 +4663,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Crit Chance, Stamina",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/0/0f/Pinwheelhat.png/revision/latest?cb=20230225021230",
+    "image_url": "/items/pinwheel-hat.png",
     "summary": "Drops from: Shift, Bogar, Syclinder Trio.",
     "has_higher_form": false,
     "base_tier": "D"
@@ -4704,7 +4704,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/b/b7/Squidhat.png/revision/latest?cb=20230225021917",
+    "image_url": "/items/squid-hat.png",
     "summary": "Drops from: Arctus.",
     "has_higher_form": false
   },
@@ -4765,7 +4765,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Speed",
-    "image_url": "https://static.wikia.nocookie.net/voidpet/images/c/cd/-28.png/revision/latest?cb=20221110205050",
+    "image_url": "/items/unicorn-horn.png",
     "summary": "Drops from: Death Quack, Bogar, Juglaw.",
     "has_higher_form": false,
     "base_tier": "C"
