@@ -246,6 +246,16 @@ export default function App() {
     if (user && userId === user.id && parseFloor(myFloor) != null) return parseFloor(myFloor)
     return null
   }
+  // Gate: voting and commenting require a floor (in addition to sign-in).
+  // hasFloor is derived from myFloor, which is loaded from the DB or
+  // localStorage on sign-in, so a returning user with a saved floor is
+  // never wrongly gated.
+  const hasFloor = parseFloor(myFloor) != null
+  const focusFloorInput = () => {
+    const el = document.getElementById('my-floor-input')
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
+    setToast('Set your floor in the top bar first — then you can vote and comment.')
+  }
   const loadMyFloor = async (u) => {
     if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); return }
     // Local copy first so the control shows something immediately.
@@ -442,6 +452,7 @@ export default function App() {
 
   const castVote = async (entryId, tier) => {
     if (!user) { setToast('Sign in to cast a community vote.'); setAuthOpen(true); return }
+    if (!hasFloor) { focusFloorInput(); return }
     if (!supabase) { dbUnavailable(); return }
     const existing = votes.find((v) => v.entry_id === entryId && v.user_id === user.id)
     let res
@@ -457,6 +468,7 @@ export default function App() {
 
   const publishNote = async () => {
     if (!user) { setAuthOpen(true); return }
+    if (!hasFloor) { focusFloorInput(); return }
     if (!descText.trim() || !selected) return
     if (!supabase) { dbUnavailable(); return }
     let error
@@ -468,6 +480,7 @@ export default function App() {
   }
 
   const saveEditedNote = async (desc) => {
+    if (!hasFloor) { focusFloorInput(); return }
     if (!editingText.trim()) return
     if (!supabase) { dbUnavailable(); return }
     let error
@@ -513,9 +526,10 @@ export default function App() {
         <nav><a href="#tier-list">Tier list</a><a href="#about">About</a></nav>
         <div className="account-area">
           {user && (
-            <label className="floor-control" title="What floor are you on in Voidpet Dungeon?">
+            <label className={`floor-control${user && !hasFloor ? ' floor-needed' : ''}`} title="What floor are you on in Voidpet Dungeon? Set it to vote and comment.">
               <span>My floor</span>
               <input
+                id="my-floor-input"
                 type="number" min="1" max="100" inputMode="numeric"
                 value={floorInput}
                 onChange={(e) => setFloorInput(e.target.value)}
@@ -527,6 +541,7 @@ export default function App() {
                 {floorSaving ? 'Saving…' : 'Save'}
               </button>
               {floorSource === 'local' && floorInput && <span className="floor-local-note" title="Saved on this device only until the profiles table is set up">this device only</span>}
+              {user && !hasFloor && <span className="floor-needed-note">Set to vote &amp; comment</span>}
             </label>
           )}
           <button className="collection-btn" onClick={() => setCollectionOpen(true)} title="Pick the pets and items you own, then filter the tier list to just those">
@@ -804,20 +819,29 @@ export default function App() {
                 )}
               </div>
             )) : <p className="muted">No field notes yet — be the first to describe this entry.</p>}
-            {user && (
+            {user && hasFloor && (
               <>
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
                 <textarea id="description" value={descText} onChange={(e) => setDescText(e.target.value)} placeholder="Share what you know about this pet or item..." />
                 <button className="primary-btn full" onClick={publishNote}>Publish field note ↗</button>
               </>
             )}
+            {user && !hasFloor && (
+              <>
+                <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
+                <textarea id="description" value={descText} onChange={(e) => setDescText(e.target.value)} placeholder="Share what you know about this pet or item..." disabled />
+                <button className="primary-btn full" onClick={focusFloorInput} disabled>Publish field note ↗</button>
+                <p className="muted floor-gate-hint">Set your floor first to comment — <button type="button" className="text-btn inline" onClick={focusFloorInput}>add it in the top bar ↑</button></p>
+              </>
+            )}
             {!user && <p className="muted">Sign in to add a field note or vote.</p>}
             <div className="vote-label">CAST YOUR TIER VOTE</div>
             <div className="vote-buttons">
               {TIERS.map((t) => (
-                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)}>{t}</button>
+                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!!user && !hasFloor} title={user && !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
               ))}
             </div>
+            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>add it in the top bar ↑</button></p>}
           </div>
         </div>
       )}
