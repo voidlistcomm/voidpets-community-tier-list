@@ -78,3 +78,16 @@
 .text-btn.inline{display:inline;margin:0;padding:0;font-weight:700}
 .modal textarea:disabled{opacity:.55;cursor:not-allowed}
 .primary-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* My floor control moved out of the top header into the Community
+   rankings section (Dec 18, 2026): it was clipping off-screen on
+   mobile in the header. Full-width bar under the COMMUNITY BOARD
+   pill, wraps instead of overflowing on narrow screens. */
+.tier-section .floor-control{width:100%;max-width:560px;flex-wrap:wrap;border-radius:12px;padding:10px 14px;margin:0 0 22px}
+.tier-section .floor-control>span:first-child{white-space:nowrap}
+.tier-section .floor-needed-note{white-space:normal;line-height:1.4}
+.tier-section .floor-local-note{white-space:normal}
+@media(max-width:700px){
+  .tier-section .floor-control{padding:10px 12px;gap:8px}
+  .tier-section .floor-control input{width:64px}
+}

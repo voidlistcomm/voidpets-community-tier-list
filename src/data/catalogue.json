@@ -2625,7 +2625,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Defense, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/beige-beret.png",
     "summary": "Drops from: Bogar, Death Quack, Kartharok.",
     "has_higher_form": false
   },
@@ -2665,7 +2665,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Speed, Stamina",
-    "image_url": null,
+    "image_url": "/items/tropical-wreath.png",
     "summary": "Drops from: Bogar, Shift, Vulko, Juglaw, Tauron.",
     "has_higher_form": false
   },
@@ -2685,7 +2685,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Attack",
-    "image_url": null,
+    "image_url": "/items/diamond-necklace.png",
     "summary": "Drops from: Bogar, Flint, Harold, Gronk, Rosetti.",
     "has_higher_form": false
   },
@@ -2745,7 +2745,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina, Defense",
-    "image_url": null,
+    "image_url": "/items/yellow-ribbon-scarf.png",
     "summary": "Drops from: Bogar, Quasar, Breakfast Club, Syclinder Trio, Umbros.",
     "has_higher_form": false
   },
@@ -2805,7 +2805,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack, Speed",
-    "image_url": null,
+    "image_url": "/items/ocean-dolphin-float.png",
     "summary": "Drops from: Bogar, Flint, Voidweaver, Meihua, Gronk.",
     "has_higher_form": false
   },
@@ -2885,7 +2885,7 @@
     "skills": [],
     "item_slot": "Trinket",
     "stat_effects": "Attack",
-    "image_url": null,
+    "image_url": "/items/nail-buffer.png",
     "summary": "Drops from: Bogar, Flint, Harold.",
     "has_higher_form": false
   },
@@ -3106,7 +3106,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Speed, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/yellow-palm-cap.png",
     "summary": "Drops from: Shift, Galax.",
     "has_higher_form": false
   },
@@ -3126,7 +3126,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Defense, Speed",
-    "image_url": null,
+    "image_url": "/items/blue-palm-cap.png",
     "summary": "Drops from: Vulko, Harold.",
     "has_higher_form": false
   },
@@ -3146,7 +3146,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Speed",
-    "image_url": null,
+    "image_url": "/items/hibiscus-flower.png",
     "summary": "Drops from: Shift, Vulko.",
     "has_higher_form": false
   },
@@ -3166,7 +3166,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Defense",
-    "image_url": null,
+    "image_url": "/items/peony-wreath.png",
     "summary": "Drops from: Quasar, Breakfast Club.",
     "has_higher_form": false
   },
@@ -3247,7 +3247,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina, Attack",
-    "image_url": null,
+    "image_url": "/items/thick-knit-scarf.png",
     "summary": "Drops from: Bogar, Flint, Voidweaver.",
     "has_higher_form": false
   },
@@ -3267,7 +3267,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Defense, Speed",
-    "image_url": null,
+    "image_url": "/items/autumn-camel-scarf.png",
     "summary": "Drops from: Bogar, Shift, Flint.",
     "has_higher_form": false
   },
@@ -3327,7 +3327,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Speed",
-    "image_url": null,
+    "image_url": "/items/aqua-spike-necklace.png",
     "summary": "Drops from: Shift, Galax.",
     "has_higher_form": false
   },
@@ -3347,7 +3347,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Speed, Attack",
-    "image_url": null,
+    "image_url": "/items/hibiscus-chain.png",
     "summary": "Drops from: Vulko, Harold.",
     "has_higher_form": false
   },
@@ -3487,7 +3487,7 @@
     "skills": [],
     "item_slot": "Trinket",
     "stat_effects": "Speed",
-    "image_url": null,
+    "image_url": "/items/espresso-shot.png",
     "summary": "Drops from: Death Quack, Krakoth.",
     "has_higher_form": false
   },
@@ -3567,7 +3567,7 @@
     "skills": [],
     "item_slot": "Trinket",
     "stat_effects": "Crit Chance, Stamina",
-    "image_url": null,
+    "image_url": "/items/peppermint-tea.png",
     "summary": "Accessory · Critical rate, Stamina",
     "has_higher_form": false
   },
@@ -3587,7 +3587,7 @@
     "skills": [],
     "item_slot": "Trinket",
     "stat_effects": "Crit Chance, Speed",
-    "image_url": null,
+    "image_url": "/items/skinny-vanilla-latte.png",
     "summary": "Accessory · Critical rate, Speed",
     "has_higher_form": false
   },
@@ -3607,7 +3607,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Defense 18, Crit Chance 2.4%",
-    "image_url": null,
+    "image_url": "/items/titanium-tiara.png",
     "summary": "Drops from: Bogar, Flint, Smokano.",
     "has_higher_form": false
   },
@@ -3814,7 +3814,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Speed, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/jester-hat.png",
     "summary": "Drops from: Skeetus, McCornick.",
     "has_higher_form": false
   },
@@ -3834,7 +3834,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/ruby-necklace.png",
     "summary": "Drops from: Bogar, Flint, Syclinder Trio.",
     "has_higher_form": false
   },
@@ -3874,7 +3874,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Speed, Attack",
-    "image_url": null,
+    "image_url": "/items/anxiety-scarf-dungeon.png",
     "summary": "Drops from: Galax, Bogar, Umbros.",
     "has_higher_form": false
   },
@@ -3934,7 +3934,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack, Defense",
-    "image_url": null,
+    "image_url": "/items/cake-scarf.png",
     "summary": "Drops from: Vulko, Bogar, Rosetti.",
     "has_higher_form": false
   },
@@ -3995,7 +3995,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Speed, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/jewel-pink-scarf.png",
     "summary": "Drops from: Death Quack, Bogar, Gronk.",
     "has_higher_form": false
   },
@@ -4015,7 +4015,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack, Stamina",
-    "image_url": null,
+    "image_url": "/items/mermaid-scarf.png",
     "summary": "Drops from: Death Quack, Bogar, Kartharok.",
     "has_higher_form": false
   },
@@ -4055,7 +4055,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina 10, Speed 5",
-    "image_url": null,
+    "image_url": "/items/lemon-dolphin-float-dungeon.png",
     "summary": "Drops from: Voidweaver, Bogar, Smokano.",
     "has_higher_form": false
   },
@@ -4075,7 +4075,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Crit Chance, Stamina",
-    "image_url": null,
+    "image_url": "/items/serpent-scarf-dungeon.png",
     "summary": "Drops from: Shift, Bogar, Rosetti.",
     "has_higher_form": false
   },
@@ -4177,7 +4177,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack, Speed",
-    "image_url": null,
+    "image_url": "/items/rubber-ring-donut.png",
     "summary": "Drops from: Quasar, Bogar, Syclinder Trio.",
     "has_higher_form": false
   },
@@ -4239,7 +4239,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Defense",
-    "image_url": null,
+    "image_url": "/items/fluffy-rabbit.png",
     "summary": "Drops from: Skeetus.",
     "has_higher_form": false
   },
@@ -4299,7 +4299,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack/Defense, Speed/Stamina",
-    "image_url": null,
+    "image_url": "/items/balance-scarf.png",
     "summary": "Drops from: Arctus.",
     "has_higher_form": false
   },
@@ -4319,9 +4319,30 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack 15, Speed 4",
-    "image_url": null,
+    "image_url": "/items/focus-scarf.png",
     "summary": "Drops from: McCornick.",
     "has_higher_form": false
+  },
+  {
+    "id": "forked-wrap",
+    "name": "Forked Wrap",
+    "category": "item",
+    "rarity": "Legendary",
+    "element": null,
+    "role": null,
+    "stamina": null,
+    "attack": null,
+    "defense": null,
+    "speed": null,
+    "crit": null,
+    "passive": "Non-basic abilities that heal or buff a single target now affect one additional ally.",
+    "skills": [],
+    "item_slot": "Neck",
+    "stat_effects": "Attack 15, Speed 4",
+    "image_url": "/items/forked-wrap.png",
+    "summary": "Drops from: 1 boss (unknown which).",
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "golden-rabbit-scarf",
@@ -4359,7 +4380,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Attack, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/buster-scarf.png",
     "summary": "Drops from: Fregnnot.",
     "has_higher_form": false
   },
@@ -4419,7 +4440,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/angler-hat.png",
     "summary": "Drops from: Fregnot.",
     "has_higher_form": false
   },
@@ -4439,7 +4460,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Defense",
-    "image_url": null,
+    "image_url": "/items/bejeweled-cowboy-hat.png",
     "summary": "Drops from: Voidweaver, Bogar, Tyrant.",
     "has_higher_form": false
   },
@@ -4480,7 +4501,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Speed",
-    "image_url": null,
+    "image_url": "/items/construction-hat.png",
     "summary": "Drops from: Arctus.",
     "has_higher_form": false
   },
@@ -4521,7 +4542,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Speed",
-    "image_url": null,
+    "image_url": "/items/frog-hat.png",
     "summary": "Drops from: Fregnot.",
     "has_higher_form": false
   },
@@ -4541,7 +4562,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Defense, Stamina",
-    "image_url": null,
+    "image_url": "/items/karen-hair.png",
     "summary": "Drops from: Krakoth, Bogar, Meihua.",
     "has_higher_form": false
   },
@@ -4663,7 +4684,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack 20, Speed 5",
-    "image_url": null,
+    "image_url": "/items/rubber-duck-hat.png",
     "summary": "Drops from: 28 bosses.",
     "has_higher_form": false
   },
@@ -4703,9 +4724,30 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina, Speed",
-    "image_url": null,
+    "image_url": "/items/turtle-hat.png",
     "summary": "Drops from: McCornick.",
     "has_higher_form": false
+  },
+  {
+    "id": "legionnaire-hat",
+    "name": "Legionnaire Hat",
+    "category": "item",
+    "rarity": "Legendary",
+    "element": null,
+    "role": null,
+    "stamina": null,
+    "attack": null,
+    "defense": null,
+    "speed": null,
+    "crit": null,
+    "passive": "Each debuff you place on an enemy increases the damage of your direct hits by 5%, up to 50%.",
+    "skills": [],
+    "item_slot": "Head",
+    "stat_effects": "Speed 4, Crit Chance 3%",
+    "image_url": "/items/legionnaire-hat.png",
+    "summary": "Drops from: 1 boss (unknown which).",
+    "has_higher_form": false,
+    "base_tier": "B"
   },
   {
     "id": "unicorn-horn",
@@ -4744,7 +4786,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Stamina",
-    "image_url": null,
+    "image_url": "/items/viking-hat.png",
     "summary": "Drops from: Skeetus.",
     "has_higher_form": false
   },
@@ -4785,7 +4827,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack 19, Crit Chance 2%",
-    "image_url": null,
+    "image_url": "/items/silk-top-hat.png",
     "summary": "Drops from: Galax, Bogar, Syclinder Trio.",
     "has_higher_form": false
   },
@@ -4805,7 +4847,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack 15, Stamina 15",
-    "image_url": null,
+    "image_url": "/items/golden-halo.png",
     "summary": "Drops from: Bogar, Breakfast Club, Kartharok.",
     "has_higher_form": false,
     "base_tier": "S"
@@ -4826,7 +4868,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Defense, Stamina",
-    "image_url": null,
+    "image_url": "/items/floral-crochet-hat.png",
     "summary": "Drops from: Vulko, Bogar, Rosetti.",
     "has_higher_form": false
   },
@@ -4846,7 +4888,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/pumpkin-hat.png",
     "summary": "Drops from: 1 boss (boss name unconfirmed). Seasonal Dungeon item.",
     "has_higher_form": false
   },
@@ -4866,7 +4908,7 @@
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Speed, Crit Chance",
-    "image_url": null,
+    "image_url": "/items/santa-hat.png",
     "summary": "Seasonal Dungeon item.",
     "has_higher_form": false
   },
@@ -4886,7 +4928,7 @@
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Defense, Speed",
-    "image_url": null,
+    "image_url": "/items/turkey-scarf.png",
     "summary": "Drops from: 1 boss (boss name unconfirmed). November 2026 monthly rotation Dungeon item. Lv1 base stats (in-game): Defense 15, Speed 4.",
     "has_higher_form": false
   }

@@ -254,7 +254,7 @@ export default function App() {
   const focusFloorInput = () => {
     const el = document.getElementById('my-floor-input')
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
-    setToast('Set your floor in the top bar first — then you can vote and comment.')
+    setToast('Set your floor above the tier list first — then you can vote and comment.')
   }
   const loadMyFloor = async (u) => {
     if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); return }
@@ -525,25 +525,6 @@ export default function App() {
         <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
         <nav><a href="#tier-list">Tier list</a><a href="#about">About</a></nav>
         <div className="account-area">
-          {user && (
-            <label className={`floor-control${user && !hasFloor ? ' floor-needed' : ''}`} title="What floor are you on in Voidpet Dungeon? Set it to vote and comment.">
-              <span>My floor</span>
-              <input
-                id="my-floor-input"
-                type="number" min="1" max="100" inputMode="numeric"
-                value={floorInput}
-                onChange={(e) => setFloorInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveFloor() } }}
-                onBlur={() => { if (floorInput !== myFloor) saveFloor() }}
-                placeholder="—" aria-label="Your current floor in Voidpet Dungeon"
-              />
-              <button type="button" className="floor-save" onClick={saveFloor} disabled={floorSaving || floorInput === myFloor}>
-                {floorSaving ? 'Saving…' : 'Save'}
-              </button>
-              {floorSource === 'local' && floorInput && <span className="floor-local-note" title="Saved on this device only until the profiles table is set up">this device only</span>}
-              {user && !hasFloor && <span className="floor-needed-note">Set to vote &amp; comment</span>}
-            </label>
-          )}
           <button className="collection-btn" onClick={() => setCollectionOpen(true)} title="Pick the pets and items you own, then filter the tier list to just those">
             My Collection {ownedTotal > 0 && <span className="collection-count">{ownedTotal}</span>}
           </button>
@@ -588,6 +569,26 @@ export default function App() {
             </div>
             <div className="live-pill"><i /> COMMUNITY BOARD</div>
           </div>
+
+          {user && (
+            <label className={`floor-control${user && !hasFloor ? ' floor-needed' : ''}`} title="What floor are you on in Voidpet Dungeon? Set it to vote and comment.">
+              <span>My floor</span>
+              <input
+                id="my-floor-input"
+                type="number" min="1" max="100" inputMode="numeric"
+                value={floorInput}
+                onChange={(e) => setFloorInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveFloor() } }}
+                onBlur={() => { if (floorInput !== myFloor) saveFloor() }}
+                placeholder="—" aria-label="Your current floor in Voidpet Dungeon"
+              />
+              <button type="button" className="floor-save" onClick={saveFloor} disabled={floorSaving || floorInput === myFloor}>
+                {floorSaving ? 'Saving…' : 'Save'}
+              </button>
+              {floorSource === 'local' && floorInput && <span className="floor-local-note" title="Saved on this device only until the profiles table is set up">this device only</span>}
+              {user && !hasFloor && <span className="floor-needed-note">Set to vote &amp; comment</span>}
+            </label>
+          )}
 
           <div className="section-switch" role="group" aria-label="Choose pets or items">
             <button
@@ -831,7 +832,7 @@ export default function App() {
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
                 <textarea id="description" value={descText} onChange={(e) => setDescText(e.target.value)} placeholder="Share what you know about this pet or item..." disabled />
                 <button className="primary-btn full" onClick={focusFloorInput} disabled>Publish field note ↗</button>
-                <p className="muted floor-gate-hint">Set your floor first to comment — <button type="button" className="text-btn inline" onClick={focusFloorInput}>add it in the top bar ↑</button></p>
+                <p className="muted floor-gate-hint">Set your floor first to comment — <button type="button" className="text-btn inline" onClick={focusFloorInput}>add it above the tier list ↑</button></p>
               </>
             )}
             {!user && <p className="muted">Sign in to add a field note or vote.</p>}
@@ -841,7 +842,7 @@ export default function App() {
                 <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!!user && !hasFloor} title={user && !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
               ))}
             </div>
-            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>add it in the top bar ↑</button></p>}
+            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>add it above the tier list ↑</button></p>}
           </div>
         </div>
       )}
