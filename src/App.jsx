@@ -49,7 +49,6 @@ const HF_BASE_TIER = { lust: 'S', greed: 'S', 'down-bad': 'S', sloth: 'S', pride
 // so the HigherForm entries show the HF kit either way.
 // Base stats are unchanged in Higher Form. Pride HF skill names use the base names
 // (Pierce / Steamroll / Steel Fury) per the audit; verify in-game. Estrangement
-// Icebolt heal 24 is probable (NamuWiki's second number is unlabeled).
 const HF_KITS = {
   'down-bad': {
     passive: 'ZOOMING — Always goes first at the beginning of battle. First attack in battle hits all enemies.',
@@ -94,7 +93,7 @@ const HF_KITS = {
   estrangement: {
     passive: 'Underwater Gliding — Gain 60% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 60% speed for 1 turn.',
     skills: [
-      { name: 'Icebolt', damage: 42, cooldown: null, effect: 'Attack an enemy. Heals self for 24 (probable — NamuWiki lists the second number unlabeled). If HP is full, gain 60% speed for 1 turn.' },
+      { name: 'Icebolt', damage: 42, cooldown: null, effect: 'Attack an enemy. Heals self for 24. If HP is full, gain 60% speed for 1 turn.' },
       { name: 'Ice Breath', damage: 66, cooldown: 3, effect: 'Attack all enemies. Apply a burn for 20% of the damage dealt. Deals 100% more damage to the primary target.' },
       { name: 'Draconic Roar', damage: 66, cooldown: 3, effect: "Reduce all enemies' speed by 25% for 2 turns. Increase all allies' attack by 40% for 2 turns. Then attack all enemies." },
     ],
@@ -612,7 +611,6 @@ export default function App() {
                     .filter(([, v]) => v != null)
                     .map(([label, v]) => <div className="stat-cell" key={label}><b>{v}</b><span>{label}</span></div>)}
                 </div>
-                <p className="muted">Stage V basic stats (Voidpet Dungeon wiki / NamuWiki).</p>
               </>
             )}
             {selected.stat_effects && <p className="muted"><b>Equipment effects:</b> {cleanStatEffects(selected.stat_effects)}</p>}

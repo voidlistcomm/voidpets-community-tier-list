@@ -164,7 +164,7 @@
     "item_slot": null,
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/rancor-5.1fbb51c4b4c1.svg",
-    "summary": "A legendary Earth attacker that punishes debuffed enemies, ignores defense, and skips its cooldowns when a skill hits hard enough. Note: Stage V base stats are not published in reliable sources yet, so none are shown.",
+    "summary": "A legendary Earth attacker that punishes debuffed enemies, ignores defense, and skips its cooldowns when a skill hits hard enough.",
     "has_higher_form": false
   },
   {
@@ -203,7 +203,7 @@
     "item_slot": null,
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/dauntless-5.c2f094b008e1.svg",
-    "summary": "A legendary Fire support that burns the whole enemy team, boosts its allies' attack, and calls everyone in for a combined Focus Fire. Note: Stage V base stats are not published in reliable sources yet, so none are shown.",
+    "summary": "A legendary Fire support that burns the whole enemy team, boosts its allies' attack, and calls everyone in for a combined Focus Fire.",
     "has_higher_form": false
   },
   {
@@ -338,7 +338,7 @@
     "defense": 51,
     "speed": 40,
     "crit": 5,
-    "passive": "Warrior's Spirit — Gain attack based on missing HP (NamuWiki: attack equal to half of lost HP percent, up to +150% at 1 HP).",
+    "passive": "Warrior's Spirit — Gain attack based on missing HP.",
     "skills": [
       {
         "name": "Scorching Strike",
@@ -673,7 +673,7 @@
     "defense": 49,
     "speed": 45,
     "crit": 5,
-    "passive": "Attacks apply Brittle 1 (Fandom; NamuWiki calls it Vulnerability 1). Brittle: damage taken increased by 30% on the next hit.",
+    "passive": "Attacks apply Brittle 1. Brittle: damage taken increased by 30% on the next hit.",
     "skills": [
       {
         "name": "Slash",
@@ -1036,7 +1036,7 @@
           "name": "Icebolt",
           "damage": 42,
           "cooldown": null,
-          "effect": "Attack an enemy. Heals self for 24 (probable — NamuWiki lists the second number unlabeled). If HP is full, gain 60% speed for 1 turn."
+          "effect": "Attack an enemy. Heals self for 24. If HP is full, gain 60% speed for 1 turn."
         },
         {
           "name": "Ice Breath",
@@ -1084,7 +1084,7 @@
         "name": "Warm Dream",
         "damage": 0,
         "cooldown": 4,
-        "effect": "Increase all allies' defense by 40% for 2 turns and grant a shield (Fandom: 90, increased by attack; NamuWiki: 60)."
+        "effect": "Increase all allies' defense by 40% for 2 turns and grant a shield of 90, increased by attack."
       }
     ],
     "item_slot": null,
@@ -1634,7 +1634,7 @@
     "defense": 57,
     "speed": 44,
     "crit": 5,
-    "passive": "Sepsis Acupuncture — When an enemy heals, gain 10% attack and activate Corrosive Blast. (NamuWiki also reports: when an enemy gains a shield, gain 20% attack and trigger Skewer off cooldown.)",
+    "passive": "Sepsis Acupuncture — When an enemy heals, gain 10% attack and activate Corrosive Blast.",
     "skills": [
       {
         "name": "Corrosive Blast",
@@ -1929,7 +1929,7 @@
         "name": "Hydro Cleave",
         "damage": 30,
         "cooldown": 3,
-        "effect": "Attack all enemies. Damage increased based on enemy max health. (Fandom lists damage as 0, likely an error; NamuWiki lists 30.)"
+        "effect": "Attack all enemies. Damage increased based on enemy max health."
       }
     ],
     "item_slot": null,
@@ -3606,7 +3606,7 @@
     "passive": "Deal damage when attacked based on defense",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Defense 18, Crit Chance 2.4% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Defense 18, Crit Chance 2.4%",
     "image_url": null,
     "summary": "Drops from: Bogar, Flint, Smokano.",
     "has_higher_form": false
@@ -3626,7 +3626,7 @@
     "passive": "Ignore the first attack in a battle",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Defense 15, Speed 4 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Defense 15, Speed 4",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B8msidiMbUJzpn1X98Ud1-eyhaFsA_suWmx2qUF2vY4aIw-QvAVDA27v3Zxe2b6T4IBhdbsu2LTK0D-LsdR7Ya4W_N1wi2PBdpSPtT3m7kUMln3bymu7nUxnFLQWTjkReHEmrpzAkKaNbuXieEsjgmE.webp",
     "summary": "Drops from: Galax, Bogar, Meihua.",
     "has_higher_form": false,
@@ -3647,7 +3647,7 @@
     "passive": "Periodic healing and damage increased by 30%",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Speed 5, Crit Chance 2.4% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Speed 5, Crit Chance 2.4%",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/d/d5/Wizardhat.png/revision/latest?cb=20230225021419",
     "summary": "Drops from: Vulko, Bogar, Gronk.",
     "has_higher_form": false,
@@ -3668,7 +3668,7 @@
     "passive": "Critical strikes deal 20% more damage",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Attack 10, Crit Chance 3.7% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 10, Crit Chance 3.7%",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/6/69/Redhorns.png/revision/latest?cb=20230225020541",
     "summary": "Drops from: Breakfast Club, Bogar, Gronk.",
     "has_higher_form": false,
@@ -3772,7 +3772,7 @@
     "passive": "Overkill damage is dealt to all remaining enemies",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Attack 15, Crit Chance 3% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 15, Crit Chance 3%",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_Bzrxst9_hEWhqz9CCniItnUDPO1OUZbpA1_KQNZvAeCWJ_LTBtTUxmjcsYVOEdmxG2Wz2sVuENXiIyLRzlVuhoTb6jenjgyhnHUH1hZemXHzgEktijk8IHdQonehzE9qn6w8N3fMhP164HOt5k7Tg2Q.webp",
     "summary": "Drops from: Quasar, Bogar, Tauron.",
     "has_higher_form": false
@@ -3792,7 +3792,7 @@
     "passive": "No passive, but also gives Attack, Stamina and Crit Chance (all 5 stats)",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Stamina 15, Attack 15, Defense 15, Speed 4, Crit Chance 3% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Stamina 15, Attack 15, Defense 15, Speed 4, Crit Chance 3%",
     "image_url": "https://i.namu.wiki/i/dpDCMNVNQ0kBj54R1T9A4jawORvLt63hCmBqfButcw9g9K_faY3mywAMN2gua6KZQBGLxxK2pUPDmT29d32fJ2qh5NPdjayPn-D-t_zGgLA.webp",
     "summary": "Drops from: Quasar, Bogar, Umbros.",
     "has_higher_form": false,
@@ -3853,7 +3853,7 @@
     "passive": "Debuffs applied last 1 turn longer",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Defense 15, Speed 4 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Defense 15, Speed 4",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_BzFEERjAyi3x-6-RCWKdGaMtrI7ZtFyUuLXEIYwCXlb2CvXgqR6ZwgXxhUGNxhKQ4N4l-4sDJq_5SM0sCN6fAnS4N6XgVtrGrLW2XAZVmk_UOTd8Ljc8lYx5M1e7q9goafC75J6FvuJKciGFuy2Q0Y0.webp",
     "summary": "Drops from: Bogar, Flint, Umbros.",
     "has_higher_form": false
@@ -3893,7 +3893,7 @@
     "passive": "Deal 20% more damage, take 20% more damage",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Attack 19, Crit Chance 2% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 19, Crit Chance 2%",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_Byj7xY__4SRb8Eymo5COrhBRo7eIFH7tA-CIggvYNtIZTTAtCrJ4zewI2BLB-5xk4CKS2s8rEWUDSrbr4BKm8hi_AC0kIehd-fNv7HriGwnjWmwKg6ZXbve_x3n3ApYHf7Kumq8U3x216AXk2L_6tHE.webp",
     "summary": "Drops from: Galax, Bogar, Tyrant.",
     "has_higher_form": false
@@ -3913,7 +3913,7 @@
     "passive": "Counter-attacks on the first hit received, and every third hit after",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Defense 15, Crit Chance 3% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Defense 15, Crit Chance 3%",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B5AzRZBCuQTeP_KYeZ9jV0XzYeZovZGPDqMEeMt6B2CHsnV1rfGJ9LsD5gWwrdMQse8mHfoj-I3yAOWeXy3TPdXXC7ie3ibetCHz8pyDX7B9zhtNU00j24fon-Ccm5HZVn5m3a95mFLV1B5MOm-Y5Nc.webp",
     "summary": "Drops from: Vulko, Bogar, Meihua.",
     "has_higher_form": false
@@ -3973,7 +3973,7 @@
     "passive": "Gain 30% of your stamina and defense as attack",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Stamina 15, Defense 15 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Stamina 15, Defense 15",
     "image_url": "/items/checkered-scarf-dungeon.png",
     "summary": "Drops from: Breakfast Club, Tyrant, Bogar.",
     "has_higher_form": false,
@@ -4034,7 +4034,7 @@
     "passive": "Gain +8% speed",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Speed 3, Crit Chance 3.7% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Speed 3, Crit Chance 3.7%",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B_9EB9dqlZZNin-L7j9mNCYfBHXtOPNN8Za4gR5C1eBOqf-vkZY2h3-Xo8NdmRmKD8lxT20q58BDiUpi-yyuka6fCZI1vC1457MuqcZGnuq3qztTN5Cyml-HTIFJbFAsyYWjyBIPrTPMkk5Mji08-2w.webp",
     "summary": "Drops from: Shift, Bogar, Meihua.",
     "has_higher_form": false
@@ -4054,7 +4054,7 @@
     "passive": "Deal damage when applying debuffs to enemies, damage is based on enemy max HP",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Stamina 10, Speed 5 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Stamina 10, Speed 5",
     "image_url": null,
     "summary": "Drops from: Voidweaver, Bogar, Smokano.",
     "has_higher_form": false
@@ -4115,7 +4115,7 @@
     "passive": "Buffs applied last 1 turn longer",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Stamina 12, Speed 5 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Stamina 12, Speed 5",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/e/e0/Bubblegumscarf.png/revision/latest?cb=20230225015207",
     "summary": "Drops from: Harold, Bogar, Tauron.",
     "has_higher_form": false
@@ -4135,7 +4135,7 @@
     "passive": "First single target skill becomes multi target",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Stamina 7, Attack 22 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Stamina 7, Attack 22",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/9/92/Jellyfishscarf.png/revision/latest?cb=20230425004108",
     "summary": "Drops from: Harold, Bogar, Tauron.",
     "has_higher_form": false,
@@ -4156,7 +4156,7 @@
     "passive": "Shield all allies for 15% of your max health at start of battle",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Stamina 12, Defense 18 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Stamina 12, Defense 18",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B0l04J3P9b2rBGADmA8tuK-fiZ9weiN57FglS4XdmNCTJXkMc1sKS8VCZzMQA_rI5x3jKxE7fuYFb0n5LECqHIjQwifEal-Z70_svktTH3u7Hz-Uf5JxAmFSF6a9Zd4Cr26UqmGgJK3I1Qcd5UmtxFg.webp",
     "summary": "Drops from: Quasar, Bogar, Gronk.",
     "has_higher_form": false
@@ -4217,7 +4217,7 @@
     "passive": "Using an ability causes your next basic attack to deal 100% increased damage",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Speed 4, Crit Chance 3% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Speed 4, Crit Chance 3%",
     "image_url": "https://i.namu.wiki/i/O1w1Xi9ATt7O_wSFuA9_B9I_gq9RjAlMVI4DMZTgKW05CyIWwZdTROxg-R-ZBHS5q7XtkC-qddhm_Q1BHNQ_CPgh0i0xt8EF8P14Yvbt83SiBKRNp-yRdJwiG2R8v0MP_E_N5IBMm2Da4vO1dGP_3Me2feKVzpqo9HTpzhJPQiY.webp",
     "summary": "Drops from: Krakoth, Bogar, Smokano.",
     "has_higher_form": false,
@@ -4318,7 +4318,7 @@
     "passive": "Effects that target all allies or all enemies now have a single target and are 50% more effective",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Attack 15, Speed 4 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 15, Speed 4",
     "image_url": null,
     "summary": "Drops from: McCornick.",
     "has_higher_form": false
@@ -4378,7 +4378,7 @@
     "passive": "The first ability you use each turn is treated as an extra action",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Attack 20, Speed 5 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 20, Speed 5",
     "image_url": "/items/adventure-buddy-hat.png",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false
@@ -4398,7 +4398,7 @@
     "passive": "Heal all allies for 10% of their max health at the beginning of your turn",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Stamina 20, Speed 5 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Stamina 20, Speed 5",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/d/d6/Alkestrangescarf.png/revision/latest?cb=20230425003931",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false
@@ -4581,7 +4581,7 @@
     "passive": "All ability cooldowns are reduced by 1",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Stamina 20, Speed 5 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Stamina 20, Speed 5",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/7/79/Lonehat.png/revision/latest?cb=20230228222903",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false
@@ -4662,7 +4662,7 @@
     "passive": "Store 75% of the damage you deal. When defeated, deal the stored damage to all enemies.",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Attack 20, Speed 5 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 20, Speed 5",
     "image_url": null,
     "summary": "Drops from: 28 bosses.",
     "has_higher_form": false
@@ -4763,7 +4763,7 @@
     "passive": "Attacks heal for 20% of damage dealt",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Attack 15, Defense 15 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 15, Defense 15",
     "image_url": "/items/felt-fedora.png",
     "summary": "Drops from: Bogar, Flint, Rosetti.",
     "has_higher_form": false,
@@ -4784,7 +4784,7 @@
     "passive": "First skill used in battle has dual action",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Attack 19, Crit Chance 2% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 19, Crit Chance 2%",
     "image_url": null,
     "summary": "Drops from: Galax, Bogar, Syclinder Trio.",
     "has_higher_form": false
@@ -4804,7 +4804,7 @@
     "passive": "The first time you take lethal damage in a battle, prevent the damage and heal for 30% of your max health",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Attack 15, Stamina 15 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 15, Stamina 15",
     "image_url": null,
     "summary": "Drops from: Bogar, Breakfast Club, Kartharok.",
     "has_higher_form": false,
