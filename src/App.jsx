@@ -38,6 +38,65 @@ import catalogue from './data/catalogue.json'
 
 const HIGHER_FORM_SLUGS = ['lust', 'greed', 'down-bad', 'sloth', 'estrangement', 'pride']
 const HIGHER_FORM_DUST = 16000
+
+// Correct Higher Form kits (SKILLS_PASSIVES_AUDIT.md §3; Down Bad HF verified
+// from the user's official Dex screenshots + voidpet.com/blog/higher-form-down-bad-guide).
+// Kept here in code as well as in catalogue.json (`higher_form` on the base pet),
+// because live DB rows (which have no higher_form column yet) win over the bundle
+// when populated — the HigherForm entries must show the HF kit either way.
+// Base stats are unchanged in Higher Form. Pride HF skill names use the base names
+// (Pierce / Steamroll / Steel Fury) per the audit; verify in-game. Estrangement
+// Icebolt heal 24 is probable (NamuWiki's second number is unlabeled).
+const HF_KITS = {
+  'down-bad': {
+    passive: 'ZOOMING — Always goes first at the beginning of battle. First attack in battle hits all enemies.',
+    skills: [
+      { name: 'Pounce', damage: 36, cooldown: null, effect: 'Attack an enemy. Increases the damage of Pounce and Jungle Rush with each hit.' },
+      { name: 'Jungle Rush', damage: '72/72', cooldown: 2, effect: 'Attack an enemy. Ignore 25% of their defense. Damage increased by attack and speed.' },
+      { name: 'Growth Spurt', damage: 0, cooldown: 3, effect: 'Increase the speed of all allies for two turns. Increase your speed for three turns instead. Extra Action.' },
+    ],
+  },
+  pride: {
+    passive: "Hero's Radiance — Heal all allies for 10% of damage dealt. Every 6 hits, an explosion deals 72 damage to all enemies.",
+    skills: [
+      { name: 'Pierce', damage: 48, cooldown: null, effect: 'Attack an enemy. Ignores 25% of their defense.' },
+      { name: 'Steamroll', damage: 36, cooldown: 3, effect: 'Attack an enemy. Attacks twice, +1 hit per buff Pride has.' },
+      { name: 'Steel Fury', damage: 66, cooldown: 3, effect: "Increase all allies' attack by 40% and speed by 30% for two turns. Then attack all enemies." },
+    ],
+  },
+  lust: {
+    passive: "Anger Outburst — After killing an enemy during your turn, take another turn and gain 10% attack. When an enemy's HP drops below 10% for the first time, triggers Alloy Burst.",
+    skills: [
+      { name: 'Alloy Burst', damage: 48, cooldown: null, effect: 'Attack an enemy. Damage increases with each hit.' },
+      { name: 'Wrecking Ball', damage: 60, cooldown: 3, effect: 'Attack an enemy. Ignores 60% of their defense.' },
+      { name: 'Blindside', damage: '90/117', cooldown: 3, effect: "Attack an enemy. Can bypass the tank. Deals 30% more damage if the target's HP is above 80%." },
+    ],
+  },
+  sloth: {
+    passive: 'Sweet Revenge — After taking damage, gain 25% attack and 15% defense for one turn.',
+    skills: [
+      { name: 'Whack', damage: 42, cooldown: null, effect: 'Attack all enemies. Increase defense by 40% for two turns.' },
+      { name: 'Crush', damage: 90, cooldown: 2, effect: 'Attack an enemy. Critical strikes with Crush deal bonus damage.' },
+      { name: 'Shockwave', damage: 60, cooldown: 4, effect: 'Attack all enemies. Stun all enemies for one turn. Reduce enemies\' speed by 25% for two turns.' },
+    ],
+  },
+  greed: {
+    passive: 'Joy of the Ashes — After a burn detonates on an enemy, gain 5% attack.',
+    skills: [
+      { name: 'Firebolt', damage: 42, cooldown: null, effect: 'Attack an enemy. Applies a burn for 30% of the damage dealt.' },
+      { name: 'Festering Flame', damage: '36/72', cooldown: 3, effect: 'Attack an enemy. Deal double damage if the enemy has a burn debuff. Ignores 15% of their defense.' },
+      { name: 'Firestorm', damage: 30, cooldown: 3, effect: 'Attack all enemies. Apply a burn for 200% of the damage dealt. Reduce their defense by 30% for 2 turns. Apply Brittle 2.' },
+    ],
+  },
+  estrangement: {
+    passive: 'Underwater Gliding — Gain 60% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 60% speed for 1 turn.',
+    skills: [
+      { name: 'Icebolt', damage: 42, cooldown: null, effect: 'Attack an enemy. Heals self for 24 (probable — NamuWiki lists the second number unlabeled). If HP is full, gain 60% speed for 1 turn.' },
+      { name: 'Ice Breath', damage: 66, cooldown: 3, effect: 'Attack all enemies. Apply a burn for 20% of the damage dealt. Deals 100% more damage to the primary target.' },
+      { name: 'Draconic Roar', damage: 66, cooldown: 3, effect: "Reduce all enemies' speed by 25% for 2 turns. Increase all allies' attack by 40% for 2 turns. Then attack all enemies." },
+    ],
+  },
+}
 const TIERS = ['S', 'A', 'B', 'C', 'D']
 const TIER_COLORS = { S: '#d88d70', A: '#d9b76e', B: '#8eaa83', C: '#8ca6a2', D: '#a3a09a' }
 
@@ -100,7 +159,7 @@ export default function App() {
   const tabs = [
     { id: 'legendary', label: 'Legendary pets', sub: '32 pets + 6 Higher Forms' },
     { id: 'epic-rare', label: 'Epic & Rare pets', sub: '28 pets' },
-    { id: 'items-legendary', label: 'Legendary items', sub: '54 Legendary + 7 Uber' },
+    { id: 'items-legendary', label: 'Legendary items', sub: '57 Legendary + 7 Uber' },
     { id: 'items-epic-rare', label: 'Epic & Rare items', sub: '56 items' },
     { id: 'items-other', label: 'Other items', sub: '10 Common items' },
   ]
@@ -172,7 +231,10 @@ export default function App() {
   const visible = useMemo(() => {
     const expanded = tab === 'legendary'
       ? entries.flatMap((entry) => entry.category === 'pet' && hasHigherForm(entry) && !entry.id.endsWith('-higher-form')
-        ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.` }]
+        ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
+            // Higher Form shows its own kit, not the base kit (see HF_KITS above).
+            passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
+            skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
         : [entry])
       : entries
     return expanded.filter((entry) => {

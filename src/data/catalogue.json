@@ -11,7 +11,7 @@
     "defense": 53,
     "speed": 48,
     "crit": 5,
-    "passive": "I'll Decline — Prevent all damage from the first enemy attack.",
+    "passive": "No Thanks — Prevent all damage from the first enemy attack.",
     "skills": [
       {
         "name": "Probe",
@@ -786,7 +786,30 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/pride-5.9203e9cfc7f4.svg",
     "summary": "Pride has a coat of sparkling metallic feathers and hunts prey head on with crushing claws, taking dignity in its role as an apex predator. Prides live in groups with complex social structures and hoard vibrant accessories.",
-    "has_higher_form": true
+    "has_higher_form": true,
+    "higher_form": {
+      "passive": "Hero's Radiance — Heal all allies for 10% of damage dealt. Every 6 hits, an explosion deals 72 damage to all enemies.",
+      "skills": [
+        {
+          "name": "Pierce",
+          "damage": 48,
+          "cooldown": null,
+          "effect": "Attack an enemy. Ignores 25% of their defense."
+        },
+        {
+          "name": "Steamroll",
+          "damage": 36,
+          "cooldown": 3,
+          "effect": "Attack an enemy. Attacks twice, +1 hit per buff Pride has."
+        },
+        {
+          "name": "Steel Fury",
+          "damage": 66,
+          "cooldown": 3,
+          "effect": "Increase all allies' attack by 40% and speed by 30% for two turns. Then attack all enemies."
+        }
+      ]
+    }
   },
   {
     "id": "lust",
@@ -825,7 +848,30 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/lust-5.d3b280e88a74.svg",
     "summary": "Lust is a quiet, antisocial pet whose non-verbal communication sounds like alien noises and whose movements are fluid and wraith-like. Its slippery, lustrous skin seems made of pure mercury, and the proboscises on its appendages carry a hallucinogenic toxin.",
-    "has_higher_form": true
+    "has_higher_form": true,
+    "higher_form": {
+      "passive": "Anger Outburst — After killing an enemy during your turn, take another turn and gain 10% attack. When an enemy's HP drops below 10% for the first time, triggers Alloy Burst.",
+      "skills": [
+        {
+          "name": "Alloy Burst",
+          "damage": 48,
+          "cooldown": null,
+          "effect": "Attack an enemy. Damage increases with each hit."
+        },
+        {
+          "name": "Wrecking Ball",
+          "damage": 60,
+          "cooldown": 3,
+          "effect": "Attack an enemy. Ignores 60% of their defense."
+        },
+        {
+          "name": "Blindside",
+          "damage": "90/117",
+          "cooldown": 3,
+          "effect": "Attack an enemy. Can bypass the tank. Deals 30% more damage if the target's HP is above 80%."
+        }
+      ]
+    }
   },
   {
     "id": "sloth",
@@ -864,7 +910,30 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/sloth-5.2a61aed7ac47.svg",
     "summary": "Sloth can neither fly nor move fast on land, its thick worm-like body too heavy for its small legs. Instead it tunnels underground, where it hibernates and spawns its young, and is rumored to possess psychic powers.",
-    "has_higher_form": true
+    "has_higher_form": true,
+    "higher_form": {
+      "passive": "Sweet Revenge — After taking damage, gain 25% attack and 15% defense for one turn.",
+      "skills": [
+        {
+          "name": "Whack",
+          "damage": 42,
+          "cooldown": null,
+          "effect": "Attack all enemies. Increase defense by 40% for two turns."
+        },
+        {
+          "name": "Crush",
+          "damage": 90,
+          "cooldown": 2,
+          "effect": "Attack an enemy. Critical strikes with Crush deal bonus damage."
+        },
+        {
+          "name": "Shockwave",
+          "damage": 60,
+          "cooldown": 4,
+          "effect": "Attack all enemies. Stun all enemies for one turn. Reduce enemies' speed by 25% for two turns."
+        }
+      ]
+    }
   },
   {
     "id": "wrath",
@@ -942,7 +1011,30 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/greed-5.46eb6c64396a.svg",
     "summary": "Greed dens are full of treasure, and the young earn their parents' approval by bringing in impressive hauls. Greed families have clear hierarchies and a strong culture of filial piety, and it is a rite of passage for a Greed to begin thinking with its serpentine head.",
-    "has_higher_form": true
+    "has_higher_form": true,
+    "higher_form": {
+      "passive": "Joy of the Ashes — After a burn detonates on an enemy, gain 5% attack.",
+      "skills": [
+        {
+          "name": "Firebolt",
+          "damage": 42,
+          "cooldown": null,
+          "effect": "Attack an enemy. Applies a burn for 30% of the damage dealt."
+        },
+        {
+          "name": "Festering Flame",
+          "damage": "36/72",
+          "cooldown": 3,
+          "effect": "Attack an enemy. Deal double damage if the enemy has a burn debuff. Ignores 15% of their defense."
+        },
+        {
+          "name": "Firestorm",
+          "damage": 30,
+          "cooldown": 3,
+          "effect": "Attack all enemies. Apply a burn for 200% of the damage dealt. Reduce their defense by 30% for 2 turns. Apply Brittle 2."
+        }
+      ]
+    }
   },
   {
     "id": "estrangement",
@@ -981,7 +1073,30 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/estrangement-5.50554201f449.svg",
     "summary": "Estrangement begins as a water-dwelling creature and learns to swim through the air using psychokinetic powers as its body evolves. Adult Estrangements travel far and wide, so their children often spawn alone in foreign places.",
-    "has_higher_form": true
+    "has_higher_form": true,
+    "higher_form": {
+      "passive": "Underwater Gliding — Gain 60% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 60% speed for 1 turn.",
+      "skills": [
+        {
+          "name": "Icebolt",
+          "damage": 42,
+          "cooldown": null,
+          "effect": "Attack an enemy. Heals self for 24 (probable — NamuWiki lists the second number unlabeled). If HP is full, gain 60% speed for 1 turn."
+        },
+        {
+          "name": "Ice Breath",
+          "damage": 66,
+          "cooldown": 3,
+          "effect": "Attack all enemies. Apply a burn for 20% of the damage dealt. Deals 100% more damage to the primary target."
+        },
+        {
+          "name": "Draconic Roar",
+          "damage": 66,
+          "cooldown": 3,
+          "effect": "Reduce all enemies' speed by 25% for 2 turns. Increase all allies' attack by 40% for 2 turns. Then attack all enemies."
+        }
+      ]
+    }
   },
   {
     "id": "nostalgia",
@@ -1170,7 +1285,30 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/down-bad-5.f33e4bd2540b.svg",
     "summary": "Down Bad is a popular pet that is sure to call you its best friend, a jovial creature always found with a smile while sniffing at you eagerly and begging to be played with. It loves unconditionally, but its fragile sense of self can turn aggressive when love is unrequited.",
-    "has_higher_form": true
+    "has_higher_form": true,
+    "higher_form": {
+      "passive": "ZOOMING — Always goes first at the beginning of battle. First attack in battle hits all enemies.",
+      "skills": [
+        {
+          "name": "Pounce",
+          "damage": 36,
+          "cooldown": null,
+          "effect": "Attack an enemy. Increases the damage of Pounce and Jungle Rush with each hit."
+        },
+        {
+          "name": "Jungle Rush",
+          "damage": "72/72",
+          "cooldown": 2,
+          "effect": "Attack an enemy. Ignore 25% of their defense. Damage increased by attack and speed."
+        },
+        {
+          "name": "Growth Spurt",
+          "damage": 0,
+          "cooldown": 3,
+          "effect": "Increase the speed of all allies for two turns. Increase your speed for three turns instead. Extra Action."
+        }
+      ]
+    }
   },
   {
     "id": "cringe",
@@ -1352,7 +1490,7 @@
         "name": "Downpour",
         "damage": 0,
         "cooldown": 3,
-        "effect": "Reduce the attack of all enemies by 30% for two turns. (NamuWiki also reports an extra action; Fandom does not list one.)"
+        "effect": "Reduce the attack of all enemies by 30% for two turns. Extra action."
       }
     ],
     "item_slot": null,
@@ -1868,7 +2006,7 @@
     "defense": 29,
     "speed": 46,
     "crit": 5,
-    "passive": "Light Up — When applying a buff to an ally, that ally's speed increases by 30% for 1 turn.",
+    "passive": "Light Up — Increases an ally's speed by 30% for 1 turn when applying beneficial effects to them.",
     "skills": [
       {
         "name": "Spark",
@@ -2036,7 +2174,7 @@
         "name": "Take Root",
         "damage": 0,
         "cooldown": 3,
-        "effect": "Increase all allies' defense by 40% for 2 turns, gain 5% stamina for the rest of battle, and heal for 135."
+        "effect": "Increase the defense of all allies for 2 turns. Increase their stamina by 5% for the rest of the battle."
       }
     ],
     "item_slot": null,
@@ -4835,6 +4973,66 @@
     "stat_effects": "Defense, Stamina",
     "image_url": null,
     "summary": "Drops from: Vulko, Bogar, Rosetti.",
+    "has_higher_form": false
+  },
+  {
+    "id": "pumpkin-hat",
+    "name": "Pumpkin Hat",
+    "category": "item",
+    "rarity": "Legendary",
+    "element": null,
+    "role": null,
+    "stamina": null,
+    "attack": null,
+    "defense": null,
+    "speed": null,
+    "crit": null,
+    "passive": "Increase the damage of your next attack by 5% every time an enemy takes a turn. This effect increases to 10% if the enemy is a boss.",
+    "skills": [],
+    "item_slot": "Head",
+    "stat_effects": "Attack, Crit Chance",
+    "image_url": null,
+    "summary": "Drops from: 1 boss (boss name unconfirmed). Seasonal Dungeon item.",
+    "has_higher_form": false
+  },
+  {
+    "id": "santa-hat",
+    "name": "Santa Hat",
+    "category": "item",
+    "rarity": "Legendary",
+    "element": null,
+    "role": null,
+    "stamina": null,
+    "attack": null,
+    "defense": null,
+    "speed": null,
+    "crit": null,
+    "passive": "Whenever you buff an ally, heal them for 10% of their max HP.",
+    "skills": [],
+    "item_slot": "Head",
+    "stat_effects": "Speed, Crit Chance",
+    "image_url": null,
+    "summary": "Seasonal Dungeon item.",
+    "has_higher_form": false
+  },
+  {
+    "id": "turkey-scarf",
+    "name": "Turkey Scarf",
+    "category": "item",
+    "rarity": "Legendary",
+    "element": null,
+    "role": null,
+    "stamina": null,
+    "attack": null,
+    "defense": null,
+    "speed": null,
+    "crit": null,
+    "passive": "Advance the progress towards your next turn by 50% when an ally dies.",
+    "skills": [],
+    "item_slot": "Neck",
+    "stat_effects": "Defense, Speed",
+    "image_url": null,
+    "summary": "Drops from: 1 boss (boss name unconfirmed). November 2026 monthly rotation Dungeon item. Lv1 base stats (in-game): Defense 15, Speed 4.",
     "has_higher_form": false
   }
 ]

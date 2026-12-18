@@ -10,8 +10,11 @@
 -- Voidpet Dungeon /Item page. Uber total re-checked Dec 18, 2026 against NamuWiki Uber
 -- section (5 items), Fandom ItemDex Uber rows (6), FinalBoss Uber list — union is 7 Uber
 -- items, no 8th Uber item exists in any source checked. In-game Items-screen screenshot
--- (Dec 18, 2026) shows seasonal cosmetics (Pumpkin Hat, Santa Hat) in the collection grid;
--- those are old-web-game cosmetics, not Dungeon battle gear, so they stay out of scope.
+-- (Dec 18, 2026) shows Pumpkin Hat and Santa Hat in the collection grid. They were wrongly
+-- treated here as old-web-game cosmetics; the user proved in-game (ITEM INFO screenshots,
+-- Dec 18, 2026) that they are Legendary Dungeon battle gear. They are now added separately
+-- in 05_seasonal_items_dec18.sql, along with Turkey Scarf (Legendary Neck, Nov 2026
+-- monthly rotation).
 
 -- 1. Remove the 24 garden-only / old-app items (audit §1).
 DELETE FROM public.entries WHERE id IN (
