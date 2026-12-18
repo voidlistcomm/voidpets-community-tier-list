@@ -4707,10 +4707,10 @@
     "defense": null,
     "speed": null,
     "crit": null,
-    "passive": "Crit Chance over 100% gives you a chance to double Crit",
+    "passive": "Gain 100% crit chance for 3 turns at the start of battle.",
     "skills": [],
     "item_slot": "Head",
-    "stat_effects": "Attack 20, Crit Chance 3.9% (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
+    "stat_effects": "Attack 40",
     "image_url": "https://static.wikia.nocookie.net/voidpet/images/5/56/Laserchickenhat.png/revision/latest?cb=20230225022100",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false
@@ -4807,12 +4807,12 @@
     "defense": null,
     "speed": null,
     "crit": null,
-    "passive": "Stores 75% of the direct attack damage dealt by the wearer, and if the wearer falls, deals the stored damage to all enemies",
+    "passive": "Store 75% of the damage you deal. When defeated, deal the stored damage to all enemies.",
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack 20, Speed 5 (base stats as published by NamuWiki; upgrades via void matter and ascension increase them)",
     "image_url": null,
-    "summary": "",
+    "summary": "Drops from: 28 bosses.",
     "has_higher_form": false
   },
   {
