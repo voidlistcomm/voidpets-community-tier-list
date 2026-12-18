@@ -421,13 +421,6 @@ export default function App() {
             <h2>Know something<br /><em>we missed?</em></h2>
             <p>Every entry deserves more than a name. Add observations, explain an ability, or make the case for a different tier. The guide gets better when the community contributes.</p>
             <button className="light-btn" onClick={() => setAuthOpen(true)}>Join the community <span>↗</span></button>
-            <p className="muted" style={{ marginTop: 18 }}>
-              Data: pet artwork is official Stage V art from the Voidpet Dex; stats and skills are cross-checked
-              against the Voidpet Dungeon wiki, NamuWiki and the official blog. Higher Forms are the six
-              Uber variants (Lust, Greed, Down Bad, Sloth, Estrangement, Pride) — each costs 16,000 Vivid Dust —
-              not the fifth evolution stage. Rancor and Dauntless have no published Stage V stats yet, so none
-              are shown for them. Item effects are shown only where a source states them.
-            </p>
           </div>
           <div className="contribute-stamp">OPEN<br />FIELD<br />NOTES<span>✳</span></div>
         </section>
