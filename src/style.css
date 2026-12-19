@@ -172,6 +172,26 @@
 .rec-none{font-size:10px;color:#788174}
 @media(max-width:900px){.team-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.team-rating{grid-template-columns:1fr}}
 @media(max-width:700px){.team-builder{padding:65px 18px}.team-slots{grid-template-columns:1fr 1fr;gap:8px}.team-slot{padding:12px 8px}.gear-item-stats{display:none}}
+@media(max-width:640px){
+  /* Team Builder goes single-column so pet cards get full width */
+  .team-slots{grid-template-columns:1fr}
+  .team-slot{padding:14px}
+  .team-full-bar{flex-wrap:wrap}
+  /* Recommended-item rows: icon + name on line 1, slot/rarity/stats and the
+     reason at full width below, owned mark + Equip on their own row */
+  .rec-row{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:8px;row-gap:4px}
+  .rec-row img,.rec-row .gear-slot-icon{grid-row:1}
+  .rec-main{display:contents}
+  .rec-name{grid-column:2;grid-row:1;align-self:center}
+  .rec-name small{display:block;margin-top:2px}
+  .rec-why{grid-column:1 / -1;grid-row:2}
+  .rec-row .owned-mark,.rec-row .muted{grid-column:1;grid-row:3;justify-self:start;align-self:center}
+  .rec-equip{grid-column:2;grid-row:3;justify-self:end}
+  .rec-row.rec-none{display:block}
+  /* Toast spans the width and clears itself (see App.jsx) instead of
+     floating over the recommendation rows */
+  .toast{left:12px;right:12px;transform:none;text-align:center}
+}
 
 /* --- New Arrivals (Dec 19, 2026) --- */
 .new-arrivals{margin:0 5vw 75px;padding:58px 8%;background:#eef0e6;border-top:1px solid #daddcf;border-bottom:1px solid #daddcf}

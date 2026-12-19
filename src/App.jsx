@@ -312,6 +312,12 @@ export default function App() {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [toast, setToast] = useState('')
+  // Toasts dismiss themselves so they never sit over content on mobile
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(''), 4000)
+    return () => clearTimeout(t)
+  }, [toast])
   const [descText, setDescText] = useState('')
   const [tierFilter, setTierFilter] = useState('all')
   const [rarityFilter, setRarityFilter] = useState('all')
