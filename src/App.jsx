@@ -3,6 +3,7 @@ import { supabase } from './lib/supabase'
 import { recommendItemsForPet } from './lib/recommend'
 import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap } from './lib/team-swap'
 import { focusScarfEffects } from './lib/focus-scarf'
+import { petDependentEffects } from './lib/pet-dependent-items'
 import catalogue from './data/catalogue.json'
 
 // ---------------------------------------------------------------------------
@@ -867,6 +868,17 @@ export default function App() {
     equippedItems.forEach(({ petSlot, item }) => {
       const pet = teamPets[petSlot]
       if (!pet) return
+      // Pet-dependent items (see src/lib/pet-dependent-items.js): when
+      // a pet wears one, show the per-skill lines instead of the
+      // generic one-liner — the generic line says the same thing with
+      // less detail (Forked Wrap, Lemon Dolphin Float, Ice Cream Hat,
+      // Wizard Hat). Items with no per-skill rows for this pet keep
+      // the generic line.
+      const rows = petDependentEffects(item.id, pet)
+      if (rows) {
+        rows.forEach((row) => push(`${item.name} on ${pet.name}: ${row.label} — ${row.effect}`))
+        return
+      }
       push(itemPetInteraction(item, pet, sigs[pet.id]))
     })
     // Focus Scarf: when a pet wears it, its table effects go in as
@@ -884,7 +896,10 @@ export default function App() {
         petPetInteractions(a, sigs[a.id], b, sigs[b.id]).forEach(push)
       })
     })
-    return lines.slice(0, 12)
+    // Cap raised from 12: one pet can now contribute up to 4 per-skill
+    // rows (e.g. Parasite Scarf), so a full team with several
+    // pet-dependent items needs the headroom.
+    return lines.slice(0, 24)
   }, [team, equippedItems])
 
   // Recommended items, one per slot per pet (see src/lib/recommend.js):
