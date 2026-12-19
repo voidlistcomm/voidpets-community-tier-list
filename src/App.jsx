@@ -138,20 +138,143 @@ const parseItemStats = (item) => {
 // Team strengths are detected ONLY from the picked pets' own passive +
 // skill text — never from a hand-written synergy list. Each capability
 // is a regex over that text; a pet counts for a capability only when
-// its own words match.
+// its own words match. Debuffs and buffs are parsed to exact names by
+// parseTeamEffects below (one text chunk = one passive or one skill);
+// a vague "apply a debuff" with no name in that chunk becomes
+// "Debuff (unnamed)" — never guessed.
 const TEAM_CAPABILITIES = [
   { label: 'Healing', test: /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i },
   { label: 'Shields', test: /shield/i },
   { label: 'Cleansing', test: /cleanse|remov\w*\s+(a\s+)?debuff/i },
-  { label: 'Debuffs enemies', test: /debuff|decrease (their|an enemy|enemy|the target)|reduce (their|an enemy|enemy|the target|enemies)/i },
-  { label: 'Stuns', test: /stun/i },
-  { label: 'Burns', test: /burn/i },
-  { label: 'Bleeds', test: /bleed/i },
   { label: 'Hits all enemies', test: /all enemies/i },
   { label: 'Extra actions', test: /extra action/i },
   { label: 'Ignores enemy defense', test: /ignor\w*\s+(\d+%\s+of\s+)?(their\s+)?defense|bypass/i },
-  { label: 'Buffs allies', test: /all allies/i },
 ]
+
+// Exact debuff / buff names, parsed from one passive or skill text.
+// Only names the text itself states (or a clear stat-down phrasing
+// such as "Reduce their attack by 30%") are returned. Mentions that
+// only react to a debuff ("per debuff on the target", "if the enemy
+// has a burn debuff", "remove all debuffs") do NOT count as applying it.
+const parseTeamEffects = (text) => {
+  const t = typeof text === 'string' ? text : ''
+  const debuffs = new Set()
+  const buffs = new Set()
+  if (/\bapply (a )?burn\b/i.test(t) || /\bburn for \d/i.test(t)) debuffs.add('Burn')
+  if (/\bapply (a )?bleed\b/i.test(t) || /\bbleed (for|on)\b/i.test(t)) debuffs.add('Bleed')
+  if (/\bstun (all enemies|them|an enemy|the target)\b/i.test(t)) debuffs.add('Stun')
+  if (/reduce (their|the target'?s|an enemy'?s|all enemies'?)?\s*attack/i.test(t)
+    || /decrease (their|an enemy'?s|all enemies'?)?\s*attack/i.test(t)
+    || /\battack (decreased|down)\b/i.test(t)) debuffs.add('Attack Down')
+  if (/reduce (their|the target'?s|an enemy'?s|all enemies'?)?\s*defense/i.test(t)
+    || /decrease (their|an enemy'?s|all enemies'?)?\s*defense/i.test(t)) debuffs.add('Defense Down')
+  if (/reduce (their|the target'?s|an enemy'?s|all enemies'?)?\s*speed/i.test(t)
+    || /decrease (their|an enemy'?s|all enemies'?)?\s*speed/i.test(t)
+    || /\bspeed (decreased|down)\b/i.test(t) || /\bapply slow\b/i.test(t)) debuffs.add('Speed Down')
+  if (/reduce (their|an enemy'?s|all enemies'?)?\s*healing received/i.test(t)
+    || /\bhealing reduced\b/i.test(t)) debuffs.add('Healing Down')
+  if (/\bapply brittle\b/i.test(t)) debuffs.add('Brittle')
+  if (!debuffs.size && (/\bapply a debuff\b/i.test(t) || /\bdebuff (all |an )?enem/i.test(t))) debuffs.add('Debuff (unnamed)')
+  if (/increase (all allies'?|your|their|an ally'?s)?\s*attack/i.test(t)
+    || /\battack up\b/i.test(t) || /\bgains? increased attack\b/i.test(t)
+    || /\bgain \d+% attack\b/i.test(t)) buffs.add('Attack Up')
+  if (/increase (all allies'?|your|their)?\s*defense/i.test(t)) buffs.add('Defense Up')
+  if (/increase (your|all allies'?|their)?\s*speed/i.test(t) || /\bspeed up\b/i.test(t)) buffs.add('Speed Up')
+  if (/\bapply fortify\b/i.test(t)) buffs.add('Fortify')
+  const added = t.match(/add additional (\w+) damage to/i)
+  if (added) buffs.add(`${added[1][0].toUpperCase()}${added[1].slice(1).toLowerCase()} damage on hits`)
+  return { debuffs: [...debuffs], buffs: [...buffs] }
+}
+
+// Per-pet effect signals, all read from the pet's own passive + skill
+// text. Used by the Team Builder's Interactions list — nothing here
+// is hand-written per pet.
+const petEffectSignals = (pet) => {
+  const chunks = [pet.passive, ...((pet.skills || []).map((s) => s.effect || ''))].filter(Boolean)
+  const text = chunks.join(' ')
+  const debuffs = new Set()
+  const buffs = new Set()
+  chunks.forEach((c) => {
+    const r = parseTeamEffects(c)
+    r.debuffs.forEach((d) => debuffs.add(d))
+    r.buffs.forEach((b) => buffs.add(b))
+  })
+  const consumes = {} // debuff name -> 'damage' | 'consume' | 'detonate'
+  if (/consume/i.test(text) && /burn/i.test(text)) consumes.Burn = 'consume'
+  else if (/burn detonates/i.test(text)) consumes.Burn = 'detonate'
+  else if (/enemies with a burn debuff|has a burn debuff|deal double damage if/i.test(text)) consumes.Burn = 'damage'
+  if (/target'?s bleed|target is bleeding/i.test(text)) consumes.Bleed = 'damage'
+  const consumesGeneric = /per debuff on the target|for each debuff on the target|at least one debuff/i.test(text)
+  return {
+    debuffs: [...debuffs], buffs: [...buffs],
+    heals: /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i.test(text),
+    shields: /shield/i.test(text),
+    crit: /crit/i.test(text),
+    extraAction: /extra action/i.test(text),
+    teamAttack: /team up with all allies|all allies.*basic attack/i.test(text),
+    consumes, consumesGeneric,
+    extendsDebuffs: /extend .*debuff durations/i.test(text),
+    // Heals or buffs a single target (not the whole team) — what
+    // Forked Wrap doubles up on.
+    singleTargetSupport: chunks.some((c) =>
+      /(heal|increase .* (attack|defense|speed)|shield)/i.test(c)
+      && /\bto an ally\b|\ban ally\b|\bsingle target\b/i.test(c)),
+  }
+}
+
+// One item↔pet interaction line, or null when the item's text and the
+// pet's kit share no real mechanic. Rules are regexes over the item's
+// own passive/stat text and the pet's signals — never invented.
+const textOf = (pet) => [pet.passive, ...((pet.skills || []).map((s) => s.effect || ''))].filter(Boolean).join(' ')
+const itemPetInteraction = (item, pet, sig) => {
+  const it = [item.passive || '', item.stat_effects || ''].join(' ')
+  const name = item.name
+  if (/debuffs applied last/i.test(it) && sig.debuffs.length) return `${name} makes ${pet.name}'s debuffs last a turn longer.`
+  if (/deal damage when applying debuffs/i.test(it) && sig.debuffs.length) return `${name} deals damage whenever ${pet.name} applies a debuff.`
+  if (/each debuff you place/i.test(it) && sig.debuffs.length) return `${name} boosts ${pet.name}'s direct hits for each debuff it places.`
+  if (/stat debuffs are .* more effective/i.test(it) && sig.debuffs.some((d) => ['Attack Down', 'Defense Down', 'Speed Down'].includes(d))) return `${name} makes ${pet.name}'s stat debuffs stronger.`
+  if (/buffs applied last/i.test(it) && sig.buffs.length) return `${name} makes ${pet.name}'s buffs last a turn longer.`
+  if (/whenever you buff an ally/i.test(it) && sig.buffs.length) return `${name} heals allies whenever ${pet.name} buffs them.`
+  if (/heal or buff a single target now affect one additional ally/i.test(it) && sig.singleTargetSupport) return `${name} lets ${pet.name}'s single-target heal or buff reach one more ally.`
+  if (/shield effects heal/i.test(it) && sig.shields) return `${name} makes ${pet.name}'s shields heal when they are applied.`
+  if (/healing effects that heal past/i.test(it) && sig.heals) return `${name} turns ${pet.name}'s overhealing into a shield.`
+  if (/healing effects remove a debuff/i.test(it) && sig.heals) return `${name} lets ${pet.name}'s healing also cleanse a debuff.`
+  if (/healing is .* more effective/i.test(it) && sig.heals) return `${name} makes ${pet.name}'s healing stronger on low-health allies.`
+  if (/all healing deals damage/i.test(it) && sig.heals) return `${name} turns ${pet.name}'s healing into damage on a random enemy.`
+  if (/dealing damage increases the healing of your next heal/i.test(it) && sig.heals) return `${name} makes ${pet.name}'s heals stronger after it deals damage, and its attacks stronger after it heals.`
+  if (/healing (is )?increased|periodic healing/i.test(it) && sig.heals) return `${name} increases ${pet.name}'s healing.`
+  if (/gain 100% crit chance/i.test(it) && sig.crit) return `${name} gives ${pet.name} guaranteed crits at the start of battle, feeding its crit-based skills.`
+  if (/critical strikes deal .* more damage/i.test(it) && sig.crit) return `${name} makes ${pet.name}'s critical strikes hit harder.`
+  if (/critically strike increase your critical damage/i.test(it) && sig.crit) return `${name} builds ${pet.name}'s critical damage every time it crits.`
+  if (/first ability you use each turn is treated as an extra action/i.test(it) && sig.extraAction) return `${name} gives ${pet.name} an extra action on its first ability each turn.`
+  if (/basic attacks are repeated once/i.test(it) && sig.teamAttack) return `${name} repeats ${pet.name}'s team basic attacks.`
+  if (/next basic attack to deal .* increased damage/i.test(it) && sig.teamAttack) return `${name} powers up ${pet.name}'s team basic attacks.`
+  if (/attacks ignore .* of defense/i.test(it) && /ignor\w* .*defense/i.test(textOf(pet))) return `${name} stacks with ${pet.name}'s defense-ignoring attacks.`
+  if (/deal damage when attacked based on defense/i.test(it) && pet.role === 'Tank') return `${name} turns ${pet.name}'s defense into counter damage.`
+  return null
+}
+
+// Pet↔pet interaction lines for one ordered pair (a, b): a's kit feeding
+// b's kit, from their actual texts. Returns [] when nothing real links them.
+const petPetInteractions = (a, aSig, b, bSig) => {
+  const lines = []
+  Object.entries(bSig.consumes).forEach(([debuff, how]) => {
+    if (!aSig.debuffs.includes(debuff)) return
+    if (how === 'consume') lines.push(`${a.name} applies ${debuff} — ${b.name} consumes it to heal.`)
+    else if (how === 'detonate') lines.push(`${a.name} applies ${debuff} — ${b.name} gains attack when it detonates.`)
+    else lines.push(`${a.name} applies ${debuff} — ${b.name} deals bonus damage to enemies carrying it.`)
+  })
+  if (bSig.consumesGeneric && aSig.debuffs.length) {
+    lines.push(`${b.name} deals bonus damage for each debuff on the target — ${a.name}'s ${aSig.debuffs[0]} feeds it.`)
+  }
+  if (bSig.extendsDebuffs && aSig.debuffs.length) {
+    lines.push(`${b.name} extends debuff durations — ${a.name}'s ${aSig.debuffs[0]} lasts longer.`)
+  }
+  if (aSig.teamAttack && bSig.teamAttack && a.name.localeCompare(b.name) < 0) {
+    lines.push(`${a.name} and ${b.name} both call the whole team to attack with basic attacks.`)
+  }
+  return lines
+}
 
 // Bundled catalogue, in the same field shape as a Supabase `entries` row:
 // id, name, category, rarity, element, role, stamina, attack, defense,
@@ -665,13 +788,28 @@ export default function App() {
     if (roles.Healer + roles.Support < 1) classicMissing.push('a Healer/Support')
     const capPets = {}
     TEAM_CAPABILITIES.forEach((cap) => { capPets[cap.label] = [] })
+    const debuffPets = {}
+    const buffPets = {}
     filled.forEach((p) => {
       const text = [p.passive, ...((p.skills || []).map((s) => `${s.name} ${s.effect || ''}`))].filter(Boolean).join(' ')
       TEAM_CAPABILITIES.forEach((cap) => { if (cap.test.test(text)) capPets[cap.label].push(p.name) })
+      const chunks = [p.passive, ...((p.skills || []).map((s) => s.effect || ''))].filter(Boolean)
+      chunks.forEach((chunk) => {
+        const { debuffs, buffs } = parseTeamEffects(chunk)
+        debuffs.forEach((d) => { (debuffPets[d] = debuffPets[d] || []).push(p.name) })
+        buffs.forEach((b) => { (buffPets[b] = buffPets[b] || []).push(p.name) })
+      })
     })
     const strengths = Object.entries(capPets)
       .filter(([, names]) => names.length)
       .map(([label, names]) => ({ label, pets: [...new Set(names)] }))
+    const namedFirst = (a, b) => (a.includes('unnamed') ? 1 : 0) - (b.includes('unnamed') ? 1 : 0) || a.localeCompare(b)
+    const debuffs = Object.entries(debuffPets)
+      .sort(([a], [b]) => namedFirst(a, b))
+      .map(([name, names]) => ({ name, pets: [...new Set(names)] }))
+    const buffs = Object.entries(buffPets)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, names]) => ({ name, pets: [...new Set(names)] }))
     const weakSpots = []
     if (!filled.length) weakSpots.push('Your team is empty — pick up to 4 pets below.')
     else {
@@ -682,7 +820,7 @@ export default function App() {
       if (elements.length === 1 && filled.length > 1) weakSpots.push(`All one element (${elements[0]}) — a bad elemental matchup hits the whole team at once.`)
       if (avg != null && avg <= 3) weakSpots.push('Low average tier — most of this team sits at B tier or below in the community rankings.')
     }
-    return { filled, roles, elements, missingElements: ALL_ELEMENTS.filter((e) => !elements.includes(e)), avg, avgTier, classicMissing, strengths, weakSpots }
+    return { filled, roles, elements, missingElements: ALL_ELEMENTS.filter((e) => !elements.includes(e)), avg, avgTier, classicMissing, strengths, debuffs, buffs, weakSpots }
   }, [team, votes])
 
   // Suggest a swap (or an add for an empty slot): the weakest slot is
@@ -787,6 +925,31 @@ export default function App() {
     })
     return { totals, withNumbers, total: equippedItems.length }
   }, [equippedItems])
+
+  // Interactions: equipped items ↔ their pet, and pets ↔ pets — all
+  // read from the actual texts (see petEffectSignals /
+  // itemPetInteraction / petPetInteractions). Silent when nothing real
+  // links two things; never invented.
+  const teamInteractions = useMemo(() => {
+    const filled = teamPets.filter(Boolean)
+    const sigs = {}
+    filled.forEach((p) => { sigs[p.id] = petEffectSignals(p) })
+    const lines = []
+    const seen = new Set()
+    const push = (line) => { if (line && !seen.has(line)) { seen.add(line); lines.push(line) } }
+    equippedItems.forEach(({ petSlot, item }) => {
+      const pet = teamPets[petSlot]
+      if (!pet) return
+      push(itemPetInteraction(item, pet, sigs[pet.id]))
+    })
+    filled.forEach((a) => {
+      filled.forEach((b) => {
+        if (a.id === b.id) return
+        petPetInteractions(a, sigs[a.id], b, sigs[b.id]).forEach(push)
+      })
+    })
+    return lines.slice(0, 12)
+  }, [team, equippedItems])
 
   const copyTeam = async () => {
     const lines = ['My Voidpets team:']
@@ -1250,6 +1413,30 @@ export default function App() {
                   {teamAnalysis.strengths.map((s) => <li key={s.label}><b>{s.label}</b> — {s.pets.join(', ')}</li>)}
                 </ul>
               ) : <p className="muted">No special capabilities detected yet — add pets with healing, buffs, debuffs or shields. Capabilities are read from the pets' own skill and passive text.</p>}
+              {teamAnalysis.debuffs.length > 0 && (
+                <>
+                  <div className="detail-heading">DEBUFFS APPLIED</div>
+                  <ul className="strength-list">
+                    {teamAnalysis.debuffs.map((d) => <li key={d.name}><b>{d.name}</b> — {d.pets.join(', ')}</li>)}
+                  </ul>
+                </>
+              )}
+              {teamAnalysis.buffs.length > 0 && (
+                <>
+                  <div className="detail-heading">BUFFS PROVIDED</div>
+                  <ul className="strength-list">
+                    {teamAnalysis.buffs.map((b) => <li key={b.name}><b>{b.name}</b> — {b.pets.join(', ')}</li>)}
+                  </ul>
+                </>
+              )}
+              {teamInteractions.length > 0 && (
+                <>
+                  <div className="detail-heading">INTERACTIONS</div>
+                  <ul className="strength-list">
+                    {teamInteractions.map((line, i) => <li key={i}>{line}</li>)}
+                  </ul>
+                </>
+              )}
               <div className="detail-heading">WEAK SPOTS</div>
               <ul className="weak-list">
                 {teamAnalysis.weakSpots.map((w, i) => <li key={i}>{w}</li>)}
