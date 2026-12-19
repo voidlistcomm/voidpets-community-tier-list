@@ -869,6 +869,15 @@ export default function App() {
       if (!pet) return
       push(itemPetInteraction(item, pet, sigs[pet.id]))
     })
+    // Focus Scarf: when a pet wears it, its table effects go in as
+    // lines here, one per skill/passive row (see src/lib/focus-scarf.js).
+    equippedItems.forEach(({ petSlot, item }) => {
+      const pet = teamPets[petSlot]
+      if (!pet || item.id !== 'focus-scarf') return
+      const rows = focusScarfEffects(pet)
+      if (!rows) return
+      rows.forEach((row) => push(`Focus Scarf on ${pet.name}: ${row.label} — ${row.effect}`))
+    })
     filled.forEach((a) => {
       filled.forEach((b) => {
         if (a.id === b.id) return
@@ -1275,9 +1284,6 @@ export default function App() {
               const p = teamPets[slotIdx]
               const g = gearFor(slotIdx)
               const recs = teamRecs[slotIdx]
-              // Focus Scarf effects, only when the Focus Scarf is actually
-              // equipped in this pet's Neck slot (see src/lib/focus-scarf.js).
-              const fsEffects = g['Neck'] === 'focus-scarf' ? focusScarfEffects(p) : null
               return (
                 <div key={slotIdx} className={p ? 'team-slot' : 'team-slot empty'}>
                   {p ? (
@@ -1304,14 +1310,6 @@ export default function App() {
                           )
                         })}
                       </div>
-                      {fsEffects && (
-                        <div className="team-recs">
-                          <div className="recs-heading">FOCUS SCARF EFFECT</div>
-                          <ul className="strength-list">
-                            {fsEffects.map((row, i) => <li key={i}><b>{row.label}</b>: {row.effect}</li>)}
-                          </ul>
-                        </div>
-                      )}
                       {recs && (
                         <div className="team-recs">
                           <div className="recs-heading">RECOMMENDED ITEMS</div>

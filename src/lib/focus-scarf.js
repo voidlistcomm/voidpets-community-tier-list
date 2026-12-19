@@ -69,7 +69,7 @@ const passiveName = (pet) => {
 // Focus Scarf effects for one team pet (a collectionEntries entry, so
 // Higher Forms carry their HF kit). Returns null when the pet has no row
 // in the table. Rows are labelled with the skill's real catalogue name:
-// "S3 — Hydro Cleave: …". A slot with no matching catalogue skill (e.g.
+// "S3 Hydro Cleave". A slot with no matching catalogue skill (e.g.
 // Pain's S3 — the catalogue only lists two Pain skills) still shows its
 // row, labelled with the slot alone rather than a guessed skill name.
 export function focusScarfEffects(pet) {
@@ -84,7 +84,7 @@ export function focusScarfEffects(pet) {
   const skillRow = (slot, idx) => {
     if (rows[slot] == null) return
     const skill = skills[idx]
-    out.push({ label: skill ? `${slot} — ${skill.name}` : slot, effect: rows[slot] })
+    out.push({ label: skill ? `${slot} ${skill.name}` : slot, effect: rows[slot] })
   }
   skillRow('S1', 0)
   skillRow('S2', 1)
@@ -95,7 +95,7 @@ export function focusScarfEffects(pet) {
   if (rows.passive != null) {
     const name = passiveName(pet)
     const note = rows.passiveNote ? ` (${rows.passiveNote})` : ''
-    out.push({ label: name ? `Passive — ${name}${note}` : `Passive${note}`, effect: rows.passive })
+    out.push({ label: name ? `Passive ${name}${note}` : `Passive${note}`, effect: rows.passive })
   }
   return out.length ? out : null
 }
