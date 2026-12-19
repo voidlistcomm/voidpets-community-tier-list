@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { recommendItemsForPet } from './lib/recommend'
+import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap } from './lib/team-swap'
 import catalogue from './data/catalogue.json'
 
 // ---------------------------------------------------------------------------
@@ -154,92 +155,9 @@ const statBadges = (item) => {
   )
 }
 
-// Team strengths are detected ONLY from the picked pets' own passive +
-// skill text — never from a hand-written synergy list. Each capability
-// is a regex over that text; a pet counts for a capability only when
-// its own words match. Debuffs and buffs are parsed to exact names by
-// parseTeamEffects below (one text chunk = one passive or one skill);
-// a vague "apply a debuff" with no name in that chunk becomes
-// "Debuff (unnamed)" — never guessed.
-const TEAM_CAPABILITIES = [
-  { label: 'Healing', test: /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i },
-  { label: 'Shields', test: /shield/i },
-  { label: 'Cleansing', test: /cleanse|remov\w*\s+(a\s+)?debuff/i },
-  { label: 'Hits all enemies', test: /all enemies/i },
-  { label: 'Extra actions', test: /extra action/i },
-  { label: 'Ignores enemy defense', test: /ignor\w*\s+(\d+%\s+of\s+)?(their\s+)?defense|bypass/i },
-]
-
-// Exact debuff / buff names, parsed from one passive or skill text.
-// Only names the text itself states (or a clear stat-down phrasing
-// such as "Reduce their attack by 30%") are returned. Mentions that
-// only react to a debuff ("per debuff on the target", "if the enemy
-// has a burn debuff", "remove all debuffs") do NOT count as applying it.
-const parseTeamEffects = (text) => {
-  const t = typeof text === 'string' ? text : ''
-  const debuffs = new Set()
-  const buffs = new Set()
-  if (/\bapply (a )?burn\b/i.test(t) || /\bburn for \d/i.test(t)) debuffs.add('Burn')
-  if (/\bapply (a )?bleed\b/i.test(t) || /\bbleed (for|on)\b/i.test(t)) debuffs.add('Bleed')
-  if (/\bstun (all enemies|them|an enemy|the target)\b/i.test(t)) debuffs.add('Stun')
-  if (/reduce (their|the target'?s|an enemy'?s|all enemies'?)?\s*attack/i.test(t)
-    || /decrease (their|an enemy'?s|all enemies'?)?\s*attack/i.test(t)
-    || /\battack (decreased|down)\b/i.test(t)) debuffs.add('Attack Down')
-  if (/reduce (their|the target'?s|an enemy'?s|all enemies'?)?\s*defense/i.test(t)
-    || /decrease (their|an enemy'?s|all enemies'?)?\s*defense/i.test(t)) debuffs.add('Defense Down')
-  if (/reduce (their|the target'?s|an enemy'?s|all enemies'?)?\s*speed/i.test(t)
-    || /decrease (their|an enemy'?s|all enemies'?)?\s*speed/i.test(t)
-    || /\bspeed (decreased|down)\b/i.test(t) || /\bapply slow\b/i.test(t)) debuffs.add('Speed Down')
-  if (/reduce (their|an enemy'?s|all enemies'?)?\s*healing received/i.test(t)
-    || /\bhealing reduced\b/i.test(t)) debuffs.add('Healing Down')
-  if (/\bapply brittle\b/i.test(t)) debuffs.add('Brittle')
-  if (!debuffs.size && (/\bapply a debuff\b/i.test(t) || /\bdebuff (all |an )?enem/i.test(t))) debuffs.add('Debuff (unnamed)')
-  if (/increase (all allies'?|your|their|an ally'?s)?\s*attack/i.test(t)
-    || /\battack up\b/i.test(t) || /\bgains? increased attack\b/i.test(t)
-    || /\bgain \d+% attack\b/i.test(t)) buffs.add('Attack Up')
-  if (/increase (all allies'?|your|their)?\s*defense/i.test(t)) buffs.add('Defense Up')
-  if (/increase (your|all allies'?|their)?\s*speed/i.test(t) || /\bspeed up\b/i.test(t)) buffs.add('Speed Up')
-  if (/\bapply fortify\b/i.test(t)) buffs.add('Fortify')
-  const added = t.match(/add additional (\w+) damage to/i)
-  if (added) buffs.add(`${added[1][0].toUpperCase()}${added[1].slice(1).toLowerCase()} damage on hits`)
-  return { debuffs: [...debuffs], buffs: [...buffs] }
-}
-
-// Per-pet effect signals, all read from the pet's own passive + skill
-// text. Used by the Team Builder's Interactions list — nothing here
-// is hand-written per pet.
-const petEffectSignals = (pet) => {
-  const chunks = [pet.passive, ...((pet.skills || []).map((s) => s.effect || ''))].filter(Boolean)
-  const text = chunks.join(' ')
-  const debuffs = new Set()
-  const buffs = new Set()
-  chunks.forEach((c) => {
-    const r = parseTeamEffects(c)
-    r.debuffs.forEach((d) => debuffs.add(d))
-    r.buffs.forEach((b) => buffs.add(b))
-  })
-  const consumes = {} // debuff name -> 'damage' | 'consume' | 'detonate'
-  if (/consume/i.test(text) && /burn/i.test(text)) consumes.Burn = 'consume'
-  else if (/burn detonates/i.test(text)) consumes.Burn = 'detonate'
-  else if (/enemies with a burn debuff|has a burn debuff|deal double damage if/i.test(text)) consumes.Burn = 'damage'
-  if (/target'?s bleed|target is bleeding/i.test(text)) consumes.Bleed = 'damage'
-  const consumesGeneric = /per debuff on the target|for each debuff on the target|at least one debuff/i.test(text)
-  return {
-    debuffs: [...debuffs], buffs: [...buffs],
-    heals: /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i.test(text),
-    shields: /shield/i.test(text),
-    crit: /crit/i.test(text),
-    extraAction: /extra action/i.test(text),
-    teamAttack: /team up with all allies|all allies.*basic attack/i.test(text),
-    consumes, consumesGeneric,
-    extendsDebuffs: /extend .*debuff durations/i.test(text),
-    // Heals or buffs a single target (not the whole team) — what
-    // Forked Wrap doubles up on.
-    singleTargetSupport: chunks.some((c) =>
-      /(heal|increase .* (attack|defense|speed)|shield)/i.test(c)
-      && /\bto an ally\b|\ban ally\b|\bsingle target\b/i.test(c)),
-  }
-}
+// Team effect helpers (TEAM_CAPABILITIES, parseTeamEffects,
+// petEffectSignals) and the Suggested-swap logic live in
+// src/lib/team-swap.js so they can be unit-tested in Node.
 
 // One item↔pet interaction line, or null when the item's text and the
 // pet's kit share no real mechanic. Rules are regexes over the item's
@@ -851,9 +769,12 @@ export default function App() {
     return { filled, roles, elements, missingElements: ALL_ELEMENTS.filter((e) => !elements.includes(e)), avg, avgTier, classicMissing, strengths, debuffs, buffs, weakSpots }
   }, [team, votes])
 
-  // Suggest a swap (or an add for an empty slot): the weakest slot is
-  // the lowest community tier; the fix is the best pet for the missing
-  // role, preferring pets the user owns when they own any candidates.
+  // Suggest an add for an empty slot, or a swap for a full team.
+  // Adds: fill the missing classic role first, else the strongest pet.
+  // Swaps: see suggestTeamSwap in src/lib/team-swap.js — based on how
+  // the pets function together (missing role, then a capability the
+  // team lacks, then a same-role upgrade), never on tier alone, and a
+  // swap can never leave a role uncovered.
   const teamSuggestion = useMemo(() => {
     const filled = teamPets.filter(Boolean)
     if (!filled.length) return null
@@ -865,7 +786,6 @@ export default function App() {
     const pool = ownedCandidates.length ? ownedCandidates : candidates
     const bestForRole = (roleList) => pool.filter((e) => roleList.includes(e.role)).sort(sortByTier)[0] || null
     const missingRole = roles.Tank === 0 ? 'Tank' : (roles.Healer === 0 && roles.Support === 0) ? 'Healer' : roles.Fighter < 2 ? 'Fighter' : null
-    const weakest = [...filled].sort((a, b) => (TIER_VALUE[communityTier(a.id)] || 3) - (TIER_VALUE[communityTier(b.id)] || 3) || voteCount(a.id) - voteCount(b.id))[0]
     if (filled.length < 4) {
       const pick = (missingRole ? bestForRole([missingRole]) : null) || pool.slice().sort(sortByTier)[0]
       if (!pick) return null
@@ -873,17 +793,7 @@ export default function App() {
         ? `Your team is missing a ${missingRole} — ${pick.name} is the strongest ${missingRole}${ownedCandidates.length ? ' you own' : ' available'}.`
         : `${pick.name} is the strongest pet${ownedCandidates.length ? ' you own' : ' available'} to fill the empty slot.` }
     }
-    if (missingRole) {
-      const pick = bestForRole([missingRole])
-      if (pick && weakest && weakest.role !== missingRole && (TIER_VALUE[communityTier(pick.id)] || 3) > (TIER_VALUE[communityTier(weakest.id)] || 3)) {
-        return { action: 'swap', pet: pick, out: weakest, reason: `Your team has no ${missingRole}. Swap out ${weakest.name} (Tier ${communityTier(weakest.id)}) for ${pick.name} (Tier ${communityTier(pick.id)}), the strongest ${missingRole}${ownedCandidates.length ? ' you own' : ' available'}.` }
-      }
-    }
-    const bestOverall = pool.slice().sort(sortByTier)[0]
-    if (bestOverall && weakest && (TIER_VALUE[communityTier(bestOverall.id)] || 3) > (TIER_VALUE[communityTier(weakest.id)] || 3)) {
-      return { action: 'swap', pet: bestOverall, out: weakest, reason: `${bestOverall.name} (Tier ${communityTier(bestOverall.id)}) outranks ${weakest.name} (Tier ${communityTier(weakest.id)}) — swap it in to lift the team.` }
-    }
-    return null
+    return suggestTeamSwap({ teamPets: filled, candidates, ownedIds: owned, tierOf: communityTier, voteCountOf: voteCount })
   }, [team, votes, owned])
   const applySuggestion = () => {
     if (!teamSuggestion) return
