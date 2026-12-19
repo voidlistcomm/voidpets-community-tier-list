@@ -230,13 +230,16 @@ const textOf = (pet) => [pet.passive, ...((pet.skills || []).map((s) => s.effect
 const itemPetInteraction = (item, pet, sig) => {
   const it = [item.passive || '', item.stat_effects || ''].join(' ')
   const name = item.name
-  if (/debuffs applied last/i.test(it) && sig.debuffs.length) return `${name} makes ${pet.name}'s debuffs last a turn longer.`
+  if (/\bdebuffs applied last/i.test(it) && sig.debuffs.length) return `${name} makes ${pet.name}'s debuffs last a turn longer.`
   if (/deal damage when applying debuffs/i.test(it) && sig.debuffs.length) return `${name} deals damage whenever ${pet.name} applies a debuff.`
   if (/each debuff you place/i.test(it) && sig.debuffs.length) return `${name} boosts ${pet.name}'s direct hits for each debuff it places.`
   if (/stat debuffs are .* more effective/i.test(it) && sig.debuffs.some((d) => ['Attack Down', 'Defense Down', 'Speed Down'].includes(d))) return `${name} makes ${pet.name}'s stat debuffs stronger.`
-  if (/buffs applied last/i.test(it) && sig.buffs.length) return `${name} makes ${pet.name}'s buffs last a turn longer.`
-  if (/whenever you buff an ally/i.test(it) && sig.buffs.length) return `${name} heals allies whenever ${pet.name} buffs them.`
-  if (/heal or buff a single target now affect one additional ally/i.test(it) && sig.singleTargetSupport) return `${name} lets ${pet.name}'s single-target heal or buff reach one more ally.`
+  // NOTE: \b before "buffs" matters — "Debuffs applied last" (Sorrow
+  // Scarf) contains "buffs", so a bare /buffs applied last/ wrongly
+  // matched it and told buffing pets their buffs last longer.
+  if (/\bbuffs applied last/i.test(it) && sig.buffs.length) return `${name} makes ${pet.name}'s buffs last a turn longer.`
+  if (/whenever you \bbuff an ally/i.test(it) && sig.buffs.length) return `${name} heals allies whenever ${pet.name} buffs them.`
+  if (/heal or \bbuff a single target now affect one additional ally/i.test(it) && sig.singleTargetSupport) return `${name} lets ${pet.name}'s single-target heal or buff reach one more ally.`
   if (/shield effects heal/i.test(it) && sig.shields) return `${name} makes ${pet.name}'s shields heal when they are applied.`
   if (/healing effects that heal past/i.test(it) && sig.heals) return `${name} turns ${pet.name}'s overhealing into a shield.`
   if (/healing effects remove a debuff/i.test(it) && sig.heals) return `${name} lets ${pet.name}'s healing also cleanse a debuff.`

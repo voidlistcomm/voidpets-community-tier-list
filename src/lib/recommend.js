@@ -61,8 +61,13 @@ const passiveFit = (item, pet, sig) => {
   const rawPassive = typeof item.passive === 'string' ? item.passive : ''
   if (!rawPassive || /^No passive/i.test(rawPassive)) return null
   const it = rawPassive
-  if (/heal/i.test(it) && sig.heals) {
-    const skill = findSkill(pet, /heal/i)
+  // NOTE: word boundaries matter here. A bare /buff/ matches "Debuffs"
+  // (Sorrow Scarf's passive), and a bare /heal/ matches "health"
+  // (Paisley Cowboy Scarf, Prince's Collar, Black Cat Scarf, Golden
+  // Rabbit Scarf) — both produced reasons crediting the wrong effect.
+  // "heal" must be the word heal/heals/healing, never "health".
+  if (/\bheals?\b|\bhealing\b/i.test(it) && sig.heals) {
+    const skill = findSkill(pet, /\bheals?\b|\bhealing\b/i)
     return { bonus: 5, why: skill
       ? `Its passive boosts healing — ${pet.name} heals with ${skill.name}.`
       : `Its passive boosts healing, and ${pet.name}'s kit heals allies.` }
@@ -79,10 +84,14 @@ const passiveFit = (item, pet, sig) => {
       ? `Its passive feeds crit, which ${pet.name}'s ${skill.name} uses.`
       : `Its passive feeds crit, which ${pet.name}'s kit uses.` }
   }
-  if (/debuff/i.test(it) && sig.debuffs.length) {
+  // Debuff synergy only: immunity to debuffs (Doge Scarf) and removing
+  // a debuff (Pearl Cloche Hat, caught by the cleanse rule below) are
+  // not the pet's own debuffs getting stronger.
+  if (/\bdebuff/i.test(it) && sig.debuffs.length
+    && !/immunity to/i.test(it) && !/remove a debuff/i.test(it)) {
     return { bonus: 5, why: `Its passive plays off debuffs — ${pet.name} applies ${sig.debuffs.join(', ')}.` }
   }
-  if (/buff/i.test(it) && sig.buffs.length) {
+  if (/\bbuff/i.test(it) && sig.buffs.length) {
     return { bonus: 5, why: `Its passive plays off buffs — ${pet.name} provides ${sig.buffs.join(', ')}.` }
   }
   if (/extra action/i.test(it) && sig.extraAction) {
