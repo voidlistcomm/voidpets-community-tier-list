@@ -1041,7 +1041,8 @@ export default function App() {
           ? <img src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
           : <span className="chip-symbol">✧</span>}
         <span className="collection-name">{e.name}</span>
-        <small>{e.rarity} · Tier {communityTier(e.id)} · {cleanStatEffects(e.stat_effects) || 'No stats listed'}{e.passive ? ` · ${e.passive}` : ''}</small>
+        {statBadges(e)}
+        <small>{e.rarity} · Tier {communityTier(e.id)}{e.passive ? ` · ${e.passive}` : ''}</small>
         {equippedHere ? <span className="owned-mark">✓ Equipped</span> : equippedElsewhere ? <span className="muted">On this team</span> : !owned.has(e.id) ? <span className="muted">Not owned</span> : null}
       </button>
     )
