@@ -124,13 +124,14 @@
 .team-slot b{font-size:14px;color:#2e4435}
 .team-slot small{font-size:10px;color:#8a967a}
 .team-gear{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:8px}
-.gear-chip{display:flex;align-items:center;gap:7px;border:1px solid #e1e0d6;background:#fffdf7;padding:6px 8px;cursor:pointer;font:500 10px DM Sans;color:#435345;text-align:left;width:100%}
+.gear-chip{display:flex;flex-wrap:wrap;align-items:center;gap:7px;border:1px solid #e1e0d6;background:#fffdf7;padding:6px 8px;cursor:pointer;font:500 10px DM Sans;color:#435345;text-align:left;width:100%}
 .gear-chip:hover{border-color:#93a582}
 .gear-chip img{width:26px;height:26px;object-fit:contain;background:#f0efe6;border-radius:2px;flex-shrink:0}
 .gear-slot-icon{font-size:14px;width:26px;text-align:center;flex-shrink:0}
 .gear-slot-label{font-size:8px;letter-spacing:.1em;color:#8a967a;font-weight:700}
-.gear-item-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gear-item-stats{margin-left:auto;font-size:9px;color:#9a9d91;white-space:nowrap}
+.gear-item-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.stat-badges{display:inline-flex;flex-wrap:wrap;gap:3px;margin-left:auto;flex-shrink:0}
+.stat-badge{font-size:9px;font-weight:700;color:#2e4435;background:#e8eadf;border:1px solid #d5dcc9;border-radius:2px;padding:1px 5px;white-space:nowrap}
 .team-slot-empty-btn{border:0;background:none;color:#8a967a;font:500 12px DM Sans;cursor:pointer;padding:20px 10px}
 .team-slot-empty-btn span{display:block;font-size:28px;color:#8da17a}
 .team-full-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e1e0d6;background:#f4f3ea;padding:10px 12px;font:500 12px DM Sans;color:#435345;width:100%}
@@ -148,7 +149,6 @@
 .weak-list{color:#8a6d3b}
 .suggest-box{border-top:1px solid #deddd2;margin-top:14px;padding-top:6px}
 .suggest-box p{font-size:12px;line-height:1.7;color:#687267}
-.item-totals{margin-bottom:14px}
 .team-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
 .team-actions .text-btn{margin:0}
 .secondary-btn{border:2px solid #2d4737;background:#f7f4eb;color:#2d4737;padding:13px 19px;border-radius:3px;font:600 12px DM Sans;cursor:pointer}
@@ -171,7 +171,7 @@
 .rec-equip:disabled{opacity:.5;cursor:not-allowed}
 .rec-none{font-size:10px;color:#788174}
 @media(max-width:900px){.team-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.team-rating{grid-template-columns:1fr}}
-@media(max-width:700px){.team-builder{padding:65px 18px}.team-slots{grid-template-columns:1fr 1fr;gap:8px}.team-slot{padding:12px 8px}.gear-item-stats{display:none}}
+@media(max-width:700px){.team-builder{padding:65px 18px}.team-slots{grid-template-columns:1fr 1fr;gap:8px}.team-slot{padding:12px 8px}}
 @media(max-width:640px){
   /* Team Builder goes single-column so pet cards get full width */
   .team-slots{grid-template-columns:1fr}
@@ -184,9 +184,10 @@
   .rec-main{display:contents}
   .rec-name{grid-column:2;grid-row:1;align-self:center}
   .rec-name small{display:block;margin-top:2px}
-  .rec-why{grid-column:1 / -1;grid-row:2}
-  .rec-row .owned-mark{grid-column:2;grid-row:3;justify-self:end;align-self:center}
-  .rec-equip{grid-column:2;grid-row:3;justify-self:end}
+  .rec-row .stat-badges{grid-column:1 / -1;grid-row:2;margin-left:0}
+  .rec-why{grid-column:1 / -1;grid-row:3}
+  .rec-row .owned-mark{grid-column:2;grid-row:4;justify-self:end;align-self:center}
+  .rec-equip{grid-column:2;grid-row:4;justify-self:end}
   .rec-row.rec-none{display:block}
   /* Toast spans the width and clears itself (see App.jsx) instead of
      floating over the recommendation rows */

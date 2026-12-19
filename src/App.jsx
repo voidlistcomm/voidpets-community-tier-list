@@ -123,8 +123,10 @@ const NEW_ARRIVALS = [
 // Item numbers live in the catalogue only as text in `stat_effects`
 // ("Defense 18, Crit Chance 2.4%") — 27 of 122 items have numbers, the
 // rest list stat types only ("Stamina, Defense"). parseItemStats pulls
-// the numbers out of that text as-is; nothing is invented or estimated,
-// and items without numbers contribute nothing to the totals.
+// the numbers out of that text as-is; nothing is invented or estimated.
+// The names of the boosted stats are shown as small "+" badges next to
+// the item itself (see statBadges below) — no numeric values are ever
+// displayed; items without numbers show no badges.
 const ITEM_STAT_KEYS = ['Attack', 'Defense', 'Speed', 'Stamina', 'Crit Chance']
 const parseItemStats = (item) => {
   const out = {}
@@ -134,6 +136,22 @@ const parseItemStats = (item) => {
     if (m) out[key] = parseFloat(m[1])
   })
   return out
+}
+
+// Small stat badges for one item ("Defense +", "Crit +") — just the
+// name of each boosted stat plus a +, no numeric values at all. A badge
+// appears only for a stat the catalogue actually publishes a number
+// for (see parseItemStats); items with no published numbers get no
+// badges, never invented ones.
+const statBadges = (item) => {
+  const stats = parseItemStats(item)
+  const entries = Object.entries(stats)
+  if (!entries.length) return null
+  return (
+    <span className="stat-badges">
+      {entries.map(([k]) => <span key={k} className="stat-badge">{k === 'Crit Chance' ? 'Crit' : k} +</span>)}
+    </span>
+  )
 }
 
 // Team strengths are detected ONLY from the picked pets' own passive +
@@ -911,9 +929,7 @@ export default function App() {
     setToast(`Best team built from your collection — ${picked.length} pet${picked.length === 1 ? '' : 's'} picked.`)
   }
 
-  // Equipped-item totals: sums of the numbers actually published in
-  // the catalogue (see parseItemStats). Items without published numbers
-  // add nothing — the panel says so plainly.
+  // Equipped items on the team, for the Interactions panel.
   const equippedItems = useMemo(() => {
     const list = []
     Object.entries(team.gear || {}).forEach(([idx, g]) => {
@@ -925,16 +941,6 @@ export default function App() {
     })
     return list
   }, [team, itemById])
-  const itemTotals = useMemo(() => {
-    const totals = {}
-    let withNumbers = 0
-    equippedItems.forEach(({ item }) => {
-      const parsed = parseItemStats(item)
-      if (Object.keys(parsed).length) withNumbers += 1
-      Object.entries(parsed).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v })
-    })
-    return { totals, withNumbers, total: equippedItems.length }
-  }, [equippedItems])
 
   // Interactions: equipped items ↔ their pet, and pets ↔ pets — all
   // read from the actual texts (see petEffectSignals /
@@ -1378,7 +1384,7 @@ export default function App() {
                                 : <span className="gear-slot-icon">{s === 'Head' ? '⛑' : s === 'Neck' ? '♦' : '✦'}</span>}
                               <span className="gear-slot-label">{s}</span>
                               <span className="gear-item-name">{it ? it.name : 'Empty'}</span>
-                              {it && <span className="gear-item-stats">{cleanStatEffects(it.stat_effects) || 'No stats listed'}</span>}
+                              {it && statBadges(it)}
                             </button>
                           )
                         })}
@@ -1408,7 +1414,8 @@ export default function App() {
                                   ? <img src={it.image_url} alt={it.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                                   : <span className="gear-slot-icon">✦</span>}
                                 <span className="rec-main">
-                                  <span className="rec-name"><b>{it.name}</b> <small>{rec.slot} · {it.rarity}{cleanStatEffects(it.stat_effects) ? ` · ${cleanStatEffects(it.stat_effects)}` : ''}</small></span>
+                                  <span className="rec-name"><b>{it.name}</b> <small>{rec.slot} · {it.rarity}</small></span>
+                                  {statBadges(it)}
                                   <span className="rec-why">{rec.why}</span>
                                 </span>
                                 {equippedHere
@@ -1526,17 +1533,6 @@ export default function App() {
               {!teamSuggestion && teamAnalysis.filled.length === 4 && <p className="muted">No swap suggested — this team looks solid on roles and tiers.</p>}
             </div>
           </div>
-
-          {equippedItems.length > 0 && (
-            <div className="rating-card item-totals">
-              <div className="detail-heading">EQUIPPED ITEM TOTALS</div>
-              <div className="role-counts">
-                {Object.entries(itemTotals.totals).map(([k, v]) => <span key={k} className="role-count has">{k} +{k === 'Crit Chance' ? `${v}%` : v}</span>)}
-                {!Object.keys(itemTotals.totals).length && <span className="muted">None of the equipped items have published numbers.</span>}
-              </div>
-              <p className="muted">Totals count only equipped items with published numbers — {itemTotals.withNumbers} of {itemTotals.total} equipped item{itemTotals.total === 1 ? '' : 's'} {itemTotals.withNumbers === 1 ? 'has' : 'have'} them. The rest list stat types only, with no numbers in the catalogue, so they add nothing to the totals.</p>
-            </div>
-          )}
 
           <div className="team-actions">
             <button type="button" className="primary-btn" onClick={buildBestTeamFromCollection} disabled={!owned.size}>Best team from my collection ↗</button>
