@@ -101,6 +101,57 @@ const HF_KITS = {
 }
 const TIERS = ['SS', 'S', 'A', 'B', 'C', 'D']
 const TIER_COLORS = { SS: '#a64b2a', S: '#d88d70', A: '#d9b76e', B: '#8eaa83', C: '#8ca6a2', D: '#a3a09a' }
+const TIER_VALUE = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 }
+
+// --- New Arrivals (Dec 19, 2026) --------------------------------------
+// Refreshed each month with that month's additions: add one line per
+// entry, { id, added }. Only entries whose release month is verified in
+// the project notes go in. December 2026: HigherForm Pride (added Dec
+// 2026 per NamuWiki / GameGeekFusion — see research/rarity-notes.md)
+// and Santa Hat (seasonal December item). Entries from earlier months
+// are left out entirely — e.g. HigherForm Estrangement (Oct 2026) does
+// not belong here. If a release month cannot be verified, leave the
+// entry out rather than guessing. Higher Form ids are the synthetic
+// `${slug}-higher-form` ids the board uses (see collectionEntries).
+const NEW_ARRIVALS = [
+  { id: 'pride-higher-form', added: 'December 2026' },
+  { id: 'santa-hat', added: 'December 2026' },
+]
+
+// --- Team Builder item stats (Dec 19, 2026) ---------------------------
+// Item numbers live in the catalogue only as text in `stat_effects`
+// ("Defense 18, Crit Chance 2.4%") — 27 of 122 items have numbers, the
+// rest list stat types only ("Stamina, Defense"). parseItemStats pulls
+// the numbers out of that text as-is; nothing is invented or estimated,
+// and items without numbers contribute nothing to the totals.
+const ITEM_STAT_KEYS = ['Attack', 'Defense', 'Speed', 'Stamina', 'Crit Chance']
+const parseItemStats = (item) => {
+  const out = {}
+  const text = typeof item?.stat_effects === 'string' ? item.stat_effects : ''
+  ITEM_STAT_KEYS.forEach((key) => {
+    const m = text.match(new RegExp(key + '\\s+([\\d.]+)%?'))
+    if (m) out[key] = parseFloat(m[1])
+  })
+  return out
+}
+
+// Team strengths are detected ONLY from the picked pets' own passive +
+// skill text — never from a hand-written synergy list. Each capability
+// is a regex over that text; a pet counts for a capability only when
+// its own words match.
+const TEAM_CAPABILITIES = [
+  { label: 'Healing', test: /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i },
+  { label: 'Shields', test: /shield/i },
+  { label: 'Cleansing', test: /cleanse|remov\w*\s+(a\s+)?debuff/i },
+  { label: 'Debuffs enemies', test: /debuff|decrease (their|an enemy|enemy|the target)|reduce (their|an enemy|enemy|the target|enemies)/i },
+  { label: 'Stuns', test: /stun/i },
+  { label: 'Burns', test: /burn/i },
+  { label: 'Bleeds', test: /bleed/i },
+  { label: 'Hits all enemies', test: /all enemies/i },
+  { label: 'Extra actions', test: /extra action/i },
+  { label: 'Ignores enemy defense', test: /ignor\w*\s+(\d+%\s+of\s+)?(their\s+)?defense|bypass/i },
+  { label: 'Buffs allies', test: /all allies/i },
+]
 
 // Bundled catalogue, in the same field shape as a Supabase `entries` row:
 // id, name, category, rarity, element, role, stamina, attack, defense,
@@ -502,6 +553,283 @@ export default function App() {
        { label: 'Epic & Rare pets', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
     : [{ label: 'Legendary & Uber items', list: collectionFiltered.filter((e) => ['Legendary', 'Uber'].includes(e.rarity)) },
        { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
+  // --- Team Builder (Dec 19, 2026) -----------------------------------
+  // Team = up to 4 pets (Voidpet Dungeon teams cap at 4), each with up
+  // to 3 equipped items (Head / Neck / Trinket). Stored on this device
+  // only, localStorage key `voidpets-my-team`. Item equipping is manual;
+  // "Best team from my collection" picks pets only, never items.
+  // Pets are the expanded roster (collectionEntries) so Higher Forms
+  // can be picked too. All tiers come from communityTier(); nothing
+  // here invents stats, skills or synergies.
+  const TEAM_STORAGE_KEY = 'voidpets-my-team'
+  const TEAM_ITEM_SLOTS = ['Head', 'Neck', 'Trinket']
+  const loadTeam = () => {
+    const blank = { pets: [null, null, null, null], gear: {} }
+    try {
+      const raw = window.localStorage.getItem(TEAM_STORAGE_KEY)
+      if (!raw) return blank
+      const parsed = JSON.parse(raw)
+      if (!parsed || !Array.isArray(parsed.pets)) return blank
+      const pets = [0, 1, 2, 3].map((i) => (typeof parsed.pets[i] === 'string' ? parsed.pets[i] : null))
+      const gear = {}
+      if (parsed.gear && typeof parsed.gear === 'object') {
+        Object.keys(parsed.gear).forEach((k) => {
+          const idx = Number(k)
+          if (!Number.isInteger(idx) || idx < 0 || idx > 3) return
+          const g = parsed.gear[k]
+          if (!g || typeof g !== 'object') return
+          gear[idx] = {}
+          TEAM_ITEM_SLOTS.forEach((s) => { gear[idx][s] = typeof g[s] === 'string' ? g[s] : null })
+        })
+      }
+      return { pets, gear }
+    } catch { return blank }
+  }
+  const [team, setTeam] = useState(loadTeam)
+  const [teamSearch, setTeamSearch] = useState('')
+  const [gearPicker, setGearPicker] = useState(null) // { petSlot, itemSlot } | null
+  const [gearSearch, setGearSearch] = useState('')
+  useEffect(() => {
+    try { window.localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(team)) } catch {}
+  }, [team])
+  const saveTeam = (next) => setTeam(next)
+  const teamPetEntry = (id) => (id ? collectionEntries.find((e) => e.id === id) || null : null)
+  const teamPets = team.pets.map(teamPetEntry)
+  const itemById = useMemo(() => {
+    const map = {}
+    entries.forEach((e) => { if (e.category === 'item') map[e.id] = e })
+    return map
+  }, [entries])
+  const gearFor = (slotIdx) => {
+    const g = team.gear?.[slotIdx] || {}
+    const out = {}
+    TEAM_ITEM_SLOTS.forEach((s) => { out[s] = typeof g[s] === 'string' ? g[s] : null })
+    return out
+  }
+  const addPetToTeam = (id) => {
+    if (team.pets.includes(id)) { setToast('That pet is already on your team.'); return }
+    const empty = team.pets.indexOf(null)
+    if (empty === -1) { setToast('Your team is full — remove a pet first to swap it out.'); return }
+    const pets = [...team.pets]
+    pets[empty] = id
+    saveTeam({ ...team, pets })
+  }
+  const removePetFromTeam = (slotIdx) => {
+    const pets = [...team.pets]
+    pets[slotIdx] = null
+    const gear = { ...team.gear }
+    delete gear[slotIdx]
+    saveTeam({ pets, gear })
+  }
+  const equipItem = (petSlot, itemSlot, itemId) => {
+    // One item, one pet: refuse if another slot already has it.
+    const elsewhere = Object.entries(team.gear || {}).some(([idx, g]) =>
+      Number(idx) !== petSlot && g && TEAM_ITEM_SLOTS.some((s) => g[s] === itemId))
+    if (elsewhere) { setToast('That item is already equipped on another pet.'); return }
+    const gear = { ...team.gear }
+    gear[petSlot] = { ...gearFor(petSlot), [itemSlot]: itemId }
+    saveTeam({ ...team, gear })
+    setGearPicker(null)
+  }
+  const unequipItem = (petSlot, itemSlot) => {
+    const gear = { ...team.gear }
+    gear[petSlot] = { ...gearFor(petSlot), [itemSlot]: null }
+    saveTeam({ ...team, gear })
+  }
+  const sortByTier = (a, b) => (TIER_VALUE[communityTier(b.id)] || 3) - (TIER_VALUE[communityTier(a.id)] || 3) || voteCount(b.id) - voteCount(a.id)
+
+  // Live team analysis: roles, elements, average tier, capabilities
+  // read from the pets' own text, and plain-worded weak spots.
+  const teamAnalysis = useMemo(() => {
+    const filled = teamPets.filter(Boolean)
+    const roles = { Tank: 0, Fighter: 0, Healer: 0, Support: 0 }
+    filled.forEach((p) => { if (roles[p.role] != null) roles[p.role] += 1 })
+    const elements = [...new Set(filled.map((p) => p.element).filter(Boolean))]
+    const ALL_ELEMENTS = ['Fire', 'Water', 'Wood', 'Earth', 'Metal']
+    const tierNums = filled.map((p) => TIER_VALUE[communityTier(p.id)] || 3)
+    const avg = tierNums.length ? tierNums.reduce((a, b) => a + b, 0) / tierNums.length : null
+    const avgTier = avg == null ? null : TIERS.slice().sort((a, b) => Math.abs(TIER_VALUE[a] - avg) - Math.abs(TIER_VALUE[b] - avg))[0]
+    const classicMissing = []
+    if (roles.Tank < 1) classicMissing.push('a Tank')
+    if (roles.Fighter < 2) classicMissing.push(roles.Fighter === 1 ? '1 more Fighter' : '2 Fighters')
+    if (roles.Healer + roles.Support < 1) classicMissing.push('a Healer/Support')
+    const capPets = {}
+    TEAM_CAPABILITIES.forEach((cap) => { capPets[cap.label] = [] })
+    filled.forEach((p) => {
+      const text = [p.passive, ...((p.skills || []).map((s) => `${s.name} ${s.effect || ''}`))].filter(Boolean).join(' ')
+      TEAM_CAPABILITIES.forEach((cap) => { if (cap.test.test(text)) capPets[cap.label].push(p.name) })
+    })
+    const strengths = Object.entries(capPets)
+      .filter(([, names]) => names.length)
+      .map(([label, names]) => ({ label, pets: [...new Set(names)] }))
+    const weakSpots = []
+    if (!filled.length) weakSpots.push('Your team is empty — pick up to 4 pets below.')
+    else {
+      if (filled.length < 4) weakSpots.push(`${4 - filled.length} empty slot${filled.length === 3 ? '' : 's'} — a full team of 4 is stronger than a partial one.`)
+      if (roles.Tank === 0) weakSpots.push('No Tank — nothing to soak hits while your damage pets work.')
+      if (roles.Healer === 0 && roles.Support === 0) weakSpots.push('No Healer or Support — no recovery or team buffs if a fight drags on.')
+      if (roles.Fighter === 0) weakSpots.push('No Fighter — the team has no dedicated damage dealer.')
+      if (elements.length === 1 && filled.length > 1) weakSpots.push(`All one element (${elements[0]}) — a bad elemental matchup hits the whole team at once.`)
+      if (avg != null && avg <= 3) weakSpots.push('Low average tier — most of this team sits at B tier or below in the community rankings.')
+    }
+    return { filled, roles, elements, missingElements: ALL_ELEMENTS.filter((e) => !elements.includes(e)), avg, avgTier, classicMissing, strengths, weakSpots }
+  }, [team, votes])
+
+  // Suggest a swap (or an add for an empty slot): the weakest slot is
+  // the lowest community tier; the fix is the best pet for the missing
+  // role, preferring pets the user owns when they own any candidates.
+  const teamSuggestion = useMemo(() => {
+    const filled = teamPets.filter(Boolean)
+    if (!filled.length) return null
+    const roles = { Tank: 0, Fighter: 0, Healer: 0, Support: 0 }
+    filled.forEach((p) => { if (roles[p.role] != null) roles[p.role] += 1 })
+    const onTeam = new Set(team.pets.filter(Boolean))
+    const candidates = collectionEntries.filter((e) => e.category === 'pet' && !onTeam.has(e.id))
+    const ownedCandidates = candidates.filter((e) => owned.has(e.id))
+    const pool = ownedCandidates.length ? ownedCandidates : candidates
+    const bestForRole = (roleList) => pool.filter((e) => roleList.includes(e.role)).sort(sortByTier)[0] || null
+    const missingRole = roles.Tank === 0 ? 'Tank' : (roles.Healer === 0 && roles.Support === 0) ? 'Healer' : roles.Fighter < 2 ? 'Fighter' : null
+    const weakest = [...filled].sort((a, b) => (TIER_VALUE[communityTier(a.id)] || 3) - (TIER_VALUE[communityTier(b.id)] || 3) || voteCount(a.id) - voteCount(b.id))[0]
+    if (filled.length < 4) {
+      const pick = (missingRole ? bestForRole([missingRole]) : null) || pool.slice().sort(sortByTier)[0]
+      if (!pick) return null
+      return { action: 'add', pet: pick, reason: missingRole
+        ? `Your team is missing a ${missingRole} — ${pick.name} is the strongest ${missingRole}${ownedCandidates.length ? ' you own' : ' available'}.`
+        : `${pick.name} is the strongest pet${ownedCandidates.length ? ' you own' : ' available'} to fill the empty slot.` }
+    }
+    if (missingRole) {
+      const pick = bestForRole([missingRole])
+      if (pick && weakest && weakest.role !== missingRole && (TIER_VALUE[communityTier(pick.id)] || 3) > (TIER_VALUE[communityTier(weakest.id)] || 3)) {
+        return { action: 'swap', pet: pick, out: weakest, reason: `Your team has no ${missingRole}. Swap out ${weakest.name} (Tier ${communityTier(weakest.id)}) for ${pick.name} (Tier ${communityTier(pick.id)}), the strongest ${missingRole}${ownedCandidates.length ? ' you own' : ' available'}.` }
+      }
+    }
+    const bestOverall = pool.slice().sort(sortByTier)[0]
+    if (bestOverall && weakest && (TIER_VALUE[communityTier(bestOverall.id)] || 3) > (TIER_VALUE[communityTier(weakest.id)] || 3)) {
+      return { action: 'swap', pet: bestOverall, out: weakest, reason: `${bestOverall.name} (Tier ${communityTier(bestOverall.id)}) outranks ${weakest.name} (Tier ${communityTier(weakest.id)}) — swap it in to lift the team.` }
+    }
+    return null
+  }, [team, votes, owned])
+  const applySuggestion = () => {
+    if (!teamSuggestion) return
+    const pets = [...team.pets]
+    if (teamSuggestion.action === 'add') {
+      const empty = pets.indexOf(null)
+      if (empty === -1) return
+      pets[empty] = teamSuggestion.pet.id
+      saveTeam({ ...team, pets })
+      setToast(`${teamSuggestion.pet.name} added to your team.`)
+    } else {
+      const idx = pets.indexOf(teamSuggestion.out.id)
+      if (idx === -1) return
+      pets[idx] = teamSuggestion.pet.id
+      const gear = { ...team.gear }
+      delete gear[idx]
+      saveTeam({ pets, gear })
+      setToast(`${teamSuggestion.pet.name} swapped in for ${teamSuggestion.out.name}.`)
+    }
+  }
+
+  // Best 4 owned pets, balancing roles: 1 Tank, 2 Fighters, 1 Healer /
+  // Support, each the highest community tier owned in that role. Pets
+  // only — item equipping stays manual.
+  const buildBestTeamFromCollection = () => {
+    const ownedPets = collectionEntries.filter((e) => e.category === 'pet' && owned.has(e.id))
+    if (!ownedPets.length) { setToast('Add pets to My Collection first — then this builds your best team from what you own.'); return }
+    const picked = []
+    const take = (roleList) => {
+      const next = ownedPets.filter((e) => roleList.includes(e.role) && !picked.some((p) => p.id === e.id)).sort(sortByTier)[0]
+      if (next) picked.push(next)
+    }
+    take(['Tank'])
+    take(['Fighter'])
+    take(['Fighter'])
+    take(['Healer', 'Support'])
+    ownedPets.filter((e) => !picked.some((p) => p.id === e.id)).sort(sortByTier).forEach((e) => { if (picked.length < 4) picked.push(e) })
+    const order = { Tank: 0, Fighter: 1, Healer: 2, Support: 2 }
+    picked.sort((a, b) => (order[a.role] ?? 3) - (order[b.role] ?? 3))
+    const pets = [null, null, null, null]
+    picked.slice(0, 4).forEach((p, i) => { pets[i] = p.id })
+    saveTeam({ pets, gear: {} })
+    setToast(`Best team built from your collection — ${picked.length} pet${picked.length === 1 ? '' : 's'} picked.`)
+  }
+
+  // Equipped-item totals: sums of the numbers actually published in
+  // the catalogue (see parseItemStats). Items without published numbers
+  // add nothing — the panel says so plainly.
+  const equippedItems = useMemo(() => {
+    const list = []
+    Object.entries(team.gear || {}).forEach(([idx, g]) => {
+      if (!g) return
+      TEAM_ITEM_SLOTS.forEach((s) => {
+        const id = g[s]
+        if (typeof id === 'string' && itemById[id]) list.push({ petSlot: Number(idx), slot: s, item: itemById[id] })
+      })
+    })
+    return list
+  }, [team, itemById])
+  const itemTotals = useMemo(() => {
+    const totals = {}
+    let withNumbers = 0
+    equippedItems.forEach(({ item }) => {
+      const parsed = parseItemStats(item)
+      if (Object.keys(parsed).length) withNumbers += 1
+      Object.entries(parsed).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v })
+    })
+    return { totals, withNumbers, total: equippedItems.length }
+  }, [equippedItems])
+
+  const copyTeam = async () => {
+    const lines = ['My Voidpets team:']
+    teamPets.forEach((p, i) => {
+      if (!p) { lines.push(`${i + 1}. (empty slot)`); return }
+      lines.push(`${i + 1}. ${p.name} — ${p.role}, ${p.element}, Tier ${communityTier(p.id)}`)
+      const g = gearFor(i)
+      TEAM_ITEM_SLOTS.forEach((s) => {
+        const it = g[s] ? itemById[g[s]] : null
+        if (it) lines.push(`   ${s}: ${it.name}${it.stat_effects ? ` (${cleanStatEffects(it.stat_effects)})` : ''}`)
+      })
+    })
+    const text = lines.join('\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      setToast('Team copied to clipboard.')
+    } catch {
+      try {
+        const ta = document.createElement('textarea')
+        ta.value = text
+        document.body.appendChild(ta)
+        ta.select()
+        document.execCommand('copy')
+        document.body.removeChild(ta)
+        setToast('Team copied to clipboard.')
+      } catch { setToast('Could not copy — your browser blocked clipboard access.') }
+    }
+  }
+  const clearTeam = () => { saveTeam({ pets: [null, null, null, null], gear: {} }); setToast('Team cleared.') }
+
+  const teamPickerPets = collectionEntries.filter((e) =>
+    e.category === 'pet' && e.name.toLowerCase().includes(teamSearch.toLowerCase()))
+  const gearPickerItems = gearPicker
+    ? entries.filter((e) => e.category === 'item' && e.item_slot === gearPicker.itemSlot && e.name.toLowerCase().includes(gearSearch.toLowerCase()))
+        .sort((a, b) => (owned.has(b.id) ? 1 : 0) - (owned.has(a.id) ? 1 : 0) || (TIER_VALUE[communityTier(b.id)] || 3) - (TIER_VALUE[communityTier(a.id)] || 3) || a.name.localeCompare(b.name))
+    : []
+  // One row of the item picker: owned first, equipped-elsewhere disabled.
+  const gearRow = (e) => {
+    const equippedElsewhere = Object.entries(team.gear || {}).some(([idx, g]) =>
+      Number(idx) !== gearPicker.petSlot && g && TEAM_ITEM_SLOTS.some((s) => g[s] === e.id))
+    const equippedHere = gearPicker && gearFor(gearPicker.petSlot)[gearPicker.itemSlot] === e.id
+    return (
+      <button key={e.id} type="button" className="collection-row gear-pick-row" disabled={equippedElsewhere} onClick={() => equipItem(gearPicker.petSlot, gearPicker.itemSlot, e.id)} title={equippedElsewhere ? 'Already equipped on another pet' : `Equip ${e.name}`}>
+        {e.image_url
+          ? <img src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+          : <span className="chip-symbol">✧</span>}
+        <span className="collection-name">{e.name}</span>
+        <small>{e.rarity} · Tier {communityTier(e.id)} · {cleanStatEffects(e.stat_effects) || 'No stats listed'}{e.passive ? ` · ${e.passive}` : ''}</small>
+        {equippedHere ? <span className="owned-mark">✓ Equipped</span> : equippedElsewhere ? <span className="muted">On another pet</span> : !owned.has(e.id) ? <span className="muted">Not owned</span> : null}
+      </button>
+    )
+  }
+
   const itemRarities = [...new Set(entries.filter((e) => e.category === 'item').map((e) => e.rarity).filter(Boolean))].sort()
   const itemSlots = [...new Set(entries.filter((e) => e.category === 'item').map((e) => e.item_slot).filter(Boolean))].sort()
 
@@ -637,7 +965,7 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
-        <nav><a href="#tier-list">Tier list</a><a href="#about">About</a></nav>
+        <nav><a href="#tier-list">Tier list</a><a href="#team-builder">Team Builder</a><a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>
         <div className="account-area">
           <button className="collection-btn" onClick={() => setCollectionOpen(true)} title="Pick the pets and items you own, then filter the tier list to just those">
             My Collection {ownedTotal > 0 && <span className="collection-count">{ownedTotal}</span>}
@@ -803,9 +1131,141 @@ export default function App() {
           </p>
         </section>
 
+        <section className="team-builder" id="team-builder">
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">02 / TEAM BUILDER</div>
+              <h2>Build your <em>team</em></h2>
+              <p>Pick up to four pets and see how the team holds together — roles, elements, and what the team can actually do, read straight from the pets' own skills. Then gear them up from your items.</p>
+            </div>
+            <div className="live-pill"><i /> 4 PETS MAX</div>
+          </div>
+
+          <div className="team-slots">
+            {[0, 1, 2, 3].map((slotIdx) => {
+              const p = teamPets[slotIdx]
+              const g = gearFor(slotIdx)
+              return (
+                <div key={slotIdx} className={p ? 'team-slot' : 'team-slot empty'}>
+                  {p ? (
+                    <>
+                      <button type="button" className="team-slot-remove" onClick={() => removePetFromTeam(slotIdx)} aria-label={`Remove ${p.name} from team`}>×</button>
+                      {p.image_url
+                        ? <img className="team-pet-img" src={p.image_url} alt={p.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                        : <span className="chip-symbol">✿</span>}
+                      <b>{p.name}</b>
+                      <small>{p.role} · {p.element} · Tier {communityTier(p.id)}</small>
+                      {isOwned(p.id) && <span className="owned-mark" title="You own this">✓ Owned</span>}
+                      <div className="team-gear">
+                        {TEAM_ITEM_SLOTS.map((s) => {
+                          const it = g[s] ? itemById[g[s]] : null
+                          return (
+                            <button key={s} type="button" className={it ? 'gear-chip filled' : 'gear-chip'} onClick={() => { setGearSearch(''); setGearPicker({ petSlot: slotIdx, itemSlot: s }) }} title={it ? `${it.name} — tap to change` : `Equip a ${s} item`}>
+                              {it && it.image_url
+                                ? <img src={it.image_url} alt={it.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                : <span className="gear-slot-icon">{s === 'Head' ? '⛑' : s === 'Neck' ? '♦' : '✦'}</span>}
+                              <span className="gear-slot-label">{s}</span>
+                              <span className="gear-item-name">{it ? it.name : 'Empty'}</span>
+                              {it && <span className="gear-item-stats">{cleanStatEffects(it.stat_effects) || 'No stats listed'}</span>}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </>
+                  ) : (
+                    <button type="button" className="team-slot-empty-btn" onClick={() => document.getElementById('team-pet-search')?.focus()}>
+                      <span>+</span> Empty slot — pick a pet below
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+
+          <label className="searchbox team-search"><span>⌕</span>
+            <input id="team-pet-search" value={teamSearch} onChange={(e) => setTeamSearch(e.target.value)} placeholder="Search pets to add to your team..." />
+          </label>
+          <div className="team-picker">
+            {teamPickerPets.map((e) => {
+              const onTeam = team.pets.includes(e.id)
+              return (
+                <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
+                  {e.image_url
+                    ? <img className="chip-image" src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                    : <span className="chip-symbol">✿</span>}
+                  <span>{e.name}</span>
+                  <small>{e.rarity} · {e.role} · Tier {communityTier(e.id)}</small>
+                  {isOwned(e.id) && <span className="owned-mark" title="You own this">✓</span>}
+                </button>
+              )
+            })}
+            {!teamPickerPets.length && <p className="muted">No pets match that search.</p>}
+          </div>
+
+          <div className="team-rating">
+            <div className="rating-card">
+              <div className="detail-heading">ROLE COVERAGE</div>
+              <div className="role-counts">
+                {['Tank', 'Fighter', 'Healer', 'Support'].map((r) => (
+                  <span key={r} className={teamAnalysis.roles[r] > 0 ? 'role-count has' : 'role-count'}>{r} ×{teamAnalysis.roles[r]}</span>
+                ))}
+              </div>
+              <p className="muted">Classic shape — 1 Tank · 2 Fighters · 1 Healer/Support: <b>{teamAnalysis.classicMissing.length === 0 && teamAnalysis.filled.length === 4 ? 'covered' : 'not covered'}</b>{teamAnalysis.classicMissing.length > 0 && teamAnalysis.filled.length > 0 && ` — missing ${teamAnalysis.classicMissing.join(', ')}`}</p>
+              <div className="detail-heading">ELEMENT COVERAGE</div>
+              <div className="role-counts">
+                {['Fire', 'Water', 'Wood', 'Earth', 'Metal'].map((el) => (
+                  <span key={el} className={teamAnalysis.elements.includes(el) ? 'role-count has' : 'role-count'}>{el}</span>
+                ))}
+              </div>
+              {teamAnalysis.missingElements.length > 0 && teamAnalysis.filled.length > 0 && <p className="muted">Missing elements: {teamAnalysis.missingElements.join(', ')}.</p>}
+              <div className="detail-heading">AVERAGE COMMUNITY TIER</div>
+              <p className="team-avg">{teamAnalysis.avgTier ? <>Tier <b style={{ color: TIER_COLORS[teamAnalysis.avgTier] }}>{teamAnalysis.avgTier}</b> <span className="muted">(average {teamAnalysis.avg.toFixed(1)} of 6)</span></> : <span className="muted">Add pets to see the team average.</span>}</p>
+            </div>
+            <div className="rating-card">
+              <div className="detail-heading">WHAT THIS TEAM CAN DO</div>
+              {teamAnalysis.strengths.length ? (
+                <ul className="strength-list">
+                  {teamAnalysis.strengths.map((s) => <li key={s.label}><b>{s.label}</b> — {s.pets.join(', ')}</li>)}
+                </ul>
+              ) : <p className="muted">No special capabilities detected yet — add pets with healing, buffs, debuffs or shields. Capabilities are read from the pets' own skill and passive text.</p>}
+              <div className="detail-heading">WEAK SPOTS</div>
+              <ul className="weak-list">
+                {teamAnalysis.weakSpots.map((w, i) => <li key={i}>{w}</li>)}
+              </ul>
+              {teamSuggestion && (
+                <div className="suggest-box">
+                  <div className="detail-heading">SUGGESTED SWAP</div>
+                  <p>{teamSuggestion.reason}</p>
+                  <button type="button" className="primary-btn" onClick={applySuggestion}>{teamSuggestion.action === 'add' ? `Add ${teamSuggestion.pet.name} ↗` : `Swap in ${teamSuggestion.pet.name} ↗`}</button>
+                </div>
+              )}
+              {!teamSuggestion && teamAnalysis.filled.length === 4 && <p className="muted">No swap suggested — this team looks solid on roles and tiers.</p>}
+            </div>
+          </div>
+
+          {equippedItems.length > 0 && (
+            <div className="rating-card item-totals">
+              <div className="detail-heading">EQUIPPED ITEM TOTALS</div>
+              <div className="role-counts">
+                {Object.entries(itemTotals.totals).map(([k, v]) => <span key={k} className="role-count has">{k} +{k === 'Crit Chance' ? `${v}%` : v}</span>)}
+                {!Object.keys(itemTotals.totals).length && <span className="muted">None of the equipped items have published numbers.</span>}
+              </div>
+              <p className="muted">Totals count only equipped items with published numbers — {itemTotals.withNumbers} of {itemTotals.total} equipped item{itemTotals.total === 1 ? '' : 's'} {itemTotals.withNumbers === 1 ? 'has' : 'have'} them. The rest list stat types only, with no numbers in the catalogue, so they add nothing to the totals.</p>
+            </div>
+          )}
+
+          <div className="team-actions">
+            <button type="button" className="primary-btn" onClick={buildBestTeamFromCollection} disabled={!owned.size}>Best team from my collection ↗</button>
+            <button type="button" className="secondary-btn" onClick={copyTeam} disabled={!teamAnalysis.filled.length}>Copy team</button>
+            <button type="button" className="text-btn inline" onClick={clearTeam}>Clear team</button>
+          </div>
+          {!owned.size && <p className="muted">“Best team from my collection” needs pets in My Collection — tick what you own in the collection picker first.</p>}
+          <p className="muted">Your team is saved on this device only. Each pet takes one Head, one Neck and one Trinket; an item can only be equipped on one pet at a time.</p>
+        </section>
+
         <section className="contribute" id="about">
           <div>
-            <div className="eyebrow">02 / YOUR FIELD NOTES</div>
+            <div className="eyebrow">03 / YOUR FIELD NOTES</div>
             <h2>Know something<br /><em>we missed?</em></h2>
             <p>Every entry deserves more than a name. Add observations, explain an ability, or make the case for a different tier. The guide gets better when the community contributes.</p>
             <button className="light-btn" onClick={() => setAuthOpen(true)}>Join the community <span>↗</span></button>
@@ -813,8 +1273,36 @@ export default function App() {
           <div className="contribute-stamp">OPEN<br />FIELD<br />NOTES<span>✳</span></div>
         </section>
 
+        <section className="new-arrivals" id="new-arrivals">
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">04 / NEW ARRIVALS</div>
+              <h2>New Arrivals — <em>December 2026</em></h2>
+              <p>Latest additions to the game. Refreshed each month.</p>
+            </div>
+            <div className="live-pill"><i /> DECEMBER 2026</div>
+          </div>
+          <div className="arrivals-grid">
+            {NEW_ARRIVALS.map(({ id, added }) => {
+              const entry = collectionEntries.find((e) => e.id === id)
+              if (!entry) return null
+              return (
+                <button key={id} type="button" className="entry-chip arrival-chip" onClick={() => setSelected(entry)} title={`Open ${entry.name}`}>
+                  <span className="arrival-badge">NEW · {added}</span>
+                  {entry.image_url
+                    ? <img className="chip-image" src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                    : <span className="chip-symbol">{entry.category === 'item' ? '✧' : '✿'}</span>}
+                  <span>{entry.name}</span>
+                  <small>{entry.rarity}{entry.role ? ` · ${entry.role}` : ''}{entry.item_slot ? ` · ${entry.item_slot}` : ''} · Tier {communityTier(entry.id)}</small>
+                  {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+
         <section className="bug-report" id="report-bug">
-          <div className="eyebrow">03 / REPORT A BUG</div>
+          <div className="eyebrow">05 / REPORT A BUG</div>
           <h2>Something <em>not working?</em></h2>
           <p>Spotted a wrong stat, a broken image, a vote that would not save, or something else off? Tell us what happened and we will look into it.</p>
           <form onSubmit={submitBugReport}>
@@ -1019,6 +1507,38 @@ export default function App() {
               <button type="button" className="primary-btn" onClick={() => { setCollectionOpen(false); setOwnedOnly(true) }}>Show my ranking ↗</button>
               <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {gearPicker && (
+        <div className="overlay" onClick={() => setGearPicker(null)}>
+          <div className="modal collection-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="close" onClick={() => setGearPicker(null)}>×</button>
+            <div className="eyebrow">EQUIP {gearPicker.itemSlot.toUpperCase()}</div>
+            <h2>{teamPets[gearPicker.petSlot]?.name || 'Pet'} <em>· {gearPicker.itemSlot}</em></h2>
+            <p className="muted">Items from your collection first. Anything not in your collection is marked — picking it will not add it to your collection. One item can only be equipped on one pet at a time.</p>
+            <label className="searchbox collection-search"><span>⌕</span>
+              <input value={gearSearch} onChange={(e) => setGearSearch(e.target.value)} placeholder={`Search ${gearPicker.itemSlot} items...`} />
+            </label>
+            {gearPickerItems.filter((e) => owned.has(e.id)).length > 0 && (
+              <>
+                <div className="detail-heading">FROM YOUR COLLECTION</div>
+                <div className="collection-list">
+                  {gearPickerItems.filter((e) => owned.has(e.id)).map((e) => gearRow(e))}
+                </div>
+              </>
+            )}
+            <div className="detail-heading">FULL CATALOGUE{owned.size ? ' — NOT IN YOUR COLLECTION' : ''}</div>
+            <div className="collection-list">
+              {gearPickerItems.filter((e) => !owned.has(e.id)).map((e) => gearRow(e))}
+            </div>
+            {!gearPickerItems.length && <p className="muted">No {gearPicker.itemSlot} items match that search.</p>}
+            {gearFor(gearPicker.petSlot)[gearPicker.itemSlot] && (
+              <div className="collection-actions">
+                <button type="button" className="text-btn" onClick={() => { unequipItem(gearPicker.petSlot, gearPicker.itemSlot); setGearPicker(null) }}>Remove equipped item</button>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -113,3 +113,56 @@
 .bug-report .bug-note{font-size:10px;color:#96998d;margin-top:14px;line-height:1.7}
 .bug-report .bug-done{margin-top:18px;padding:14px 16px;background:#dce3d2;border:1px solid #b9c3aa;color:#354b39;font-size:12px;line-height:1.7}
 @media(max-width:700px){.bug-report{margin:0 14px 45px;padding:38px 25px}.bug-report h2{font-size:39px}.bug-report .bug-row{grid-template-columns:1fr}}
+
+/* --- Team Builder (Dec 19, 2026) --- */
+.team-builder{padding:90px max(8vw,28px) 100px;border-top:1px solid #dcd9ce}
+.team-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.team-slot{position:relative;border:1px solid #deddd2;background:#f7f5ed;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:150px}
+.team-slot.empty{border-style:dashed;background:transparent}
+.team-slot-remove{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;color:#8a967a;cursor:pointer}
+.team-pet-img{width:64px;height:64px;object-fit:contain;background:#f0efe6;border-radius:4px}
+.team-slot b{font-size:14px;color:#2e4435}
+.team-slot small{font-size:10px;color:#8a967a}
+.team-gear{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:8px}
+.gear-chip{display:flex;align-items:center;gap:7px;border:1px solid #e1e0d6;background:#fffdf7;padding:6px 8px;cursor:pointer;font:500 10px DM Sans;color:#435345;text-align:left;width:100%}
+.gear-chip:hover{border-color:#93a582}
+.gear-chip img{width:26px;height:26px;object-fit:contain;background:#f0efe6;border-radius:2px;flex-shrink:0}
+.gear-slot-icon{font-size:14px;width:26px;text-align:center;flex-shrink:0}
+.gear-slot-label{font-size:8px;letter-spacing:.1em;color:#8a967a;font-weight:700}
+.gear-item-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gear-item-stats{margin-left:auto;font-size:9px;color:#9a9d91;white-space:nowrap}
+.team-slot-empty-btn{border:0;background:none;color:#8a967a;font:500 12px DM Sans;cursor:pointer;padding:20px 10px}
+.team-slot-empty-btn span{display:block;font-size:28px;color:#8da17a}
+.team-search{margin-bottom:14px}
+.team-picker{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:26px}
+.team-pick.on-team{opacity:.5;cursor:default}
+.team-rating{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.rating-card{border:1px solid #deddd2;background:#f7f5ed;padding:20px}
+.role-counts{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.role-count{border:1px solid #deddd2;background:#fffdf7;padding:6px 10px;font-size:11px;color:#7b8477}
+.role-count.has{border-color:#8da17a;background:#eef1e4;color:#2e4435;font-weight:700}
+.team-avg{font-size:16px}
+.strength-list,.weak-list{margin:6px 0 12px;padding-left:18px;font-size:12px;line-height:1.9;color:#687267}
+.strength-list b{color:#2e4435}
+.weak-list{color:#8a6d3b}
+.suggest-box{border-top:1px solid #deddd2;margin-top:14px;padding-top:6px}
+.suggest-box p{font-size:12px;line-height:1.7;color:#687267}
+.item-totals{margin-bottom:14px}
+.team-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+.team-actions .text-btn{margin:0}
+.secondary-btn{border:2px solid #2d4737;background:#f7f4eb;color:#2d4737;padding:13px 19px;border-radius:3px;font:600 12px DM Sans;cursor:pointer}
+.secondary-btn:disabled{opacity:.5;cursor:not-allowed}
+.gear-pick-row{width:100%;text-align:left}
+.gear-pick-row:disabled{opacity:.5;cursor:not-allowed}
+.gear-pick-row .muted{margin-left:8px;font-size:10px;white-space:nowrap}
+@media(max-width:900px){.team-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.team-rating{grid-template-columns:1fr}}
+@media(max-width:700px){.team-builder{padding:65px 18px}.team-slots{grid-template-columns:1fr 1fr;gap:8px}.team-slot{padding:12px 8px}.gear-item-stats{display:none}}
+
+/* --- New Arrivals (Dec 19, 2026) --- */
+.new-arrivals{margin:0 5vw 75px;padding:58px 8%;background:#eef0e6;border-top:1px solid #daddcf;border-bottom:1px solid #daddcf}
+.new-arrivals h2{font-size:48px;margin:12px 0}
+.new-arrivals p{max-width:490px;color:#687267;line-height:1.8;font-size:13px}
+.arrivals-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.arrival-chip{position:relative;padding-top:26px}
+.arrival-badge{position:absolute;top:6px;left:8px;background:#a64b2a;color:#fff;font-size:8px;font-weight:700;letter-spacing:.12em;padding:3px 8px;border-radius:999px}
+@media(max-width:700px){.new-arrivals{margin:0 14px 45px;padding:38px 25px}.new-arrivals h2{font-size:39px}}
