@@ -38,7 +38,7 @@ import catalogue from './data/catalogue.json'
 const HIGHER_FORM_SLUGS = ['lust', 'greed', 'down-bad', 'sloth', 'estrangement', 'pride']
 const HIGHER_FORM_DUST = 16000
 // Base tiers for the 6 Uber Higher Forms, from the user's HF tier-list
-// screenshot 35820_31_emf6.png (SSS/SS map to S; the site only has S-D tiers).
+// screenshot 35820_31_emf6.png (SSS maps to SS; the site has SS-D tiers).
 // NOTE: these differ from the base pets' base_tier — e.g. base Lust is unranked
 // (defaults to B) while HigherForm Lust is S. Do not inherit base_tier here.
 const HF_BASE_TIER = { lust: 'S', greed: 'S', 'down-bad': 'S', sloth: 'S', pride: 'A', estrangement: 'A' }
@@ -99,8 +99,8 @@ const HF_KITS = {
     ],
   },
 }
-const TIERS = ['S', 'A', 'B', 'C', 'D']
-const TIER_COLORS = { S: '#d88d70', A: '#d9b76e', B: '#8eaa83', C: '#8ca6a2', D: '#a3a09a' }
+const TIERS = ['SS', 'S', 'A', 'B', 'C', 'D']
+const TIER_COLORS = { SS: '#a64b2a', S: '#d88d70', A: '#d9b76e', B: '#8eaa83', C: '#8ca6a2', D: '#a3a09a' }
 
 // Bundled catalogue, in the same field shape as a Supabase `entries` row:
 // id, name, category, rarity, element, role, stamina, attack, defense,
@@ -427,7 +427,7 @@ export default function App() {
     const list = votes.filter((v) => v.entry_id === entryId)
     if (!list.length) {
       // No community votes yet: fall back to the base tier from the user's
-      // tier-list screenshots (catalogue.json `base_tier`, S-D only), else B.
+      // tier-list screenshots (catalogue.json `base_tier`, SS-D only), else B.
       if (entryId.endsWith('-higher-form')) {
         const slug = entryId.replace(/-higher-form$/, '')
         return HF_BASE_TIER[slug] || 'B'
