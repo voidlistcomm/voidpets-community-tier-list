@@ -968,7 +968,6 @@ export default function App() {
     const sigs = {}
     teamPets.forEach((p) => { if (p) sigs[p.id] = petEffectSignals(p) })
     const itemList = entries.filter((e) => e.category === 'item')
-    const slotOrder = ['Head', 'Neck', 'Trinket 1', 'Trinket 2']
     return teamPets.map((p, slotIdx) => {
       if (!p) return null
       const equippedElsewhere = new Set()
@@ -983,7 +982,7 @@ export default function App() {
         tierValue: (id) => TIER_VALUE[communityTier(id)] || 3,
         interactionFor: (item, pet, sig) => itemPetInteraction(item, pet, sig),
       })
-      return [...recs].sort((a, b) => (b.owned ? 1 : 0) - (a.owned ? 1 : 0) || slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot))
+      return recs
     })
   }, [team, entries, owned, votes])
 
@@ -1384,11 +1383,17 @@ export default function App() {
                       {recs && (
                         <div className="team-recs">
                           <div className="recs-heading">RECOMMENDED ITEMS</div>
+                          {ownedItemCount === 0 && (
+                            <div className="rec-none">
+                              Tick the items you own in My Collection first — recommendations only use what you own.{' '}
+                              <button type="button" className="text-btn inline" onClick={() => setCollectionOpen(true)}>Open My Collection</button>
+                            </div>
+                          )}
                           {recs.map((rec) => {
                             const it = rec.item
                             if (!it) return (
                               <div key={rec.slot} className="rec-row rec-none">
-                                <span><b>{rec.slot}</b> — <span className="muted">No clear fit in the catalogue for {p.name}.</span></span>
+                                <span><b>{rec.slot}</b> — <span className="muted">No owned item fits this slot yet.</span></span>
                               </div>
                             )
                             const equippedHere = gearFor(slotIdx)[rec.slot] === it.id
@@ -1403,7 +1408,6 @@ export default function App() {
                                   <span className="rec-name"><b>{it.name}</b> <small>{rec.slot} · {it.rarity}{cleanStatEffects(it.stat_effects) ? ` · ${cleanStatEffects(it.stat_effects)}` : ''}</small></span>
                                   <span className="rec-why">{rec.why}</span>
                                 </span>
-                                {rec.owned ? <span className="owned-mark">✓ Owned</span> : <span className="muted">Not owned</span>}
                                 {equippedHere
                                   ? <span className="owned-mark">✓ Equipped</span>
                                   : <button type="button" className="rec-equip" disabled={equippedElsewhere} onClick={() => equipItem(slotIdx, rec.slot, it.id)} title={equippedElsewhere ? 'Already equipped on this team' : `Equip ${it.name}`}>Equip</button>}

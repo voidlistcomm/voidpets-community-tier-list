@@ -142,7 +142,10 @@ const compareKeys = (a, b) => {
 // Best item per slot for one pet. Returns one entry per slot, in slot
 // order: { slot, item | null, why | null, owned }.
 //   items: full item catalogue entries
-//   opts.owned: Set of owned entry ids (My Collection)
+//   opts.owned: Set of owned entry ids (My Collection) — the pool is
+//     restricted to owned items ONLY; an unowned item is never
+//     recommended. With no owned items the pool is empty and every slot
+//     reports no fit.
 //   opts.equippedElsewhere: Set of item ids equipped on OTHER pets of
 //     the team — those are never recommended (one item, one team). An
 //     item already equipped on THIS pet stays eligible, so a good pick
@@ -161,6 +164,7 @@ export const recommendItemsForPet = (pet, items, opts) => {
   return slots.map((slot) => {
     const poolSlot = slot.startsWith('Trinket') ? 'Trinket' : slot
     const pool = items.filter((it) => it.item_slot === poolSlot
+      && opts.owned && opts.owned.has(it.id)
       && !used.has(it.id)
       && !(opts.equippedElsewhere && opts.equippedElsewhere.has(it.id)))
     let best = null

@@ -185,7 +185,7 @@
   .rec-name{grid-column:2;grid-row:1;align-self:center}
   .rec-name small{display:block;margin-top:2px}
   .rec-why{grid-column:1 / -1;grid-row:2}
-  .rec-row .owned-mark,.rec-row .muted{grid-column:1;grid-row:3;justify-self:start;align-self:center}
+  .rec-row .owned-mark{grid-column:2;grid-row:3;justify-self:end;align-self:center}
   .rec-equip{grid-column:2;grid-row:3;justify-self:end}
   .rec-row.rec-none{display:block}
   /* Toast spans the width and clears itself (see App.jsx) instead of
