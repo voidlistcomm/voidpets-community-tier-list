@@ -555,14 +555,17 @@ export default function App() {
        { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
   // --- Team Builder (Dec 19, 2026) -----------------------------------
   // Team = up to 4 pets (Voidpet Dungeon teams cap at 4), each with up
-  // to 3 equipped items (Head / Neck / Trinket). Stored on this device
+  // to 4 equipped items (Head / Neck / Trinket 1 / Trinket 2). Stored on this device
   // only, localStorage key `voidpets-my-team`. Item equipping is manual;
   // "Best team from my collection" picks pets only, never items.
   // Pets are the expanded roster (collectionEntries) so Higher Forms
   // can be picked too. All tiers come from communityTier(); nothing
   // here invents stats, skills or synergies.
   const TEAM_STORAGE_KEY = 'voidpets-my-team'
-  const TEAM_ITEM_SLOTS = ['Head', 'Neck', 'Trinket']
+  const TEAM_ITEM_SLOTS = ['Head', 'Neck', 'Trinket 1', 'Trinket 2']
+  // Catalogue item_slot values are Head / Neck / Trinket; both trinket
+  // slots draw from the Trinket pool.
+  const slotItemSlot = (s) => (s.startsWith('Trinket') ? 'Trinket' : s)
   const loadTeam = () => {
     const blank = { pets: [null, null, null, null], gear: {} }
     try {
@@ -580,6 +583,9 @@ export default function App() {
           if (!g || typeof g !== 'object') return
           gear[idx] = {}
           TEAM_ITEM_SLOTS.forEach((s) => { gear[idx][s] = typeof g[s] === 'string' ? g[s] : null })
+          // Back-compat: teams saved with a single 'Trinket' slot load
+          // that item into Trinket 1, Trinket 2 empty.
+          if (!gear[idx]['Trinket 1'] && typeof g['Trinket'] === 'string') gear[idx]['Trinket 1'] = g['Trinket']
         })
       }
       return { pets, gear }
@@ -622,10 +628,11 @@ export default function App() {
     saveTeam({ pets, gear })
   }
   const equipItem = (petSlot, itemSlot, itemId) => {
-    // One item, one pet: refuse if another slot already has it.
+    // One item, one slot on the whole team: refuse if any other slot
+    // (another pet, or the same pet's other slots) already has it.
     const elsewhere = Object.entries(team.gear || {}).some(([idx, g]) =>
-      Number(idx) !== petSlot && g && TEAM_ITEM_SLOTS.some((s) => g[s] === itemId))
-    if (elsewhere) { setToast('That item is already equipped on another pet.'); return }
+      g && TEAM_ITEM_SLOTS.some((s) => (Number(idx) !== petSlot || s !== itemSlot) && g[s] === itemId))
+    if (elsewhere) { setToast('That item is already equipped on this team.'); return }
     const gear = { ...team.gear }
     gear[petSlot] = { ...gearFor(petSlot), [itemSlot]: itemId }
     saveTeam({ ...team, gear })
@@ -810,22 +817,22 @@ export default function App() {
   const teamPickerPets = collectionEntries.filter((e) =>
     e.category === 'pet' && e.name.toLowerCase().includes(teamSearch.toLowerCase()))
   const gearPickerItems = gearPicker
-    ? entries.filter((e) => e.category === 'item' && e.item_slot === gearPicker.itemSlot && e.name.toLowerCase().includes(gearSearch.toLowerCase()))
+    ? entries.filter((e) => e.category === 'item' && e.item_slot === slotItemSlot(gearPicker.itemSlot) && e.name.toLowerCase().includes(gearSearch.toLowerCase()))
         .sort((a, b) => (owned.has(b.id) ? 1 : 0) - (owned.has(a.id) ? 1 : 0) || (TIER_VALUE[communityTier(b.id)] || 3) - (TIER_VALUE[communityTier(a.id)] || 3) || a.name.localeCompare(b.name))
     : []
   // One row of the item picker: owned first, equipped-elsewhere disabled.
   const gearRow = (e) => {
     const equippedElsewhere = Object.entries(team.gear || {}).some(([idx, g]) =>
-      Number(idx) !== gearPicker.petSlot && g && TEAM_ITEM_SLOTS.some((s) => g[s] === e.id))
+      g && TEAM_ITEM_SLOTS.some((s) => (Number(idx) !== gearPicker.petSlot || s !== gearPicker.itemSlot) && g[s] === e.id))
     const equippedHere = gearPicker && gearFor(gearPicker.petSlot)[gearPicker.itemSlot] === e.id
     return (
-      <button key={e.id} type="button" className="collection-row gear-pick-row" disabled={equippedElsewhere} onClick={() => equipItem(gearPicker.petSlot, gearPicker.itemSlot, e.id)} title={equippedElsewhere ? 'Already equipped on another pet' : `Equip ${e.name}`}>
+      <button key={e.id} type="button" className="collection-row gear-pick-row" disabled={equippedElsewhere} onClick={() => equipItem(gearPicker.petSlot, gearPicker.itemSlot, e.id)} title={equippedElsewhere ? 'Already equipped on this team' : `Equip ${e.name}`}>
         {e.image_url
           ? <img src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
           : <span className="chip-symbol">✧</span>}
         <span className="collection-name">{e.name}</span>
         <small>{e.rarity} · Tier {communityTier(e.id)} · {cleanStatEffects(e.stat_effects) || 'No stats listed'}{e.passive ? ` · ${e.passive}` : ''}</small>
-        {equippedHere ? <span className="owned-mark">✓ Equipped</span> : equippedElsewhere ? <span className="muted">On another pet</span> : !owned.has(e.id) ? <span className="muted">Not owned</span> : null}
+        {equippedHere ? <span className="owned-mark">✓ Equipped</span> : equippedElsewhere ? <span className="muted">On this team</span> : !owned.has(e.id) ? <span className="muted">Not owned</span> : null}
       </button>
     )
   }
@@ -1260,7 +1267,7 @@ export default function App() {
             <button type="button" className="text-btn inline" onClick={clearTeam}>Clear team</button>
           </div>
           {!owned.size && <p className="muted">“Best team from my collection” needs pets in My Collection — tick what you own in the collection picker first.</p>}
-          <p className="muted">Your team is saved on this device only. Each pet takes one Head, one Neck and one Trinket; an item can only be equipped on one pet at a time.</p>
+          <p className="muted">Your team is saved on this device only. Each pet takes one Head, one Neck and two Trinkets; an item can only be equipped once on the whole team.</p>
         </section>
 
         <section className="contribute" id="about">
@@ -1517,7 +1524,7 @@ export default function App() {
             <button className="close" onClick={() => setGearPicker(null)}>×</button>
             <div className="eyebrow">EQUIP {gearPicker.itemSlot.toUpperCase()}</div>
             <h2>{teamPets[gearPicker.petSlot]?.name || 'Pet'} <em>· {gearPicker.itemSlot}</em></h2>
-            <p className="muted">Items from your collection first. Anything not in your collection is marked — picking it will not add it to your collection. One item can only be equipped on one pet at a time.</p>
+            <p className="muted">Items from your collection first. Anything not in your collection is marked — picking it will not add it to your collection. One item can only be equipped once on the whole team.</p>
             <label className="searchbox collection-search"><span>⌕</span>
               <input value={gearSearch} onChange={(e) => setGearSearch(e.target.value)} placeholder={`Search ${gearPicker.itemSlot} items...`} />
             </label>
