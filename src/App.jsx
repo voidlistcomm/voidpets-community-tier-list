@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { recommendItemsForPet } from './lib/recommend'
 import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap } from './lib/team-swap'
+import { focusScarfEffects } from './lib/focus-scarf'
 import catalogue from './data/catalogue.json'
 
 // ---------------------------------------------------------------------------
@@ -1274,6 +1275,9 @@ export default function App() {
               const p = teamPets[slotIdx]
               const g = gearFor(slotIdx)
               const recs = teamRecs[slotIdx]
+              // Focus Scarf effects, only when the Focus Scarf is actually
+              // equipped in this pet's Neck slot (see src/lib/focus-scarf.js).
+              const fsEffects = g['Neck'] === 'focus-scarf' ? focusScarfEffects(p) : null
               return (
                 <div key={slotIdx} className={p ? 'team-slot' : 'team-slot empty'}>
                   {p ? (
@@ -1300,6 +1304,14 @@ export default function App() {
                           )
                         })}
                       </div>
+                      {fsEffects && (
+                        <div className="team-recs">
+                          <div className="recs-heading">FOCUS SCARF EFFECT</div>
+                          <ul className="strength-list">
+                            {fsEffects.map((row, i) => <li key={i}><b>{row.label}</b>: {row.effect}</li>)}
+                          </ul>
+                        </div>
+                      )}
                       {recs && (
                         <div className="team-recs">
                           <div className="recs-heading">RECOMMENDED ITEMS</div>
