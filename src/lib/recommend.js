@@ -13,16 +13,27 @@
 //   +4   a role-specific passive (first-attack ignore on a Tank, more
 //        damage on a Fighter)
 //   +0-8 role-weighted stat types from stat_effects, plus a small bonus
-//        (capped at +1.5) for published numbers on role-favoured stats
+//        (capped at +/-1.5) for published numbers on role-favoured stats
+// Off-role stats count AGAINST an item (negative weights): a
+// defense-first item must never top the list for a Fighter, and an
+// offense-only item must never top it for a Tank. Mixed / all-stat
+// items (e.g. Plunger Hat — all five stats) still score well: their
+// role stats outweigh the off-role ones, so they stay good picks.
+// Predominance guard: when an item's boosted stats are predominantly
+// off-role for the pet (off-role weight > role weight), it is a bad fit
+// for that role — unless its interaction line is a genuine
+// non-defensive synergy (debuffs, buffs, crit, extra actions, healing,
+// ignoring defense). A defensive interaction (shield / defense-scaling)
+// never rescues a predominantly off-role item.
 // An item needs a total of CLEAR_FIT_MIN_SCORE (3) to be a clear fit;
 // otherwise the slot reports "no clear fit" instead of recommending a
 // random item. 3 means at least one of the role's top stats, or a
 // combination worth that much — a single off-role stat never qualifies.
 export const ROLE_STAT_WEIGHTS = {
-  Fighter: { Attack: 3, 'Crit Chance': 3, Speed: 2, Defense: 1, Stamina: 1 },
-  Tank: { Stamina: 3, Defense: 3, Attack: 1, Speed: 1, 'Crit Chance': 0 },
-  Healer: { Speed: 2, Stamina: 2, Defense: 2, Attack: 1, 'Crit Chance': 1 },
-  Support: { Speed: 2, Stamina: 2, Defense: 2, Attack: 1, 'Crit Chance': 1 },
+  Fighter: { Attack: 3, 'Crit Chance': 3, Speed: 2, Defense: -1, Stamina: -1 },
+  Tank: { Stamina: 3, Defense: 3, Attack: -1, Speed: 0, 'Crit Chance': -2 },
+  Healer: { Speed: 2, Stamina: 2, Defense: 2, Attack: -1, 'Crit Chance': -1 },
+  Support: { Speed: 2, Stamina: 2, Defense: 2, Attack: -1, 'Crit Chance': -1 },
 }
 const ITEM_STAT_KEYS = ['Attack', 'Defense', 'Speed', 'Stamina', 'Crit Chance']
 const RARITY_VALUE = { Uber: 4, Legendary: 3, Epic: 2, Rare: 1 }
@@ -120,8 +131,20 @@ const scoreItemForPet = (item, pet, sig, interactionLine) => {
   const numbers = parseItemNumbers(item)
   let numBonus = 0
   Object.entries(numbers).forEach(([k, v]) => { numBonus += (weights[k] || 0) * v * 0.02 })
-  numBonus = Math.min(numBonus, 1.5)
+  numBonus = Math.max(Math.min(numBonus, 1.5), -1.5)
   let score = statScore + numBonus
+  // Predominance guard: an item whose boosted stats are predominantly
+  // off-role for this pet is a bad fit — a defensive interaction (or no
+  // interaction at all) never rescues it. A genuine non-defensive
+  // interaction (debuffs, buffs, crit, extra actions, healing, ignoring
+  // defense) is the item's real value, so it still counts.
+  const roleW = types.filter((t) => (weights[t] || 0) > 0).reduce((s, t) => s + weights[t], 0)
+  const offW = types.filter((t) => (weights[t] || 0) < 0).reduce((s, t) => s - weights[t], 0)
+  const predominantlyOffRole = offW > roleW
+  const defensiveInteraction = interactionLine && /shield|defense|counter damage/i.test(interactionLine)
+  if (predominantlyOffRole && (!interactionLine || defensiveInteraction)) {
+    return { score: 0, why: null, types }
+  }
   let why = null
   if (interactionLine) {
     score += 10
@@ -131,11 +154,18 @@ const scoreItemForPet = (item, pet, sig, interactionLine) => {
     if (fit) { score += fit.bonus; why = fit.why }
   }
   if (!why) {
-    const strong = types.filter((t) => (weights[t] || 0) >= 2)
+    // Only on-role stats ever justify a recommendation — never credit
+    // an off-role stat as a reason ("Defense fits a Fighter's role").
+    const onRole = types.filter((t) => (weights[t] || 0) > 0)
+    const strong = onRole.filter((t) => (weights[t] || 0) >= 2)
     if (strong.length) {
-      why = `${joinList(strong)} ${strong.length === 1 ? 'is' : 'are'} the stat${strong.length === 1 ? '' : 's'} a ${pet.role} leans on most.`
-    } else if (types.length) {
-      why = `${joinList(types)} fit${types.length === 1 ? 's' : ''} ${pet.name}'s ${pet.role} role.`
+      // No superlative: a role leans on more than one stat, so one stat
+      // is never "the" stat it leans on most.
+      why = strong.length === 1
+        ? `${strong[0]} is a key stat for a ${pet.role}.`
+        : `${joinList(strong)} are key stats for a ${pet.role}.`
+    } else if (onRole.length) {
+      why = `${joinList(onRole)} fit${onRole.length === 1 ? 's' : ''} ${pet.name}'s ${pet.role} role.`
     }
   }
   return { score, why, types }
@@ -190,6 +220,6 @@ export const recommendItemsForPet = (pet, items, opts) => {
     })
     if (!best) return { slot, item: null, why: null, owned: false }
     used.add(best.item.id)
-    return { slot, item: best.item, why: best.why, owned: !!(opts.owned && opts.owned.has(best.item.id)) }
+    return { slot, item: best.item, why: best.why, owned: !!(opts.owned && opts.owned.has(best.item.id)), score: best.score }
   })
 }
