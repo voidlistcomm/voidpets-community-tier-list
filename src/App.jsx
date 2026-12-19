@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
+import { recommendItemsForPet } from './lib/recommend'
 import catalogue from './data/catalogue.json'
 
 // ---------------------------------------------------------------------------
@@ -951,6 +952,35 @@ export default function App() {
     return lines.slice(0, 12)
   }, [team, equippedItems])
 
+  // Recommended items, one per slot per pet (see src/lib/recommend.js):
+  // best item for the pet's role and kit, from the full catalogue, with
+  // a plain reason. Items equipped on OTHER pets are never recommended
+  // (one item, one team); an item already on this pet stays eligible so
+  // a good pick shows as already equipped. Owned recommendations sort
+  // first in the list.
+  const teamRecs = useMemo(() => {
+    const sigs = {}
+    teamPets.forEach((p) => { if (p) sigs[p.id] = petEffectSignals(p) })
+    const itemList = entries.filter((e) => e.category === 'item')
+    const slotOrder = ['Head', 'Neck', 'Trinket 1', 'Trinket 2']
+    return teamPets.map((p, slotIdx) => {
+      if (!p) return null
+      const equippedElsewhere = new Set()
+      Object.entries(team.gear || {}).forEach(([idx, g]) => {
+        if (Number(idx) === slotIdx || !g) return
+        TEAM_ITEM_SLOTS.forEach((s) => { if (typeof g[s] === 'string') equippedElsewhere.add(g[s]) })
+      })
+      const recs = recommendItemsForPet(p, itemList, {
+        owned,
+        equippedElsewhere,
+        signals: sigs[p.id],
+        tierValue: (id) => TIER_VALUE[communityTier(id)] || 3,
+        interactionFor: (item, pet, sig) => itemPetInteraction(item, pet, sig),
+      })
+      return [...recs].sort((a, b) => (b.owned ? 1 : 0) - (a.owned ? 1 : 0) || slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot))
+    })
+  }, [team, entries, owned, votes])
+
   const copyTeam = async () => {
     const lines = ['My Voidpets team:']
     teamPets.forEach((p, i) => {
@@ -1309,7 +1339,7 @@ export default function App() {
             <div>
               <div className="eyebrow">02 / TEAM BUILDER</div>
               <h2>Build your <em>team</em></h2>
-              <p>Pick up to four pets and see how the team holds together — roles, elements, and what the team can actually do, read straight from the pets' own skills. Then gear them up from your items.</p>
+              <p>Pick up to four pets and see how the team holds together — roles, elements, and what the team can actually do, read straight from the pets' own skills. Then gear them up from your items, with a recommended item for each slot.</p>
             </div>
             <div className="live-pill"><i /> 4 PETS MAX</div>
           </div>
@@ -1318,6 +1348,7 @@ export default function App() {
             {[0, 1, 2, 3].map((slotIdx) => {
               const p = teamPets[slotIdx]
               const g = gearFor(slotIdx)
+              const recs = teamRecs[slotIdx]
               return (
                 <div key={slotIdx} className={p ? 'team-slot' : 'team-slot empty'}>
                   {p ? (
@@ -1344,6 +1375,37 @@ export default function App() {
                           )
                         })}
                       </div>
+                      {recs && (
+                        <div className="team-recs">
+                          <div className="recs-heading">RECOMMENDED ITEMS</div>
+                          {recs.map((rec) => {
+                            const it = rec.item
+                            if (!it) return (
+                              <div key={rec.slot} className="rec-row rec-none">
+                                <span><b>{rec.slot}</b> — <span className="muted">No clear fit in the catalogue for {p.name}.</span></span>
+                              </div>
+                            )
+                            const equippedHere = gearFor(slotIdx)[rec.slot] === it.id
+                            const equippedElsewhere = Object.entries(team.gear || {}).some(([idx, gg]) =>
+                              gg && TEAM_ITEM_SLOTS.some((s) => (Number(idx) !== slotIdx || s !== rec.slot) && gg[s] === it.id))
+                            return (
+                              <div key={rec.slot} className="rec-row">
+                                {it.image_url
+                                  ? <img src={it.image_url} alt={it.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                  : <span className="gear-slot-icon">✦</span>}
+                                <span className="rec-main">
+                                  <span className="rec-name"><b>{it.name}</b> <small>{rec.slot} · {it.rarity}{cleanStatEffects(it.stat_effects) ? ` · ${cleanStatEffects(it.stat_effects)}` : ''}</small></span>
+                                  <span className="rec-why">{rec.why}</span>
+                                </span>
+                                {rec.owned ? <span className="owned-mark">✓ Owned</span> : <span className="muted">Not owned</span>}
+                                {equippedHere
+                                  ? <span className="owned-mark">✓ Equipped</span>
+                                  : <button type="button" className="rec-equip" disabled={equippedElsewhere} onClick={() => equipItem(slotIdx, rec.slot, it.id)} title={equippedElsewhere ? 'Already equipped on this team' : `Equip ${it.name}`}>Equip</button>}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
                     </>
                   ) : (
                     <button type="button" className="team-slot-empty-btn" onClick={() => document.getElementById('team-pet-search')?.focus()}>

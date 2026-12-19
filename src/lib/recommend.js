@@ -1,0 +1,182 @@
+// --- Team Builder: recommended items (Dec 19, 2026) ------------------
+// Pure logic — no React, no catalogue import — so it can be unit-tested
+// in Node against the real catalogue. All scoring reads catalogue data
+// only: the item's slot / passive / stat_effects, and the pet's role /
+// passive / skills. Nothing is invented: a recommendation's "why" names
+// the item's real effect and the pet's real skill, passive or role.
+//
+// Scoring, per item in the slot's pool:
+//   +10  the item has a real interaction with the pet (the existing
+//        Interactions matching — itemPetInteraction, passed in)
+//   +5   the item's passive plays off the pet's kit (healing, shields,
+//        crit, debuffs, buffs, extra actions, team attacks, cleansing)
+//   +4   a role-specific passive (first-attack ignore on a Tank, more
+//        damage on a Fighter)
+//   +0-8 role-weighted stat types from stat_effects, plus a small bonus
+//        (capped at +1.5) for published numbers on role-favoured stats
+// An item needs a total of CLEAR_FIT_MIN_SCORE (3) to be a clear fit;
+// otherwise the slot reports "no clear fit" instead of recommending a
+// random item. 3 means at least one of the role's top stats, or a
+// combination worth that much — a single off-role stat never qualifies.
+export const ROLE_STAT_WEIGHTS = {
+  Fighter: { Attack: 3, 'Crit Chance': 3, Speed: 2, Defense: 1, Stamina: 1 },
+  Tank: { Stamina: 3, Defense: 3, Attack: 1, Speed: 1, 'Crit Chance': 0 },
+  Healer: { Speed: 2, Stamina: 2, Defense: 2, Attack: 1, 'Crit Chance': 1 },
+  Support: { Speed: 2, Stamina: 2, Defense: 2, Attack: 1, 'Crit Chance': 1 },
+}
+const ITEM_STAT_KEYS = ['Attack', 'Defense', 'Speed', 'Stamina', 'Crit Chance']
+const RARITY_VALUE = { Uber: 4, Legendary: 3, Epic: 2, Rare: 1 }
+export const CLEAR_FIT_MIN_SCORE = 3
+
+// Stat types named in the item's stat_effects text ("Stamina, Defense"
+// or "Attack 15, Crit Chance 3%"). Numbers are ignored here — see
+// parseItemNumbers for the published values.
+export const statTypesOf = (item) => {
+  const text = typeof item?.stat_effects === 'string' ? item.stat_effects : ''
+  return ITEM_STAT_KEYS.filter((k) => text.includes(k))
+}
+
+// Published numbers from stat_effects, as-is (27 of 122 items have any;
+// the rest list stat types only and contribute nothing here).
+const parseItemNumbers = (item) => {
+  const out = {}
+  const text = typeof item?.stat_effects === 'string' ? item.stat_effects : ''
+  ITEM_STAT_KEYS.forEach((key) => {
+    const m = text.match(new RegExp(key + '\\s+([\\d.]+)%?'))
+    if (m) out[key] = parseFloat(m[1])
+  })
+  return out
+}
+
+const petText = (pet) => [pet.passive, ...((pet.skills || []).map((s) => s.effect || ''))].filter(Boolean).join(' ')
+const findSkill = (pet, re) => (pet.skills || []).find((s) => re.test(s.effect || '') || re.test(s.name || ''))
+const joinList = (list) => list.length <= 1 ? list.join('') : list.length === 2 ? `${list[0]} and ${list[1]}` : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`
+
+// One passive-keyword fit, or null. The reason quotes the mechanism and
+// names the pet's own skill where one matches — never invented.
+// Only the item's passive sentence counts: stat_effects text ("Crit
+// Chance") is NOT a passive, and an item whose passive says "No passive"
+// has none to match on.
+const passiveFit = (item, pet, sig) => {
+  const rawPassive = typeof item.passive === 'string' ? item.passive : ''
+  if (!rawPassive || /^No passive/i.test(rawPassive)) return null
+  const it = rawPassive
+  if (/heal/i.test(it) && sig.heals) {
+    const skill = findSkill(pet, /heal/i)
+    return { bonus: 5, why: skill
+      ? `Its passive boosts healing — ${pet.name} heals with ${skill.name}.`
+      : `Its passive boosts healing, and ${pet.name}'s kit heals allies.` }
+  }
+  if (/shield/i.test(it) && sig.shields) {
+    const skill = findSkill(pet, /shield/i)
+    return { bonus: 5, why: skill
+      ? `Its passive plays off shields — ${pet.name} shields allies with ${skill.name}.`
+      : `Its passive plays off shields, which ${pet.name}'s kit provides.` }
+  }
+  if (/crit/i.test(it) && sig.crit) {
+    const skill = findSkill(pet, /crit/i)
+    return { bonus: 5, why: skill
+      ? `Its passive feeds crit, which ${pet.name}'s ${skill.name} uses.`
+      : `Its passive feeds crit, which ${pet.name}'s kit uses.` }
+  }
+  if (/debuff/i.test(it) && sig.debuffs.length) {
+    return { bonus: 5, why: `Its passive plays off debuffs — ${pet.name} applies ${sig.debuffs.join(', ')}.` }
+  }
+  if (/buff/i.test(it) && sig.buffs.length) {
+    return { bonus: 5, why: `Its passive plays off buffs — ${pet.name} provides ${sig.buffs.join(', ')}.` }
+  }
+  if (/extra action/i.test(it) && sig.extraAction) {
+    return { bonus: 5, why: `Its passive gives an extra action, which ${pet.name}'s kit already uses.` }
+  }
+  if (/basic attack/i.test(it) && sig.teamAttack) {
+    return { bonus: 5, why: `Its passive boosts basic attacks — ${pet.name} calls the whole team to attack.` }
+  }
+  if (/cleanse|remove (a )?debuff/i.test(it) && /cleanse|remov\w* (a )?debuff/i.test(petText(pet))) {
+    return { bonus: 5, why: `Its passive cleanses debuffs, matching ${pet.name}'s cleansing kit.` }
+  }
+  if (/ignore the first attack/i.test(it) && pet.role === 'Tank') {
+    return { bonus: 4, why: `Its passive ignores the first attack — a Tank like ${pet.name} soaks hits for the team.` }
+  }
+  if (/deal \d+% more damage/i.test(it) && pet.role === 'Fighter') {
+    return { bonus: 4, why: `Its passive adds damage, which suits ${pet.name} as a Fighter.` }
+  }
+  return null
+}
+
+const scoreItemForPet = (item, pet, sig, interactionLine) => {
+  const weights = ROLE_STAT_WEIGHTS[pet.role] || ROLE_STAT_WEIGHTS.Fighter
+  const types = statTypesOf(item)
+  let statScore = 0
+  types.forEach((t) => { statScore += weights[t] || 0 })
+  const numbers = parseItemNumbers(item)
+  let numBonus = 0
+  Object.entries(numbers).forEach(([k, v]) => { numBonus += (weights[k] || 0) * v * 0.02 })
+  numBonus = Math.min(numBonus, 1.5)
+  let score = statScore + numBonus
+  let why = null
+  if (interactionLine) {
+    score += 10
+    why = interactionLine
+  } else {
+    const fit = passiveFit(item, pet, sig)
+    if (fit) { score += fit.bonus; why = fit.why }
+  }
+  if (!why) {
+    const strong = types.filter((t) => (weights[t] || 0) >= 2)
+    if (strong.length) {
+      why = `${joinList(strong)} ${strong.length === 1 ? 'is' : 'are'} the stat${strong.length === 1 ? '' : 's'} a ${pet.role} leans on most.`
+    } else if (types.length) {
+      why = `${joinList(types)} fit${types.length === 1 ? 's' : ''} ${pet.name}'s ${pet.role} role.`
+    }
+  }
+  return { score, why, types }
+}
+
+const compareKeys = (a, b) => {
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return a[i] - b[i]
+  }
+  return 0
+}
+
+// Best item per slot for one pet. Returns one entry per slot, in slot
+// order: { slot, item | null, why | null, owned }.
+//   items: full item catalogue entries
+//   opts.owned: Set of owned entry ids (My Collection)
+//   opts.equippedElsewhere: Set of item ids equipped on OTHER pets of
+//     the team — those are never recommended (one item, one team). An
+//     item already equipped on THIS pet stays eligible, so a good pick
+//     shows up as already equipped instead of being swapped away.
+//   opts.signals: petEffectSignals(pet) — the pet's kit, read from its
+//     own text (see App.jsx)
+//   opts.tierValue: (entryId) => 6..1 community tier value, for ties
+//   opts.interactionFor: (item, pet, sig) => string | null — the
+//     existing Interactions matcher (itemPetInteraction in App.jsx)
+// Trinket 1 and Trinket 2 share the Trinket pool; the Trinket 1 pick is
+// excluded from Trinket 2 so the same item is never recommended twice.
+export const recommendItemsForPet = (pet, items, opts) => {
+  const sig = opts.signals
+  const slots = ['Head', 'Neck', 'Trinket 1', 'Trinket 2']
+  const used = new Set()
+  return slots.map((slot) => {
+    const poolSlot = slot.startsWith('Trinket') ? 'Trinket' : slot
+    const pool = items.filter((it) => it.item_slot === poolSlot
+      && !used.has(it.id)
+      && !(opts.equippedElsewhere && opts.equippedElsewhere.has(it.id)))
+    let best = null
+    pool.forEach((it) => {
+      const interactionLine = opts.interactionFor ? opts.interactionFor(it, pet, sig) : null
+      const { score, why } = scoreItemForPet(it, pet, sig, interactionLine)
+      if (score < CLEAR_FIT_MIN_SCORE || !why) return
+      const numbers = parseItemNumbers(it)
+      const numTotal = Object.values(numbers).reduce((a, b) => a + b, 0)
+      const key = [score, opts.tierValue ? opts.tierValue(it.id) : 3, RARITY_VALUE[it.rarity] || 0, numTotal]
+      if (!best || compareKeys(key, best.key) > 0 || (compareKeys(key, best.key) === 0 && it.name.localeCompare(best.item.name) < 0)) {
+        best = { item: it, score, why, key }
+      }
+    })
+    if (!best) return { slot, item: null, why: null, owned: false }
+    used.add(best.item.id)
+    return { slot, item: best.item, why: best.why, owned: !!(opts.owned && opts.owned.has(best.item.id)) }
+  })
+}

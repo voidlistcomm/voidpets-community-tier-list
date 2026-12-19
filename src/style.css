@@ -156,6 +156,20 @@
 .gear-pick-row{width:100%;text-align:left}
 .gear-pick-row:disabled{opacity:.5;cursor:not-allowed}
 .gear-pick-row .muted{margin-left:8px;font-size:10px;white-space:nowrap}
+.team-recs{width:100%;margin-top:10px;border-top:1px dashed #d9d9cd;padding-top:10px;text-align:left}
+.recs-heading{font-size:8px;letter-spacing:.17em;color:#859078;font-weight:700;margin-bottom:6px}
+.rec-row{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid #eeeadd}
+.rec-row:last-child{border-bottom:0}
+.rec-row img{width:30px;height:30px;object-fit:contain;background:#f0efe6;border-radius:2px;flex-shrink:0}
+.rec-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.rec-name{font-size:11px;color:#2e4435}
+.rec-name small{font-size:9px;color:#8a967a;font-weight:400}
+.rec-why{font-size:10px;line-height:1.5;color:#788174}
+.rec-row .owned-mark,.rec-row .muted{flex-shrink:0;font-size:9px;white-space:nowrap}
+.rec-equip{flex-shrink:0;border:1px solid #8da17a;background:#e8eadf;color:#2e4435;font:700 10px DM Sans;padding:6px 10px;border-radius:3px;cursor:pointer}
+.rec-equip:hover:not(:disabled){background:#dfe5d2}
+.rec-equip:disabled{opacity:.5;cursor:not-allowed}
+.rec-none{font-size:10px;color:#788174}
 @media(max-width:900px){.team-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.team-rating{grid-template-columns:1fr}}
 @media(max-width:700px){.team-builder{padding:65px 18px}.team-slots{grid-template-columns:1fr 1fr;gap:8px}.team-slot{padding:12px 8px}.gear-item-stats{display:none}}
 
