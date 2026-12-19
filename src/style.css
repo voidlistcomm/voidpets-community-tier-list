@@ -133,6 +133,7 @@
 .gear-item-stats{margin-left:auto;font-size:9px;color:#9a9d91;white-space:nowrap}
 .team-slot-empty-btn{border:0;background:none;color:#8a967a;font:500 12px DM Sans;cursor:pointer;padding:20px 10px}
 .team-slot-empty-btn span{display:block;font-size:28px;color:#8da17a}
+.team-full-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e1e0d6;background:#f4f3ea;padding:10px 12px;font:500 12px DM Sans;color:#435345;width:100%}
 .team-search{margin-bottom:14px}
 .team-picker{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:26px}
 .team-pick.on-team{opacity:.5;cursor:default}

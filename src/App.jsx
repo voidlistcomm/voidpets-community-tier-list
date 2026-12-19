@@ -593,6 +593,7 @@ export default function App() {
   }
   const [team, setTeam] = useState(loadTeam)
   const [teamSearch, setTeamSearch] = useState('')
+  const [showPickerWhenFull, setShowPickerWhenFull] = useState(false)
   const [gearPicker, setGearPicker] = useState(null) // { petSlot, itemSlot } | null
   const [gearSearch, setGearSearch] = useState('')
   useEffect(() => {
@@ -601,6 +602,7 @@ export default function App() {
   const saveTeam = (next) => setTeam(next)
   const teamPetEntry = (id) => (id ? collectionEntries.find((e) => e.id === id) || null : null)
   const teamPets = team.pets.map(teamPetEntry)
+  const teamFull = team.pets.every((id) => id != null)
   const itemById = useMemo(() => {
     const map = {}
     entries.forEach((e) => { if (e.category === 'item') map[e.id] = e })
@@ -625,6 +627,7 @@ export default function App() {
     pets[slotIdx] = null
     const gear = { ...team.gear }
     delete gear[slotIdx]
+    setShowPickerWhenFull(false)
     saveTeam({ pets, gear })
   }
   const equipItem = (petSlot, itemSlot, itemId) => {
@@ -1189,25 +1192,37 @@ export default function App() {
             })}
           </div>
 
-          <label className="searchbox team-search"><span>⌕</span>
-            <input id="team-pet-search" value={teamSearch} onChange={(e) => setTeamSearch(e.target.value)} placeholder="Search pets to add to your team..." />
-          </label>
-          <div className="team-picker">
-            {teamPickerPets.map((e) => {
-              const onTeam = team.pets.includes(e.id)
-              return (
-                <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
-                  {e.image_url
-                    ? <img className="chip-image" src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                    : <span className="chip-symbol">✿</span>}
-                  <span>{e.name}</span>
-                  <small>{e.rarity} · {e.role} · Tier {communityTier(e.id)}</small>
-                  {isOwned(e.id) && <span className="owned-mark" title="You own this">✓</span>}
-                </button>
-              )
-            })}
-            {!teamPickerPets.length && <p className="muted">No pets match that search.</p>}
-          </div>
+          {teamFull && !showPickerWhenFull ? (
+            <div className="team-full-bar">
+              <span>Team full — remove a pet to pick another.</span>
+              <button type="button" className="text-btn" onClick={() => setShowPickerWhenFull(true)}>Show picker</button>
+            </div>
+          ) : (
+            <>
+              <label className="searchbox team-search"><span>⌕</span>
+                <input id="team-pet-search" value={teamSearch} onChange={(e) => setTeamSearch(e.target.value)} placeholder="Search pets to add to your team..." />
+              </label>
+              <div className="team-picker">
+                {teamPickerPets.map((e) => {
+                  const onTeam = team.pets.includes(e.id)
+                  return (
+                    <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
+                      {e.image_url
+                        ? <img className="chip-image" src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                        : <span className="chip-symbol">✿</span>}
+                      <span>{e.name}</span>
+                      <small>{e.rarity} · {e.role} · Tier {communityTier(e.id)}</small>
+                      {isOwned(e.id) && <span className="owned-mark" title="You own this">✓</span>}
+                    </button>
+                  )
+                })}
+                {!teamPickerPets.length && <p className="muted">No pets match that search.</p>}
+              </div>
+              {teamFull && (
+                <button type="button" className="text-btn" onClick={() => setShowPickerWhenFull(false)}>Hide picker</button>
+              )}
+            </>
+          )}
 
           <div className="team-rating">
             <div className="rating-card">
