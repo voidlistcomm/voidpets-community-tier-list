@@ -215,3 +215,10 @@
 .arrival-chip{position:relative;padding-top:26px}
 .arrival-badge{position:absolute;top:6px;left:8px;background:#a64b2a;color:#fff;font-size:8px;font-weight:700;letter-spacing:.12em;padding:3px 8px;border-radius:999px}
 @media(max-width:700px){.new-arrivals{margin:0 14px 45px;padding:38px 25px}.new-arrivals h2{font-size:39px}}
+
+/* --- Dec 19, 2026: pet level selector in the entry modal --- */
+.level-picker{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.level-picker label{font-size:9px;letter-spacing:.17em;color:#859078;font-weight:700;flex-shrink:0}
+.level-picker input[type=range]{flex:1;min-width:0;accent-color:#2d4737}
+.level-picker input[type=number]{width:64px;border:1px solid #deddd2;background:#fffdf7;padding:8px 6px;font:600 13px DM Sans;color:#354739;text-align:center;outline-color:#8fa17e}
+.level-note{font-size:10px;line-height:1.6;color:#8a967a;margin:2px 0 0}
