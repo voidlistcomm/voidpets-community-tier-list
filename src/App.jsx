@@ -1410,9 +1410,18 @@ export default function App() {
     } catch (err) { error = err }
     setLiking((m) => ({ ...m, [desc.id]: false }))
     if (error) {
+      const msg = error.message || ''
+      // Permission denied (42501) is NOT a missing table: the table
+      // exists but the roles were never granted access to it. Say so
+      // plainly and do not flip likesAvailable off — the table is set
+      // up, the grants are what is missing.
+      if (/42501|permission denied/i.test(msg)) {
+        setToast('Could not save your like: permission denied — the like permissions still need to be set up in the database.')
+        return
+      }
       // Most likely the table does not exist yet (migration not run).
-      if (/comment_likes|relation .* does not exist|42P01/i.test(error.message || '')) setLikesAvailable(false)
-      setToast('Could not save your like: ' + (error.message || 'database unreachable')); return
+      if (/comment_likes|relation .* does not exist|42P01/i.test(msg)) setLikesAvailable(false)
+      setToast('Could not save your like: ' + (msg || 'database unreachable')); return
     }
     await loadAll()
   }
