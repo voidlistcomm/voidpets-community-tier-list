@@ -5,6 +5,7 @@ import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap 
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
 import { statsAtLevel, LEVEL_MIN, LEVEL_MAX } from './lib/level-stats'
+import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
 import catalogue from './data/catalogue.json'
 
 // ---------------------------------------------------------------------------
@@ -378,6 +379,41 @@ export default function App() {
   const [bugMessage, setBugMessage] = useState('')
   const [bugSending, setBugSending] = useState(false)
   const [bugSent, setBugSent] = useState(false)
+  // Screenshot attachments: [{ id, file, preview }] — previews are
+  // object URLs, revoked when removed or after submit. At most 3 images,
+  // 5 MB each (see src/lib/bug-screenshots.js). bugShotsUnavailable turns
+  // on when an upload fails or the migration has not run yet, so the form
+  // can say so plainly instead of silently dropping the screenshots.
+  const [bugFiles, setBugFiles] = useState([])
+  const [bugShotsUnavailable, setBugShotsUnavailable] = useState(false)
+
+  const addBugFiles = (e) => {
+    const picked = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!picked.length) return
+    const { accepted, rejected } = validateBugFiles(bugFiles.map((f) => f.file), picked)
+    if (rejected.length) {
+      const first = rejected[0]
+      setToast(rejected.length === 1
+        ? `${first.name} ${bugFileRejectReason(first.reason)} — screenshots must be images, 5 MB or less, max ${MAX_BUG_SCREENSHOTS} per report.`
+        : `${rejected.length} files were skipped — screenshots must be images, 5 MB or less, max ${MAX_BUG_SCREENSHOTS} per report.`)
+    }
+    if (!accepted.length) return
+    const next = accepted.map((file, i) => ({
+      id: `${Date.now()}-${i}-${file.name}`,
+      file,
+      preview: URL.createObjectURL(file),
+    }))
+    setBugFiles((prev) => [...prev, ...next])
+  }
+
+  const removeBugFile = (id) => {
+    setBugFiles((prev) => {
+      const gone = prev.find((f) => f.id === id)
+      if (gone) URL.revokeObjectURL(gone.preview)
+      return prev.filter((f) => f.id !== id)
+    })
+  }
 
   const submitBugReport = async (e) => {
     e.preventDefault()
@@ -385,22 +421,58 @@ export default function App() {
     if (!message) { setToast('Please describe what went wrong.'); return }
     setBugSending(true)
     let saved = false
+    let screenshotUrls = []
+    let shotsFailed = false
+    // Upload screenshots first, so their public URLs can go on the report
+    // row and in the email. A failed upload never blocks the report —
+    // the report still saves and the mailto still opens.
+    if (supabase && bugFiles.length) {
+      const reportId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `report-${Date.now()}`
+      for (const { file } of bugFiles) {
+        const path = bugScreenshotPath(reportId, file.name)
+        try {
+          const { error } = await supabase.storage
+            .from(BUG_SCREENSHOTS_BUCKET)
+            .upload(path, file, { contentType: file.type, upsert: false })
+          if (error) { shotsFailed = true; continue }
+          const { data } = supabase.storage.from(BUG_SCREENSHOTS_BUCKET).getPublicUrl(path)
+          if (data && data.publicUrl) screenshotUrls.push(data.publicUrl)
+          else shotsFailed = true
+        } catch { shotsFailed = true }
+      }
+    }
     if (supabase) {
       try {
-        const { error } = await supabase.from('bug_reports').insert({
+        const row = {
           name: bugName.trim() || null,
           email: bugEmail.trim() || null,
           page: bugPage.trim() || null,
           message,
-        })
-        saved = !error
+          screenshot_urls: screenshotUrls,
+        }
+        const { error } = await supabase.from('bug_reports').insert(row)
+        if (error && /screenshot_urls/i.test(error.message || '')) {
+          // The screenshot column is not in the live DB yet (the
+          // migration has not been run) — save the report without it
+          // rather than losing the report.
+          shotsFailed = true
+          const { screenshot_urls: _dropped, ...rowWithoutShots } = row
+          const retry = await supabase.from('bug_reports').insert(rowWithoutShots)
+          saved = !retry.error
+        } else {
+          saved = !error
+        }
       } catch { saved = false }
     }
+    if (shotsFailed) setBugShotsUnavailable(true)
     const lines = [
       `What went wrong: ${message}`,
       bugPage.trim() ? `Page / pet or item: ${bugPage.trim()}` : null,
       bugName.trim() ? `Name: ${bugName.trim()}` : null,
       bugEmail.trim() ? `Email: ${bugEmail.trim()}` : null,
+      ...screenshotUrls.map((u) => `Screenshot: ${u}`),
       `Sent from: https://voidpets-community-tier-list-woad.vercel.app/`,
     ].filter(Boolean)
     const mailto = `mailto:voidlistcomm@gmail.com?subject=${encodeURIComponent('Voidpets bug report')}&body=${encodeURIComponent(lines.join('\n\n'))}`
@@ -408,8 +480,14 @@ export default function App() {
     setBugSending(false)
     setBugSent(true)
     setToast(saved
-      ? 'Saved — your email app will open to send it to voidlistcomm@gmail.com.'
-      : 'Your email app will open to send the report to voidlistcomm@gmail.com.')
+      ? (shotsFailed
+        ? 'Report saved, but the screenshots did not upload — your email app will open so you can send the report, and attach the screenshots there.'
+        : 'Saved — your email app will open to send it to voidlistcomm@gmail.com.')
+      : (shotsFailed
+        ? 'Your email app will open to send the report to voidlistcomm@gmail.com — the screenshots did not upload, so please attach them to the email.'
+        : 'Your email app will open to send the report to voidlistcomm@gmail.com.'))
+    bugFiles.forEach((f) => URL.revokeObjectURL(f.preview))
+    setBugFiles([])
     setBugName(''); setBugEmail(''); setBugPage(''); setBugMessage('')
   }
 
@@ -1749,6 +1827,21 @@ export default function App() {
             <input id="bug-page" type="text" value={bugPage} onChange={(e) => setBugPage(e.target.value)} placeholder="e.g. Lust, Rubber Duck Hat, the tier board" />
             <label htmlFor="bug-message">WHAT WENT WRONG? *</label>
             <textarea id="bug-message" value={bugMessage} onChange={(e) => setBugMessage(e.target.value)} placeholder="Describe what happened — what you expected, and what you saw instead." required />
+            <label htmlFor="bug-shots">SCREENSHOTS (OPTIONAL)</label>
+            <input id="bug-shots" type="file" accept="image/*" multiple onChange={addBugFiles} disabled={bugSending} />
+            <p className="bug-shots-hint">Up to {MAX_BUG_SCREENSHOTS} images, {Math.round(MAX_BUG_SCREENSHOT_BYTES / 1024 / 1024)} MB each. A picture of the bug helps a lot.</p>
+            {bugFiles.length > 0 && (
+              <div className="bug-shots">
+                {bugFiles.map(({ id, file, preview }) => (
+                  <div className="bug-shot" key={id}>
+                    <img src={preview} alt={file.name} />
+                    <button type="button" className="bug-shot-remove" onClick={() => removeBugFile(id)} aria-label={`Remove ${file.name}`}>×</button>
+                    <span className="bug-shot-name">{file.name}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {bugShotsUnavailable && <p className="bug-shots-warn">Screenshot uploads aren&apos;t available yet — your report still sends without them. Please attach the screenshots to the email instead.</p>}
             <button type="submit" className="primary-btn full" disabled={bugSending}>{bugSending ? 'Sending…' : 'Submit bug report'}</button>
             <p className="bug-note">Submitting saves your report here and opens your email app with a prefilled message to voidlistcomm@gmail.com — just press send in your email app to deliver it. No sign-in needed.</p>
             {bugSent && <p className="bug-done">Thanks — your report was saved. If your email app opened, press send there to deliver it to voidlistcomm@gmail.com. If it did not open, you can email the details to voidlistcomm@gmail.com directly.</p>}

@@ -115,6 +115,14 @@
 .bug-report .bug-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .bug-report .bug-note{font-size:10px;color:#96998d;margin-top:14px;line-height:1.7}
 .bug-report .bug-done{margin-top:18px;padding:14px 16px;background:#dce3d2;border:1px solid #b9c3aa;color:#354b39;font-size:12px;line-height:1.7}
+.bug-report input[type="file"]{padding:10px 12px}
+.bug-shots-hint{font-size:10px;color:#96998d;margin-top:6px;line-height:1.7}
+.bug-shots{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.bug-shot{position:relative;width:104px}
+.bug-shot img{display:block;width:104px;height:78px;object-fit:cover;border:1px solid #deddd2;background:#fff}
+.bug-shot-name{display:block;font-size:9px;color:#96998d;margin-top:4px;word-break:break-all;line-height:1.4}
+.bug-shot-remove{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:1px solid #b9c3aa;background:#fffdf7;color:#354739;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.bug-shots-warn{margin-top:12px;padding:10px 12px;background:#f3e8d8;border:1px solid #d8c49a;color:#5c4a2a;font-size:11px;line-height:1.7}
 @media(max-width:700px){.bug-report{margin:0 14px 45px;padding:38px 25px}.bug-report h2{font-size:39px}.bug-report .bug-row{grid-template-columns:1fr}}
 
 /* --- Team Builder (Dec 19, 2026) --- */
