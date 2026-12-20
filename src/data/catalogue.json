@@ -740,7 +740,6 @@
     "image_url": "https://voidpet.com/generated/dex-pets/pride-5.9203e9cfc7f4.svg",
     "summary": "Pride has a coat of sparkling metallic feathers and hunts prey head on with crushing claws, taking dignity in its role as an apex predator. Prides live in groups with complex social structures and hoard vibrant accessories.",
     "has_higher_form": true,
-    "has_support_form": true,
     "higher_form": {
       "passive": "Hero's Radiance — Heal all allies for 10% of damage dealt. Every 6 hits, an explosion deals 72 damage to all enemies.",
       "skills": [
@@ -1032,7 +1031,6 @@
     "image_url": "https://voidpet.com/generated/dex-pets/estrangement-5.50554201f449.svg",
     "summary": "Estrangement begins as a water-dwelling creature and learns to swim through the air using psychokinetic powers as its body evolves. Adult Estrangements travel far and wide, so their children often spawn alone in foreign places.",
     "has_higher_form": true,
-    "has_support_form": true,
     "higher_form": {
       "passive": "Underwater Gliding — Gain 60% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 60% speed for 1 turn.",
       "skills": [
@@ -1250,7 +1248,6 @@
     "image_url": "https://voidpet.com/generated/dex-pets/down-bad-5.f33e4bd2540b.svg",
     "summary": "Down Bad is a popular pet that is sure to call you its best friend, a jovial creature always found with a smile while sniffing at you eagerly and begging to be played with. It loves unconditionally, but its fragile sense of self can turn aggressive when love is unrequited.",
     "has_higher_form": true,
-    "has_support_form": true,
     "higher_form": {
       "passive": "ZOOMING — Always goes first at the beginning of battle. First attack in battle hits all enemies.",
       "skills": [
@@ -1747,7 +1744,6 @@
     "image_url": "https://voidpet.com/generated/dex-pets/resistance-5.54e3fb840e07.svg",
     "summary": "Resistance is equipped with a sturdy hide and a knack for burrowing into the earth. Though hostile when disturbed, it typically exudes a steady tranquility, unleashing a formidable defense when its kin or caretaker is threatened.",
     "has_higher_form": false,
-    "has_support_form": true,
     "base_tier": "S"
   },
   {
@@ -2167,8 +2163,7 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/patience-5.162ee83dce4d.svg",
     "summary": "A Wood-type healer whose healing grows stronger every turn. Its kit heals the most injured ally, roots the team in defense, and raises stamina for the rest of the battle.",
-    "has_higher_form": false,
-    "has_support_form": true
+    "has_higher_form": false
   },
   {
     "id": "charity",
@@ -2325,8 +2320,7 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/kind-5.b54f05f1573f.svg",
     "summary": "Kind meanders through forests checking on anything that stirs, repairing broken branches and lingering beside smaller Voidpets in need of shelter. Delicate wings layer along its back, fanning out when it senses tension.",
-    "has_higher_form": false,
-    "has_support_form": true
+    "has_higher_form": false
   },
   {
     "id": "rapture",
@@ -2404,8 +2398,7 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/chastity-5.8cc4e4e90f54.svg",
     "summary": "Chastity floats through the air with smooth, supple elegance, yet its body is like cold metal to touch. Its ribbon-like stingers deliver specialized compounds capable of both healing and lethal damage, though it refrains from deploying full venom against sentient creatures.",
-    "has_higher_form": false,
-    "has_support_form": true
+    "has_higher_form": false
   },
   {
     "id": "temperance",

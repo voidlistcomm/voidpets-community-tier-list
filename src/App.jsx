@@ -643,8 +643,9 @@ export default function App() {
     entry.has_higher_form === true || HIGHER_FORM_SLUGS.includes(entry.id)
 
   // Support-form pets (Dec 19, 2026): pets that dual-class as Support —
-  // the 10 from the user's video (supports he owns) plus 7 more from a kit
-  // audit (see SUPPORT_LIST_FROM_VIDEO.md). Each gets a separate
+  // the 9 from the user's video (supports he owns). 7 more were added from
+  // a kit audit the same day and removed Dec 19, 2026 at Allen's request
+  // (see SUPPORT_LIST_FROM_VIDEO.md). Each gets a separate
   // "<pet>-support" entry, ranked on its support function alone, so the
   // community can tier it apart from the base pet's role. Same pet, same
   // kit — only the role/name/id differ. Unlike Higher Forms, support
