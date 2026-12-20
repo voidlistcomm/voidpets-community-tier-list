@@ -631,22 +631,50 @@ export default function App() {
   const hasHigherForm = (entry) =>
     entry.has_higher_form === true || HIGHER_FORM_SLUGS.includes(entry.id)
 
+  // Support-form pets (Dec 19, 2026): pets that dual-class as Support —
+  // the 10 from the user's video (supports he owns) plus 7 more from a kit
+  // audit (see SUPPORT_LIST_FROM_VIDEO.md). Each gets a separate
+  // "<pet>-support" entry, ranked on its support function alone, so the
+  // community can tier it apart from the base pet's role. Same pet, same
+  // kit — only the role/name/id differ. Unlike Higher Forms, support
+  // entries are board-only: they are NOT in collectionEntries, so they
+  // can never be picked in Team Builder or ticked in My Collection.
+  const hasSupportForm = (entry) => entry.has_support_form === true
+  const supportFormEntry = (entry) => ({
+    ...entry,
+    id: `${entry.id}-support`,
+    name: `${entry.name} (Support)`,
+    role: 'Support',
+    // Do NOT inherit the base pet's base_tier — a support entry starts
+    // unranked (falls back to B) until the community votes on it.
+    base_tier: null,
+    summary: `Support form of ${entry.name} — ranked on its support function, separately from its ${entry.role} role.`,
+  })
+
   // In the Legendary tab, the 6 Higher Form species appear twice:
   // once as their base form, once as a separate "HigherForm X" entry.
   // The same expansion applies in the mixed class view (below), so a
   // Higher Form shows up in its class whatever pet tab is active.
+  // Support-form entries expand only in the class view (below) — the
+  // Support filter is their home; they do not join the Legendary tab.
   const classView = classFilter !== 'all' && !ITEM_TABS.includes(tab)
   const visible = useMemo(() => {
     const expanded = (tab === 'legendary' || classView)
-      ? entries.flatMap((entry) => entry.category === 'pet' && hasHigherForm(entry) && !entry.id.endsWith('-higher-form')
-        ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', base_tier: HF_BASE_TIER[entry.id] || entry.base_tier || 'B', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
-            // Higher Form art: cropped from the user's tier-list screenshot (35820_29_rtb7.png),
-            // self-hosted at /items/hf-<slug>.png — NOT the base Stage V art.
-            image_url: entry.higher_form_image_url || `/items/hf-${entry.id}.png`,
-            // Higher Form shows its own kit, not the base kit (see HF_KITS above).
-            passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
-            skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
-        : [entry])
+      ? entries.flatMap((entry) => {
+          if (entry.category !== 'pet' || entry.id.endsWith('-higher-form')) return [entry]
+          const out = [entry]
+          if (hasHigherForm(entry)) {
+            out.push({ ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', base_tier: HF_BASE_TIER[entry.id] || entry.base_tier || 'B', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
+              // Higher Form art: cropped from the user's tier-list screenshot (35820_29_rtb7.png),
+              // self-hosted at /items/hf-<slug>.png — NOT the base Stage V art.
+              image_url: entry.higher_form_image_url || `/items/hf-${entry.id}.png`,
+              // Higher Form shows its own kit, not the base kit (see HF_KITS above).
+              passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
+              skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills })
+          }
+          if (classView && hasSupportForm(entry)) out.push(supportFormEntry(entry))
+          return out
+        })
       : entries
     return expanded.filter((entry) => {
     if (ITEM_TABS.includes(tab)) {
@@ -1335,7 +1363,7 @@ export default function App() {
 
           {loading && <p className="muted">Loading the field guide…</p>}
           {!loading && classView && (
-            <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms. Tap {CLASS_LABELS[classFilter]} again or All to go back to the rarity tabs.</p>
+            <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms{classFilter === 'support' ? ' and Support forms (separate entries ranking each pet\u2019s support function)' : ''}. Tap {CLASS_LABELS[classFilter]} again or All to go back to the rarity tabs.</p>
           )}
           {!loading && ownedOnly && (
             <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 120 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={() => setCollectionOpen(true)}>Edit my collection</button></p>
@@ -1650,9 +1678,13 @@ export default function App() {
             <h2>{selected.name}</h2>
             <p className="muted">{selected.summary || 'No official entry description has been added yet.'}</p>
             {selected.rarity && <p className="muted">Rarity: <b>{selected.rarity}</b></p>}
+            {/* Support-form entries are ranking entries, not ownable pets —
+                no "I own this" toggle for them. */}
+            {!selected.id.endsWith('-support') && (
             <button type="button" className={isOwned(selected.id) ? 'own-toggle active' : 'own-toggle'} aria-pressed={isOwned(selected.id)} onClick={() => toggleOwned(selected.id)}>
               {isOwned(selected.id) ? '✓ I own this' : 'I own this'}
             </button>
+            )}
             {hasHigherForm(selected) && selected.category === 'pet' && (
               <p className="muted">Higher Form available — Uber variant, {HIGHER_FORM_DUST.toLocaleString()} Vivid Dust.</p>
             )}

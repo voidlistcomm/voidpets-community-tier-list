@@ -472,6 +472,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/lonely-5.4b9153620925.svg",
     "summary": "Lonely is a common inhabitant of the Void whose eyes seem to have a mind of their own as they search, yearning to be loved and understood. Kept as a pet, it makes a very loyal companion.",
     "has_higher_form": false,
+    "has_support_form": true,
     "base_tier": "C"
   },
   {
@@ -546,6 +547,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/sonder-5.675f38ffbb57.svg",
     "summary": "Sonder is an amphibious creature that becomes more aquatic as it grows, developing soft fins to swim underwater. It likes intellectual stimulation, reading books and exploring the world.",
     "has_higher_form": false,
+    "has_support_form": true,
     "base_tier": "A"
   },
   {
@@ -738,6 +740,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/pride-5.9203e9cfc7f4.svg",
     "summary": "Pride has a coat of sparkling metallic feathers and hunts prey head on with crushing claws, taking dignity in its role as an apex predator. Prides live in groups with complex social structures and hoard vibrant accessories.",
     "has_higher_form": true,
+    "has_support_form": true,
     "higher_form": {
       "passive": "Hero's Radiance — Heal all allies for 10% of damage dealt. Every 6 hits, an explosion deals 72 damage to all enemies.",
       "skills": [
@@ -1029,6 +1032,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/estrangement-5.50554201f449.svg",
     "summary": "Estrangement begins as a water-dwelling creature and learns to swim through the air using psychokinetic powers as its body evolves. Adult Estrangements travel far and wide, so their children often spawn alone in foreign places.",
     "has_higher_form": true,
+    "has_support_form": true,
     "higher_form": {
       "passive": "Underwater Gliding — Gain 60% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 60% speed for 1 turn.",
       "skills": [
@@ -1091,7 +1095,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/nostalgia-5.44abb4969c8a.svg",
     "summary": "An Earth-type support that damages all enemies and heals all allies at the start of its turn. Its kit applies damage over time that scales with enemy max HP and shields the team.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "has_support_form": true
   },
   {
     "id": "judgement",
@@ -1245,6 +1250,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/down-bad-5.f33e4bd2540b.svg",
     "summary": "Down Bad is a popular pet that is sure to call you its best friend, a jovial creature always found with a smile while sniffing at you eagerly and begging to be played with. It loves unconditionally, but its fragile sense of self can turn aggressive when love is unrequited.",
     "has_higher_form": true,
+    "has_support_form": true,
     "higher_form": {
       "passive": "ZOOMING — Always goes first at the beginning of battle. First attack in battle hits all enemies.",
       "skills": [
@@ -1422,6 +1428,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/glee-5.a7027273621e.svg",
     "summary": "Many say Glee looks like a pig, but the creatures prefer to identify as dragons. As fervent enjoyers of life, they make loud slurping noises and squeals often, mostly oblivious to what others think.",
     "has_higher_form": false,
+    "has_support_form": true,
     "base_tier": "D"
   },
   {
@@ -1580,6 +1587,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/merry-5.978aa6280ba4.svg",
     "summary": "Merry families tend to run large, living together in burrows decorated with flowers and lights. In Merry culture, happiness is not a reaction but something you must create for yourself, which is why they are often found celebrating year round.",
     "has_higher_form": false,
+    "has_support_form": true,
     "base_tier": "S"
   },
   {
@@ -1739,6 +1747,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/resistance-5.54e3fb840e07.svg",
     "summary": "Resistance is equipped with a sturdy hide and a knack for burrowing into the earth. Though hostile when disturbed, it typically exudes a steady tranquility, unleashing a formidable defense when its kin or caretaker is threatened.",
     "has_higher_form": false,
+    "has_support_form": true,
     "base_tier": "S"
   },
   {
@@ -1819,6 +1828,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/wonder-5.357cc8dd5971.svg",
     "summary": "Young Wonder often daydreams of what it might grow up to become, loving to explore and often finding itself far from home, lost in the vastness of the void. It finds comfort in solitude and is at peace with change.",
     "has_higher_form": false,
+    "has_support_form": true,
     "base_tier": "B"
   },
   {
@@ -1897,7 +1907,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/persistence-5.653759c75251.svg",
     "summary": "Persistence never gives up, a steadfast companion that stands by your side through any challenge even when the odds are against you. Its true power lies in its stamina and resilience, enduring through generations.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "has_support_form": true
   },
   {
     "id": "ambition",
@@ -2004,6 +2015,7 @@
     "image_url": "https://voidpet.com/generated/dex-pets/joy-5.61fc6c4d3561.svg",
     "summary": "Beginning as a small ember, Joy evolves into an energetic flame trailing streaming ribbons of fire. These creatures gather to create spectacular light shows in the Void, and while their warmth brightens any home, they need a cozy, nourishing environment to unleash their full potential.",
     "has_higher_form": false,
+    "has_support_form": true,
     "base_tier": "A"
   },
   {
@@ -2155,7 +2167,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/patience-5.162ee83dce4d.svg",
     "summary": "A Wood-type healer whose healing grows stronger every turn. Its kit heals the most injured ally, roots the team in defense, and raises stamina for the rest of the battle.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "has_support_form": true
   },
   {
     "id": "charity",
@@ -2194,7 +2207,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/charity-5.16866660fc5f.svg",
     "summary": "Charity always gives more than it gets, sharing food with its siblings even as a baby and crying when others are hurt. As it grows, its tails multiply, each one longing to be useful, to be loved, to be needed.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "has_support_form": true
   },
   {
     "id": "petulance",
@@ -2311,7 +2325,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/kind-5.b54f05f1573f.svg",
     "summary": "Kind meanders through forests checking on anything that stirs, repairing broken branches and lingering beside smaller Voidpets in need of shelter. Delicate wings layer along its back, fanning out when it senses tension.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "has_support_form": true
   },
   {
     "id": "rapture",
@@ -2389,7 +2404,8 @@
     "stat_effects": null,
     "image_url": "https://voidpet.com/generated/dex-pets/chastity-5.8cc4e4e90f54.svg",
     "summary": "Chastity floats through the air with smooth, supple elegance, yet its body is like cold metal to touch. Its ribbon-like stingers deliver specialized compounds capable of both healing and lethal damage, though it refrains from deploying full venom against sentient creatures.",
-    "has_higher_form": false
+    "has_higher_form": false,
+    "has_support_form": true
   },
   {
     "id": "temperance",
