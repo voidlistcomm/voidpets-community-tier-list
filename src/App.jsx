@@ -5,6 +5,7 @@ import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap 
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
+import { getOrCreateSessionId, mergeActivity, aggregateVisits } from './lib/admin-dashboard'
 import catalogue from './data/catalogue.json'
 
 // ---------------------------------------------------------------------------
@@ -241,6 +242,10 @@ const fmtDate = (iso) => {
   try { return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) } catch { return '' }
 }
 
+// One page-view row per page load (see the logging effect in App):
+// a module flag so a double-invoked mount effect cannot log twice.
+let pageViewLogged = false
+
 export default function App() {
   const [tab, setTab] = useState('legendary')
   // Top-level Pets / Items / Account switch. `tab` is the rarity sub-tab
@@ -370,6 +375,36 @@ export default function App() {
   const [banBusy, setBanBusy] = useState(false)
   const [bannedUsers, setBannedUsers] = useState([]) // [{ user_id, username, reason, created_at }]
   const [bansLoading, setBansLoading] = useState(false)
+
+  // --- Admin dashboard (Dec 19, 2026) --------------------------------
+  // Recent activity, web visits, submissions and accounts, all in the
+  // admin-only Account tab section. Loaded on demand (not on every
+  // page load) and refreshed with the Refresh button. Page-view
+  // logging is separate and runs for every visitor below.
+  const [adminLoading, setAdminLoading] = useState(false)
+  const [adminError, setAdminError] = useState('')
+  const [adminLoaded, setAdminLoaded] = useState(false)
+  const [adminCounts, setAdminCounts] = useState(null) // { accounts, votes, comments, likes, openReports, viewsToday, views7, viewsAll, uniqueToday, unique7 }
+  const [adminActivity, setAdminActivity] = useState([])
+  const [adminVisits, setAdminVisits] = useState([]) // [{ date, label, views, unique }] last 14 days
+  const [adminVisitsLive, setAdminVisitsLive] = useState(false) // page_views table exists yet?
+  const [adminReports, setAdminReports] = useState([]) // bug_reports rows, newest first
+  const [adminAccounts, setAdminAccounts] = useState([]) // profiles rows, newest first
+
+  // Anonymous page-view logging: one row per page load in
+  // public.page_views (path + an anonymous session id from
+  // localStorage — no user id, no IP, no personal data). Fire and
+  // forget: if the table/migration is not live yet the insert fails
+  // silently and nothing on the page changes. The module flag keeps
+  // it to one row per load even if the effect runs twice.
+  useEffect(() => {
+    if (!supabase || pageViewLogged) return
+    pageViewLogged = true
+    try {
+      const sessionId = getOrCreateSessionId()
+      if (sessionId) supabase.from('page_views').insert({ path: window.location.pathname || '/', session_id: sessionId }).then(() => {})
+    } catch { /* logging must never break the page */ }
+  }, [])
 
   // --- Bug report ----------------------------------------------------
   // No sign-in required. The report is saved to Supabase (bug_reports)
@@ -753,6 +788,7 @@ export default function App() {
     setToast(`Banned ${display}.`)
     setBanUsername(''); setBanReason('')
     loadBannedUsers()
+    loadAdminDashboard()
   }
   const unbanUser = async (b) => {
     if (!user || !isAdmin || !supabase) return
@@ -762,7 +798,98 @@ export default function App() {
     if (rpcErr) { setToast(`Could not unban ${label}: ${rpcErr.message || 'database error'}`); return }
     setToast(`Unbanned ${label}.`)
     loadBannedUsers()
+    loadAdminDashboard()
   }
+
+  // --- Admin dashboard: load everything --------------------------------
+  // Runs only for admins, on demand (Account tab open + Refresh).
+  // Each query is independent — one failing (e.g. page_views not
+  // created yet) leaves the rest of the dashboard working and names
+  // the missing piece instead of blanking the whole panel. Row fetches
+  // are capped; totals come from exact head-count queries so a cap
+  // can never undercount them.
+  const loadAdminDashboard = async () => {
+    if (!supabase || !isAdmin) return
+    setAdminLoading(true)
+    setAdminError('')
+    const now = new Date()
+    const dayStart = new Date(now)
+    dayStart.setHours(0, 0, 0, 0)
+    const sevenAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+    const fourteenAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000)
+    const failed = []
+    const q = async (label, promise) => {
+      try {
+        const res = await promise
+        if (res.error) { failed.push(label); return null }
+        return res
+      } catch { failed.push(label); return null }
+    }
+    const [
+      profRes, profCount, votesRes, votesCount, descsRes, descsCount,
+      likesRes, likesCount, reportsRes, openCount,
+      viewsAllCount, views7Count, viewsTodayCount, sessionsRes,
+    ] = await Promise.all([
+      q('accounts', supabase.from('profiles').select('id,username,display_name,floor,is_admin,created_at').order('created_at', { ascending: false }).limit(500)),
+      q('accounts', supabase.from('profiles').select('*', { count: 'exact', head: true })),
+      q('votes', supabase.from('entry_votes').select('id,entry_id,user_id,tier,created_at').order('created_at', { ascending: false }).limit(200)),
+      q('votes', supabase.from('entry_votes').select('*', { count: 'exact', head: true })),
+      q('comments', supabase.from('entry_descriptions').select('id,entry_id,user_id,body,created_at').order('created_at', { ascending: false }).limit(200)),
+      q('comments', supabase.from('entry_descriptions').select('*', { count: 'exact', head: true })),
+      q('likes', supabase.from('comment_likes').select('id,comment_id,user_id,created_at').order('created_at', { ascending: false }).limit(200)),
+      q('likes', supabase.from('comment_likes').select('*', { count: 'exact', head: true })),
+      q('reports', supabase.from('bug_reports').select('id,name,email,page,message,status,screenshot_urls,created_at').order('created_at', { ascending: false }).limit(100)),
+      q('reports', supabase.from('bug_reports').select('*', { count: 'exact', head: true }).eq('status', 'open')),
+      q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true })),
+      q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true }).gte('visited_at', sevenAgo.toISOString())),
+      q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true }).gte('visited_at', dayStart.toISOString())),
+      q('visits', supabase.from('page_views').select('visited_at,session_id').gte('visited_at', fourteenAgo.toISOString()).order('visited_at', { ascending: false }).limit(5000)),
+    ])
+    const profiles = profRes?.data || []
+    const votesRows = votesRes?.data || []
+    const descsRows = descsRes?.data || []
+    const likesRows = likesRes?.data || []
+    const reportsRows = reportsRes?.data || []
+    const entryMap = {}
+    entries.forEach((e) => { entryMap[e.id] = e.name })
+    const profileNames = {}
+    profiles.forEach((p) => { profileNames[p.id] = p.display_name || p.username || null })
+    const commentById = {}
+    descsRows.forEach((d) => { commentById[d.id] = d })
+    setAdminAccounts(profiles)
+    setAdminReports(reportsRows)
+    setAdminActivity(mergeActivity({
+      votes: votesRows, comments: descsRows, likes: likesRows,
+      reports: reportsRows, accounts: profiles,
+      entryMap, profileNames, commentById,
+    }))
+    const visitsLive = !failed.includes('visits')
+    setAdminVisitsLive(visitsLive)
+    const agg = visitsLive ? aggregateVisits(sessionsRes?.data || [], now) : null
+    setAdminVisits(agg ? agg.byDay : [])
+    setAdminCounts({
+      accounts: profCount?.count ?? profiles.length,
+      votes: votesCount?.count ?? votesRows.length,
+      comments: descsCount?.count ?? descsRows.length,
+      likes: likesCount?.count ?? likesRows.length,
+      openReports: openCount?.count ?? reportsRows.filter((r) => r.status === 'open').length,
+      viewsToday: viewsTodayCount?.count ?? 0,
+      views7: views7Count?.count ?? 0,
+      viewsAll: viewsAllCount?.count ?? 0,
+      uniqueToday: agg ? agg.uniqueToday : 0,
+      unique7: agg ? agg.unique7 : 0,
+    })
+    if (failed.length) {
+      setAdminError(`Could not load: ${[...new Set(failed)].join(', ')}${failed.includes('visits') ? ' — visit logging needs the admin-dashboard migration run in the database' : ''}. Everything else below is live.`)
+    }
+    setAdminLoaded(true)
+    setAdminLoading(false)
+  }
+  // Load the dashboard the first time an admin opens the Account tab.
+  useEffect(() => {
+    if (isAdmin && section === 'account' && !adminLoaded) loadAdminDashboard()
+  }, [isAdmin, section])
+
 
   // Entries come ONLY from the bundled catalogue — the Supabase
   // `entries` table is never read (it is stale; see header comment).
@@ -795,7 +922,7 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
-  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setBannedUsers([]); setBanUsername(''); setBanReason('') } }, [user])
+  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError('') } }, [user])
   // Load profiles (floor + username) for the authors of the notes
   // currently in view, in one batched query. Profiles rows are keyed
   // by `id` (= auth user id). If the query fails (e.g. the anon role
@@ -1560,8 +1687,103 @@ export default function App() {
 
               {user && isAdmin && (
                 <div className="admin-panel">
-                  <div className="eyebrow">ADMIN — BAN USERS</div>
-                  <h2>Ban <em>accounts</em></h2>
+                  <div className="eyebrow">ADMIN DASHBOARD</div>
+                  <h2>Site <em>overview</em></h2>
+                  <p className="muted">Recent activity, web visits, submissions and accounts — everything in one place. Only you can see this.</p>
+                  <button type="button" className="secondary-btn admin-refresh" onClick={loadAdminDashboard} disabled={adminLoading}>
+                    {adminLoading ? 'Refreshing…' : 'Refresh ↻'}
+                  </button>
+                  {adminError && <p className="admin-warn">{adminError}</p>}
+
+                  {adminCounts && (
+                    <div className="admin-stats">
+                      <div className="admin-stat"><b>{adminCounts.accounts}</b><span>Accounts</span></div>
+                      <div className="admin-stat"><b>{adminCounts.votes}</b><span>Votes</span></div>
+                      <div className="admin-stat"><b>{adminCounts.comments}</b><span>Comments</span></div>
+                      <div className="admin-stat"><b>{adminCounts.likes}</b><span>Likes</span></div>
+                      <div className="admin-stat"><b>{adminCounts.openReports}</b><span>Open bug reports</span></div>
+                      <div className="admin-stat"><b>{adminCounts.views7}</b><span>Page views · 7 days</span><small>{adminCounts.viewsAll} all time · {adminCounts.unique7} visitors</small></div>
+                    </div>
+                  )}
+                  {adminLoading && !adminCounts && <p className="muted">Loading the dashboard…</p>}
+
+                  <div className="detail-heading">WEB VISITS</div>
+                  {!adminVisitsLive && adminLoaded && <p className="muted">Visit logging isn’t live yet — run the admin-dashboard migration in the database and visits start counting from the next page load. Past visits can’t be backfilled.</p>}
+                  {adminVisitsLive && adminCounts && (
+                    <>
+                      <p className="muted">Today: <b>{adminCounts.viewsToday} views · {adminCounts.uniqueToday} visitors</b> · Last 7 days: <b>{adminCounts.views7} views · {adminCounts.unique7} visitors</b> · All time: <b>{adminCounts.viewsAll} views</b>. One row per page load; a visitor is one anonymous session id from their browser — no personal data.</p>
+                      <div className="admin-table-wrap">
+                        <table className="admin-table">
+                          <thead><tr><th>Day</th><th>Views</th><th>Visitors</th></tr></thead>
+                          <tbody>
+                            {adminVisits.map((d) => (
+                              <tr key={d.date}><td>{d.label}</td><td>{d.views}</td><td>{d.unique}</td></tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="detail-heading">RECENT ACTIVITY · {adminActivity.length}</div>
+                  {!adminActivity.length && adminLoaded && <p className="muted">Nothing yet — votes, comments, likes, bug reports and new accounts show up here, newest first.</p>}
+                  {adminActivity.length > 0 && (
+                    <ul className="admin-activity">
+                      {adminActivity.map((a) => (
+                        <li key={a.key} className={`admin-event admin-event-${a.kind}`}>
+                          <span className="admin-event-kind">{a.kind}</span>
+                          <span className="admin-event-text">{a.title}{a.detail ? <> — <span className="muted">“{a.detail}”</span></> : ''}</span>
+                          <span className="admin-event-when">{a.at ? new Date(a.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className="detail-heading">BUG REPORTS · {adminReports.length}</div>
+                  {!adminReports.length && adminLoaded && <p className="muted">No bug reports yet. New ones land here as well as in your email.</p>}
+                  {adminReports.map((r) => (
+                    <div key={r.id} className="admin-report">
+                      <div className="admin-report-head">
+                        <b>{r.page || 'No page given'}</b>
+                        <span className="admin-report-status">{r.status || 'open'}</span>
+                        <span className="muted">{r.created_at ? fmtDate(r.created_at) : ''}</span>
+                      </div>
+                      <p>{r.message}</p>
+                      {(r.name || r.email) && <p className="muted">{[r.name, r.email].filter(Boolean).join(' · ')}</p>}
+                      {(r.screenshot_urls || []).length > 0 && (
+                        <p className="muted">Screenshots: {(r.screenshot_urls || []).map((u, i) => (
+                          <span key={i}><a href={u} target="_blank" rel="noreferrer">Screenshot {i + 1}</a>{i < r.screenshot_urls.length - 1 ? ' · ' : ''}</span>
+                        ))}</p>
+                      )}
+                    </div>
+                  ))}
+
+                  <div className="detail-heading">ACCOUNTS · {adminAccounts.length}</div>
+                  {!adminAccounts.length && adminLoaded && <p className="muted">No accounts found.</p>}
+                  {adminAccounts.length > 0 && (
+                    <div className="admin-table-wrap">
+                      <table className="admin-table">
+                        <thead><tr><th>Username</th><th>Floor</th><th>Joined</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                          {adminAccounts.map((a) => {
+                            const banned = bannedUsers.find((b) => b.user_id === a.id)
+                            return (
+                              <tr key={a.id} className={banned ? 'admin-row-banned' : ''}>
+                                <td><b>{a.display_name || a.username || `user ${String(a.id).slice(0, 8)}`}</b>{a.id === user.id ? ' (you)' : ''}</td>
+                                <td>{a.floor != null ? a.floor : '—'}</td>
+                                <td>{a.created_at ? fmtDate(a.created_at) : '—'}</td>
+                                <td>{a.is_admin ? 'Admin' : '—'}</td>
+                                <td>{banned ? 'Banned' : '—'}</td>
+                                <td>{banned && <button type="button" className="text-btn inline" onClick={async () => { await unbanUser(banned); loadAdminDashboard() }}>Unban</button>}</td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  <div className="detail-heading">BAN AN ACCOUNT</div>
                   <p className="muted">Banned accounts can’t sign in. Their existing votes and comments stay on the site unless you remove them another way.</p>
                   <label className="ban-form" title="Ban an account by username.">
                     <span>Username to ban</span>
@@ -1589,16 +1811,7 @@ export default function App() {
                       {banBusy ? 'Banning…' : 'Ban'}
                     </button>
                   </label>
-                  <div className="detail-heading">BANNED ACCOUNTS · {bannedUsers.length}</div>
                   {bansLoading && <p className="muted">Loading banned accounts…</p>}
-                  {!bansLoading && !bannedUsers.length && <p className="muted">Nobody is banned.</p>}
-                  {bannedUsers.map((b) => (
-                    <div key={b.user_id} className="ban-row">
-                      <span className="ban-name">{b.username || `user ${String(b.user_id).slice(0, 8)}`}</span>
-                      <small>{b.reason ? `${b.reason} · ` : ''}{b.created_at ? new Date(b.created_at).toLocaleDateString() : ''}</small>
-                      <button type="button" className="text-btn inline" onClick={() => unbanUser(b)}>Unban</button>
-                    </div>
-                  ))}
                 </div>
               )}
 

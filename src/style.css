@@ -250,3 +250,36 @@
 .ban-row small{color:#7b8477}
 .ban-row .text-btn{margin:0 0 0 auto}
 @media(max-width:700px){.admin-panel{padding:18px 14px}.ban-user-input{width:100%}.ban-reason-input{flex-basis:100%}}
+
+/* --- Admin dashboard (Dec 19, 2026) --- */
+/* Admin-only panel in the Account tab; only renders when the signed-in
+   user's profiles row has is_admin = true. */
+.admin-refresh{margin:6px 0 4px}
+.admin-warn{margin-top:12px;padding:10px 12px;background:#f3e8d8;border:1px solid #d8c49a;color:#5c4a2a;font-size:11px;line-height:1.7}
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.admin-stat{background:#fffdf7;border:1px solid #deddd2;padding:12px 14px;text-align:center}
+.admin-stat b{display:block;font:500 26px Playfair Display;color:#3b5742}
+.admin-stat span{display:block;font-size:9px;letter-spacing:.12em;color:#859078;font-weight:700;text-transform:uppercase;margin-top:4px}
+.admin-stat small{display:block;font-size:9px;color:#9aa08f;margin-top:3px}
+.admin-table-wrap{overflow-x:auto;margin:8px 0 14px}
+.admin-table{width:100%;border-collapse:collapse;background:#fffdf7;font-size:12px;color:#354739}
+.admin-table th,.admin-table td{border:1px solid #deddd2;padding:8px 10px;text-align:left;white-space:nowrap}
+.admin-table th{font-size:9px;letter-spacing:.12em;color:#859078;text-transform:uppercase;background:#f3f0e6}
+.admin-row-banned td{background:#fbeeea}
+.admin-activity{list-style:none;margin:6px 0 14px;padding:0}
+.admin-activity li{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid #eeeadd;font-size:12px;color:#354739}
+.admin-event-kind{flex-shrink:0;font-size:8px;letter-spacing:.12em;font-weight:800;text-transform:uppercase;color:#fff;background:#8da17a;border-radius:999px;padding:2px 8px}
+.admin-event-vote .admin-event-kind{background:#d88d70}
+.admin-event-comment .admin-event-kind{background:#8ca6a2}
+.admin-event-like .admin-event-kind{background:#d9b76e;color:#5c4a2a}
+.admin-event-report .admin-event-kind{background:#c0392b}
+.admin-event-account .admin-event-kind{background:#2d4737}
+.admin-event-text{flex:1;min-width:0;line-height:1.5}
+.admin-event-when{flex-shrink:0;font-size:10px;color:#9aa08f;white-space:nowrap}
+.admin-report{border:1px solid #deddd2;background:#fffdf7;padding:12px 14px;margin:8px 0}
+.admin-report-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.admin-report-head b{font-size:13px;color:#2e4435}
+.admin-report-status{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7a2e22;background:#f3e8d8;border-radius:999px;padding:2px 8px}
+.admin-report p{font-size:12px;line-height:1.7;color:#687267;margin:8px 0 0}
+.admin-report a{color:#2d4737;font-weight:700}
+@media(max-width:700px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-event-when{display:none}}
