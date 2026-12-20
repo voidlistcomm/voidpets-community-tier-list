@@ -223,3 +223,12 @@
 .arrival-chip{position:relative;padding-top:26px}
 .arrival-badge{position:absolute;top:6px;left:8px;background:#a64b2a;color:#fff;font-size:8px;font-weight:700;letter-spacing:.12em;padding:3px 8px;border-radius:999px}
 @media(max-width:700px){.new-arrivals{margin:0 14px 45px;padding:38px 25px}.new-arrivals h2{font-size:39px}}
+
+/* --- Sign in with Google (Dec 19, 2026) --- */
+/* White button with the Google "G", above the email form in the sign-in
+   dialog; same footprint as the primary button, full width on mobile. */
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fffdf7;border:1px solid #deddd2;color:#354739;padding:13px 19px;border-radius:3px;font:600 12px DM Sans;cursor:pointer;margin-top:16px}
+.google-btn:hover{border-color:#8fa17e}
+.google-btn svg{flex-shrink:0}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0 0;color:#8a967a;font-size:9px;letter-spacing:.17em;font-weight:700}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:#deddd2}
