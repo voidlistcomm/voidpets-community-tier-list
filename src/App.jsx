@@ -4,6 +4,7 @@ import { recommendItemsForPet } from './lib/recommend'
 import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap } from './lib/team-swap'
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
+import { statsAtLevel, LEVEL_MIN, LEVEL_MAX } from './lib/level-stats'
 import catalogue from './data/catalogue.json'
 
 // ---------------------------------------------------------------------------
@@ -250,6 +251,12 @@ export default function App() {
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
+  // Level selector in the pet entry modal (Dec 19, 2026): 1-200, resets
+  // to 1 whenever a different pet is opened. Stats shown are computed
+  // from the catalogue Lv1 base stats via statsAtLevel — see
+  // src/lib/level-stats.js and PET_STAT_SCALING.md (estimated model).
+  const [modalLevel, setModalLevel] = useState(LEVEL_MIN)
+  useEffect(() => { setModalLevel(LEVEL_MIN) }, [selected])
   const [authOpen, setAuthOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -531,7 +538,7 @@ export default function App() {
     setFloorSaving(false)
     // Say what actually failed — the old "floor column is not set up
     // yet" blamed the schema for what was really a missing write
-    // grant (see the username save below).
+    // grant (see the username save above).
     setToast(n == null
       ? (savedToDb ? 'Your floor was cleared.' : `Your floor was cleared on this device only — could not clear it on your account: ${saveError}`)
       : savedToDb ? `Your floor is set to ${n}.` : `Floor ${n} saved on this device only — could not save it to your account: ${saveError}`)
@@ -1784,16 +1791,31 @@ export default function App() {
               {selected.role && <span>{selected.role}</span>}
               {selected.item_slot && <span>{selected.item_slot}</span>}
             </div>
-            {selected.category === 'pet' && (selected.stamina != null || selected.attack != null) && (
-              <>
-                <div className="detail-heading">BASE BATTLE STATS</div>
-                <div className="stat-grid">
-                  {[['Stamina', selected.stamina], ['Attack', selected.attack], ['Defense', selected.defense], ['Speed', selected.speed], ['Crit', selected.crit == null ? null : selected.crit + '%']]
-                    .filter(([, v]) => v != null)
-                    .map(([label, v]) => <div className="stat-cell" key={label}><b>{v}</b><span>{label}</span></div>)}
-                </div>
-              </>
-            )}
+            {selected.category === 'pet' && (selected.stamina != null || selected.attack != null) && (() => {
+              // Level selector (Dec 19, 2026): stats at the chosen level,
+              // computed from the catalogue Lv1 base stats. Level 1 shows
+              // the catalogue numbers exactly; level 2+ is an ESTIMATED
+              // model (see src/lib/level-stats.js) — labelled as such below.
+              const lvStats = statsAtLevel(selected, modalLevel)
+              return (
+                <>
+                  <div className="detail-heading">BASE BATTLE STATS{modalLevel > LEVEL_MIN ? ` — LEVEL ${modalLevel}` : ''}</div>
+                  <div className="level-picker">
+                    <label htmlFor="modal-level">LEVEL</label>
+                    <input id="modal-level" type="range" min={LEVEL_MIN} max={LEVEL_MAX} step="1" value={modalLevel} onChange={(e) => setModalLevel(Number(e.target.value))} aria-label="Pet level" />
+                    <input type="number" min={LEVEL_MIN} max={LEVEL_MAX} value={modalLevel} onChange={(e) => { const v = parseInt(e.target.value, 10); if (!Number.isNaN(v)) setModalLevel(Math.min(LEVEL_MAX, Math.max(LEVEL_MIN, v))) }} aria-label="Pet level number" />
+                  </div>
+                  <div className="stat-grid">
+                    {[['Stamina', lvStats.stamina], ['Attack', lvStats.attack], ['Defense', lvStats.defense], ['Speed', lvStats.speed], ['Crit', lvStats.crit == null ? null : lvStats.crit + '%']]
+                      .filter(([, v]) => v != null)
+                      .map(([label, v]) => <div className="stat-cell" key={label}><b>{v}</b><span>{label}</span></div>)}
+                  </div>
+                  {modalLevel > LEVEL_MIN && (
+                    <p className="level-note">Estimated — Voidpet hasn't published the per-level formula, so stats above level 1 are calculated from an estimated model. Stage, ascension, vivid and equipment bonuses not included.</p>
+                  )}
+                </>
+              )
+            })()}
             {selected.stat_effects && <p className="muted"><b>Equipment effects:</b> {cleanStatEffects(selected.stat_effects)}</p>}
             {selected.passive && (
               <>
@@ -1883,10 +1905,11 @@ export default function App() {
             <div className="vote-label">CAST YOUR TIER VOTE</div>
             <div className="vote-buttons">
               {TIERS.map((t) => (
-                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!!user && !hasFloor} title={user && !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
+                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!user || !hasFloor} title={!user ? 'Sign in to vote' : !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
               ))}
             </div>
             {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>}
+            {!user && <p className="muted floor-gate-hint">Sign in to vote — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>}
           </div>
         </div>
       )}
