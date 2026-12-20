@@ -1886,6 +1886,7 @@ export default function App() {
       <footer>
         <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
         <span>Fan-made community project · Not affiliated with Voidpet</span>
+        <a href="/privacy.html" style={{color: 'inherit', textDecoration: 'none'}}>Privacy policy</a>
         <span>BUILT TO GROW ↗</span>
       </footer>
 
