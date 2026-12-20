@@ -5,7 +5,7 @@ import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap 
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
-import { getOrCreateSessionId, mergeActivity, aggregateVisits } from './lib/admin-dashboard'
+import { getOrCreateSessionId, mergeActivity, aggregateVisits, mergeUserActivity, matchReportsByEmail } from './lib/admin-dashboard'
 import catalogue from './data/catalogue.json'
 
 // ---------------------------------------------------------------------------
@@ -390,6 +390,11 @@ export default function App() {
   const [adminVisitsLive, setAdminVisitsLive] = useState(false) // page_views table exists yet?
   const [adminReports, setAdminReports] = useState([]) // bug_reports rows, newest first
   const [adminAccounts, setAdminAccounts] = useState([]) // profiles rows, newest first
+  // Per-account drill-down (Dec 19, 2026): click a row in the Accounts
+  // table to see everything that user has done. adminUserDetail holds
+  // the loaded rows for the open account (or null when none is open).
+  const [adminSelectedUser, setAdminSelectedUser] = useState(null) // profiles row, or null
+  const [adminUserDetail, setAdminUserDetail] = useState(null) // { loading, failed, votes, comments, likes, reports, reportsNote, totals }
 
   // Anonymous page-view logging: one row per page load in
   // public.page_views (path + an anonymous session id from
@@ -761,6 +766,25 @@ export default function App() {
     setBansLoading(false)
   }
   useEffect(() => { if (isAdmin) loadBannedUsers(); else setBannedUsers([]) }, [isAdmin])
+  // Ban one account by its profiles row. banUser (the form below)
+  // looks the account up by username first, then calls this; the
+  // per-account drill-down calls it directly — same confirm, same
+  // RPC, same refresh, no second implementation.
+  const banTarget = async (target) => {
+    if (!user || !isAdmin || !supabase) return
+    if (!target) return
+    if (target.id === user.id) { setToast('You can’t ban yourself.'); return }
+    const display = target.display_name || target.username || 'this account'
+    if (!window.confirm(`Ban ${display}? They won’t be able to sign in.`)) return
+    setBanBusy(true)
+    const { error: rpcErr } = await supabase.rpc('ban_user', { p_target_user_id: target.id, p_reason: banReason.trim() || null })
+    setBanBusy(false)
+    if (rpcErr) { setToast(`Could not ban ${display}: ${rpcErr.message || 'database error'}`); return }
+    setToast(`Banned ${display}.`)
+    setBanUsername(''); setBanReason('')
+    await loadBannedUsers()
+    await loadAdminDashboard()
+  }
   const banUser = async () => {
     if (!user || !isAdmin) return
     const { name, error } = parseUsername(banUsername)
@@ -778,17 +802,7 @@ export default function App() {
       }
     } catch { /* fall through to the not-found message */ }
     if (!target) { setToast(`No account with the username “${name}” exists.`); return }
-    if (target.id === user.id) { setToast('You can’t ban yourself.'); return }
-    const display = target.display_name || target.username || name
-    if (!window.confirm(`Ban ${display}? They won’t be able to sign in.`)) return
-    setBanBusy(true)
-    const { error: rpcErr } = await supabase.rpc('ban_user', { p_target_user_id: target.id, p_reason: banReason.trim() || null })
-    setBanBusy(false)
-    if (rpcErr) { setToast(`Could not ban ${display}: ${rpcErr.message || 'database error'}`); return }
-    setToast(`Banned ${display}.`)
-    setBanUsername(''); setBanReason('')
-    loadBannedUsers()
-    loadAdminDashboard()
+    await banTarget(target)
   }
   const unbanUser = async (b) => {
     if (!user || !isAdmin || !supabase) return
@@ -797,8 +811,75 @@ export default function App() {
     const { error: rpcErr } = await supabase.rpc('unban_user', { p_target_user_id: b.user_id })
     if (rpcErr) { setToast(`Could not unban ${label}: ${rpcErr.message || 'database error'}`); return }
     setToast(`Unbanned ${label}.`)
-    loadBannedUsers()
-    loadAdminDashboard()
+    await loadBannedUsers()
+    await loadAdminDashboard()
+  }
+
+  // --- Admin: per-account drill-down ---------------------------------
+  // Click an account in the Accounts table to see everything that user
+  // has done: every vote, comment, like and (matched) bug report,
+  // newest first. Page visits are anonymous — page_views carries no
+  // user id — so there is no per-user visit history and the panel says
+  // so instead of inventing one. Bug reports carry no user id either,
+  // only a free-text name/email, so they can only be matched by email,
+  // and only for my own account (other accounts' emails are not
+  // visible to the site). Each query is independent — one failing
+  // leaves the rest working and names the missing section.
+  const loadUserDetail = async (profile) => {
+    if (!supabase || !isAdmin || !profile) return
+    setAdminSelectedUser(profile)
+    setAdminUserDetail({ loading: true, failed: [], votes: [], comments: [], likes: [], reports: [], reportsNote: 'unavailable', totals: null })
+    const failed = []
+    const q = async (label, promise) => {
+      try {
+        const res = await promise
+        if (res.error) { failed.push(label); return null }
+        return res
+      } catch { failed.push(label); return null }
+    }
+    const [
+      votesRes, votesCount, descsRes, descsCount, likesRes, likesCount,
+    ] = await Promise.all([
+      q('votes', supabase.from('entry_votes').select('id,entry_id,user_id,tier,created_at').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(500)),
+      q('votes', supabase.from('entry_votes').select('*', { count: 'exact', head: true }).eq('user_id', profile.id)),
+      q('comments', supabase.from('entry_descriptions').select('id,entry_id,user_id,body,created_at').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(500)),
+      q('comments', supabase.from('entry_descriptions').select('*', { count: 'exact', head: true }).eq('user_id', profile.id)),
+      q('likes', supabase.from('comment_likes').select('id,comment_id,user_id,created_at').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(200)),
+      q('likes', supabase.from('comment_likes').select('*', { count: 'exact', head: true }).eq('user_id', profile.id)),
+    ])
+    const votesRows = votesRes?.data || []
+    const descsRows = descsRes?.data || []
+    const likesRows = likesRes?.data || []
+    // Resolve the comments this user liked, so each like names the entry.
+    const commentById = {}
+    const likedIds = [...new Set(likesRows.map((l) => l.comment_id).filter(Boolean))]
+    if (likedIds.length) {
+      const likedRes = await q('likes', supabase.from('entry_descriptions').select('id,entry_id,user_id,body').in('id', likedIds))
+      ;(likedRes?.data || []).forEach((d) => { commentById[d.id] = d })
+    }
+    // Bug reports: match by email only, and only for my own account.
+    let reports = []
+    let reportsNote = 'unavailable'
+    if (profile.id === user?.id && user?.email) {
+      reports = matchReportsByEmail(adminReports, user.email)
+      reportsNote = 'email'
+    }
+    const entryMap = {}
+    entries.forEach((e) => { entryMap[e.id] = e.name })
+    const profileNames = {}
+    adminAccounts.forEach((p) => { profileNames[p.id] = p.display_name || p.username || null })
+    const merged = mergeUserActivity({ votes: votesRows, comments: descsRows, likes: likesRows, reports, entryMap, profileNames, commentById })
+    setAdminUserDetail({
+      loading: false, failed,
+      votes: merged.votes, comments: merged.comments, likes: merged.likes, reports: merged.reports,
+      totals: {
+        votes: votesCount?.count ?? merged.counts.votes,
+        comments: descsCount?.count ?? merged.counts.comments,
+        likes: likesCount?.count ?? merged.counts.likes,
+        reports: reportsNote === 'email' ? reports.length : null,
+      },
+      reportsNote,
+    })
   }
 
   // --- Admin dashboard: load everything --------------------------------
@@ -922,7 +1003,7 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
-  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError('') } }, [user])
+  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
   // Load profiles (floor + username) for the authors of the notes
   // currently in view, in one batched query. Profiles rows are keyed
   // by `id` (= auth user id). If the query fails (e.g. the anon role
@@ -1690,7 +1771,7 @@ export default function App() {
                   <div className="eyebrow">ADMIN DASHBOARD</div>
                   <h2>Site <em>overview</em></h2>
                   <p className="muted">Recent activity, web visits, submissions and accounts — everything in one place. Only you can see this.</p>
-                  <button type="button" className="secondary-btn admin-refresh" onClick={loadAdminDashboard} disabled={adminLoading}>
+                  <button type="button" className="secondary-btn admin-refresh" onClick={() => { setAdminSelectedUser(null); setAdminUserDetail(null); loadAdminDashboard() }} disabled={adminLoading}>
                     {adminLoading ? 'Refreshing…' : 'Refresh ↻'}
                   </button>
                   {adminError && <p className="admin-warn">{adminError}</p>}
@@ -1767,19 +1848,91 @@ export default function App() {
                         <tbody>
                           {adminAccounts.map((a) => {
                             const banned = bannedUsers.find((b) => b.user_id === a.id)
+                            const isOpen = adminSelectedUser?.id === a.id
+                            const display = a.display_name || a.username || `user ${String(a.id).slice(0, 8)}`
                             return (
-                              <tr key={a.id} className={banned ? 'admin-row-banned' : ''}>
-                                <td><b>{a.display_name || a.username || `user ${String(a.id).slice(0, 8)}`}</b>{a.id === user.id ? ' (you)' : ''}</td>
+                              <tr key={a.id} className={`${banned ? 'admin-row-banned' : ''} ${isOpen ? 'admin-row-selected' : ''} admin-row-clickable`} onClick={() => loadUserDetail(a)} title={`View ${display}’s activity`}>
+                                <td><button type="button" className="text-btn inline admin-user-link" onClick={(e) => { e.stopPropagation(); loadUserDetail(a) }}><b>{display}</b></button>{a.id === user.id ? ' (you)' : ''}</td>
                                 <td>{a.floor != null ? a.floor : '—'}</td>
                                 <td>{a.created_at ? fmtDate(a.created_at) : '—'}</td>
                                 <td>{a.is_admin ? 'Admin' : '—'}</td>
                                 <td>{banned ? 'Banned' : '—'}</td>
-                                <td>{banned && <button type="button" className="text-btn inline" onClick={async () => { await unbanUser(banned); loadAdminDashboard() }}>Unban</button>}</td>
+                                <td onClick={(e) => e.stopPropagation()}>{banned && <button type="button" className="text-btn inline" onClick={async () => { await unbanUser(banned); if (adminSelectedUser?.id === a.id) loadUserDetail(a) }}>Unban</button>}</td>
                               </tr>
                             )
                           })}
                         </tbody>
                       </table>
+                    </div>
+                  )}
+
+                  {adminSelectedUser && (
+                    <div className="admin-user-detail">
+                      <div className="admin-user-head">
+                        <div>
+                          <div className="detail-heading">ACCOUNT · {(adminSelectedUser.display_name || adminSelectedUser.username || 'USER').toUpperCase()}</div>
+                          <p className="muted">
+                            {adminSelectedUser.display_name && adminSelectedUser.username
+                              ? <>{adminSelectedUser.display_name} (@{adminSelectedUser.username})</>
+                              : (adminSelectedUser.display_name || adminSelectedUser.username || `user ${String(adminSelectedUser.id).slice(0, 8)}`)}
+                            {adminSelectedUser.floor != null ? <> · Floor {adminSelectedUser.floor}</> : ''}
+                            {adminSelectedUser.created_at ? <> · Joined {fmtDate(adminSelectedUser.created_at)}</> : ''}
+                            {adminSelectedUser.is_admin ? ' · Admin' : ''}
+                            {bannedUsers.find((b) => b.user_id === adminSelectedUser.id) ? ' · Banned' : ''}
+                          </p>
+                        </div>
+                        <button type="button" className="secondary-btn" onClick={() => { setAdminSelectedUser(null); setAdminUserDetail(null) }}>← Back to accounts</button>
+                      </div>
+                      {adminUserDetail?.loading && <p className="muted">Loading this account’s activity…</p>}
+                      {adminUserDetail && !adminUserDetail.loading && (
+                        <>
+                          <div className="admin-stats admin-user-stats">
+                            <div className="admin-stat"><b>{adminUserDetail.totals?.votes ?? '—'}</b><span>Votes</span></div>
+                            <div className="admin-stat"><b>{adminUserDetail.totals?.comments ?? '—'}</b><span>Comments</span></div>
+                            <div className="admin-stat"><b>{adminUserDetail.totals?.likes ?? '—'}</b><span>Likes</span></div>
+                            <div className="admin-stat"><b>{adminUserDetail.totals?.reports ?? '—'}</b><span>Bug reports</span></div>
+                          </div>
+                          {adminUserDetail.failed.length > 0 && <p className="admin-warn">Couldn’t load: {adminUserDetail.failed.join(', ')}. Those sections are hidden — the rest below is live.</p>}
+                          {[
+                            { key: 'votes', label: 'VOTES', items: adminUserDetail.votes },
+                            { key: 'comments', label: 'COMMENTS', items: adminUserDetail.comments },
+                            { key: 'likes', label: 'LIKES', items: adminUserDetail.likes },
+                            { key: 'reports', label: 'BUG REPORTS', items: adminUserDetail.reports },
+                          ].map((sec) => (
+                            <div key={sec.key}>
+                              <div className="detail-heading">{sec.label} · {sec.key === 'reports' && adminUserDetail.totals?.reports == null ? '—' : (adminUserDetail.totals?.[sec.key] ?? sec.items.length)}{sec.key !== 'reports' && adminUserDetail.totals && adminUserDetail.totals[sec.key] > sec.items.length ? ` (showing the ${sec.items.length} most recent)` : ''}</div>
+                              {sec.key === 'reports' && adminUserDetail.reportsNote === 'email' && <p className="muted">Matched by email — bug reports aren’t linked to accounts, so these are the reports sent from the email on your own account.</p>}
+                              {sec.key === 'reports' && adminUserDetail.reportsNote !== 'email' && <p className="muted">Bug reports can’t be matched to this account — reports store only a name and email, and the site can’t see other accounts’ emails.</p>}
+                              {adminUserDetail.failed.includes(sec.key)
+                                ? <p className="muted">Couldn’t load this section.</p>
+                                : sec.items.length === 0
+                                  ? <p className="muted">None yet.</p>
+                                  : (
+                                    <ul className="admin-activity">
+                                      {sec.items.map((it) => (
+                                        <li key={it.key} className={`admin-event admin-event-${it.kind}`}>
+                                          <span className="admin-event-kind">{it.kind}</span>
+                                          <span className="admin-event-text">{it.title}{it.detail ? <> — <span className="muted">“{it.detail}”</span></> : ''}
+                                            {it.kind === 'comment' && it.entryId && entries.find((e) => e.id === it.entryId) && (
+                                              <> <button type="button" className="text-btn inline" onClick={() => setSelected(entries.find((e) => e.id === it.entryId))}>View full comment ↗</button></>
+                                            )}
+                                          </span>
+                                          <span className="admin-event-when">{it.at ? new Date(it.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                            </div>
+                          ))}
+                          <p className="muted">Page visits aren’t tracked per account — visits are anonymous, so there’s no visit history for this user.</p>
+                          {(() => {
+                            const banned = bannedUsers.find((b) => b.user_id === adminSelectedUser.id)
+                            if (banned) return <button type="button" className="secondary-btn" onClick={async () => { await unbanUser(banned); loadUserDetail(adminSelectedUser) }}>Unban this account</button>
+                            if (adminSelectedUser.id === user.id) return null
+                            return <button type="button" className="ban-btn" onClick={async () => { await banTarget(adminSelectedUser); if (adminSelectedUser) loadUserDetail(adminSelectedUser) }} disabled={banBusy}>{banBusy ? 'Banning…' : 'Ban this account'}</button>
+                          })()}
+                        </>
+                      )}
                     </div>
                   )}
 

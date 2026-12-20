@@ -115,7 +115,84 @@ export const mergeActivity = ({ votes = [], comments = [], likes = [], reports =
   return items.slice(0, 30)
 }
 
-// Aggregate page-view rows [{ visited_at, session_id }] into totals
+// --- Per-account drill-down (Dec 19, 2026) --------------------------
+// Merge one user's votes, comments, likes and bug reports into
+// grouped sections, newest first. `commentById` maps comment id -> the
+// description row ({ entry_id, user_id }). Bug reports are matched by
+// email only (they carry no user id) — see matchReportsByEmail.
+export const mergeUserActivity = ({ votes = [], comments = [], likes = [], reports = [], entryMap = {}, profileNames = {}, commentById = {} }) => {
+  const ts = (v) => {
+    const t = new Date(v || 0).getTime()
+    return Number.isNaN(t) ? 0 : t
+  }
+  const byNewest = (a, b) => (b.at || 0) - (a.at || 0)
+  const voteItems = (votes || []).filter((v) => v && v.created_at).map((v) => ({
+    key: `vote-${v.id}`,
+    kind: 'vote',
+    at: ts(v.created_at),
+    title: `Voted ${v.tier || '?'} on ${entryDisplayName(v.entry_id, entryMap)}`,
+    detail: '',
+    entryId: v.entry_id || null,
+  })).sort(byNewest)
+  const commentItems = (comments || []).filter((c) => c && c.created_at).map((c) => ({
+    key: `comment-${c.id}`,
+    kind: 'comment',
+    at: ts(c.created_at),
+    title: `Commented on ${entryDisplayName(c.entry_id, entryMap)}`,
+    detail: trunc(c.body, 200),
+    full: String(c.body || ''),
+    entryId: c.entry_id || null,
+  })).sort(byNewest)
+  const likeItems = (likes || []).filter((l) => l && l.created_at).map((l) => {
+    const c = commentById[l.comment_id]
+    const onWhat = c
+      ? `${entryDisplayName(c.entry_id, entryMap)}${profileNames[c.user_id] ? ` — ${profileNames[c.user_id]}’s note` : ''}`
+      : 'a field note'
+    return {
+      key: `like-${l.id}`,
+      kind: 'like',
+      at: ts(l.created_at),
+      title: `Liked a note on ${onWhat}`,
+      detail: '',
+      entryId: c ? c.entry_id : null,
+    }
+  }).sort(byNewest)
+  const reportItems = (reports || []).filter((r) => r && r.created_at).map((r) => ({
+    key: `report-${r.id}`,
+    kind: 'report',
+    at: ts(r.created_at),
+    title: `Bug report${r.page ? ` on ${r.page}` : ''} — ${r.status || 'open'}`,
+    detail: trunc(r.message, 200),
+    full: String(r.message || ''),
+    entryId: null,
+  })).sort(byNewest)
+  const all = [...voteItems, ...commentItems, ...likeItems, ...reportItems].sort(byNewest)
+  return {
+    votes: voteItems,
+    comments: commentItems,
+    likes: likeItems,
+    reports: reportItems,
+    all,
+    counts: {
+      votes: voteItems.length,
+      comments: commentItems.length,
+      likes: likeItems.length,
+      reports: reportItems.length,
+      total: all.length,
+    },
+  }
+}
+
+// Bug reports carry no user id — only a free-text name and email.
+// Match them to an account by email (case-insensitive, trimmed).
+// Returns [] when no email is given, so nothing is ever matched on a
+// name alone.
+export const matchReportsByEmail = (reports = [], email) => {
+  const want = String(email || '').trim().toLowerCase()
+  if (!want) return []
+  return (reports || []).filter((r) => r && String(r.email || '').trim().toLowerCase() === want)
+}
+
 // and a per-day table for the last 14 days. `now` defaults to the
 // current time; pass it in tests for stable dates. All day boundaries
 // are local time, matching how the admin reads the dates.
