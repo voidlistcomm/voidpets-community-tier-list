@@ -515,6 +515,7 @@ export default function App() {
     try { window.localStorage.setItem(FLOOR_STORAGE_KEY, n == null ? '' : String(n)) } catch {}
     if (n == null) { try { window.localStorage.removeItem(FLOOR_STORAGE_KEY) } catch {} }
     let savedToDb = false
+    let saveError = ''
     if (supabase) {
       try {
         // Clearing a floor must NOT delete the profiles row: the row
@@ -523,13 +524,17 @@ export default function App() {
           ? await supabase.from('profiles').upsert({ id: user.id, floor: null, updated_at: new Date().toISOString() })
           : await supabase.from('profiles').upsert({ id: user.id, floor: n, updated_at: new Date().toISOString() })
         savedToDb = !error
-      } catch { savedToDb = false }
-    }
+        if (error) saveError = error.message || String(error.code || 'database error')
+      } catch (err) { saveError = (err && err.message) || 'could not reach the database' }
+    } else saveError = 'database is not connected'
     setFloorSource(savedToDb ? 'db' : (n == null ? '' : 'local'))
     setFloorSaving(false)
+    // Say what actually failed — the old "floor column is not set up
+    // yet" blamed the schema for what was really a missing write
+    // grant (see the username save below).
     setToast(n == null
-      ? 'Your floor was cleared.'
-      : savedToDb ? `Your floor is set to ${n}.` : `Floor ${n} saved on this device only — the floor column is not set up yet, so other visitors won't see it.`)
+      ? (savedToDb ? 'Your floor was cleared.' : `Your floor was cleared on this device only — could not clear it on your account: ${saveError}`)
+      : savedToDb ? `Your floor is set to ${n}.` : `Floor ${n} saved on this device only — could not save it to your account: ${saveError}`)
   }
 
   // --- My username ---------------------------------------------------
@@ -551,14 +556,16 @@ export default function App() {
     setUsernameSaving(true)
     let savedToDb = false
     let taken = false
+    let saveError = ''
     if (supabase) {
       try {
         const { error: upErr } = await supabase.from('profiles').upsert({ id: user.id, username: name, display_name: name, updated_at: new Date().toISOString() })
         if (upErr) {
           if (upErr.code === '23505') taken = true
+          else saveError = upErr.message || String(upErr.code || 'database error')
         } else savedToDb = true
-      } catch { savedToDb = false }
-    }
+      } catch (err) { saveError = (err && err.message) || 'could not reach the database' }
+    } else saveError = 'database is not connected'
     setUsernameSaving(false)
     if (taken) { setToast('That username is taken — try another one.'); return }
     if (savedToDb) {
@@ -566,7 +573,12 @@ export default function App() {
       setProfilesByUser((prev) => ({ ...prev, [user.id]: { ...(prev[user.id] || {}), username: name, display_name: name } }))
       setToast(`Your username is set to ${name}.`)
     } else {
-      setToast('Could not save your username — check your connection and try again.')
+      // Say what actually failed — never blame the connection for a
+      // database error (Dec 19, 2026: "Spaceranger" failed here with
+      // 42501 permission denied because the authenticated role had no
+      // INSERT/UPDATE grant on public.profiles; the old toast blamed
+      // the connection and hid the real cause).
+      setToast(`Could not save your username: ${saveError}`)
     }
   }
 
