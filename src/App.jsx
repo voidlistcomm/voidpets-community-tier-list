@@ -408,10 +408,19 @@ export default function App() {
     })
   }
 
+  // Permissive email check — plus-addressing (you+tag@…), dots,
+  // hyphens, underscores, %, subdomains and long TLDs are all fine.
+  // The inputs use type="email" (same range, plus the mobile email
+  // keyboard); this is the readable, testable copy, used before an
+  // address reaches Supabase Auth or a bug report so a typo gets a
+  // plain message instead of a confusing service error.
+  const isValidEmail = (v) => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(String(v || '').trim())
+
   const submitBugReport = async (e) => {
     e.preventDefault()
     const message = bugMessage.trim()
     if (!message) { setToast('Please describe what went wrong.'); return }
+    if (bugEmail.trim() && !isValidEmail(bugEmail)) { setToast('That email address doesn’t look right — check it and try again.'); return }
     setBugSending(true)
     let saved = false
     let screenshotUrls = []
@@ -617,14 +626,21 @@ export default function App() {
 
   // --- My username ---------------------------------------------------
   // Shown on the author's comments instead of "contributor ..xxxxxx".
-  // 3-20 chars, letters/numbers/underscore only. Saved to the profiles
-  // row (username + display_name kept in sync); a taken username is a
-  // plain error, not a crash (UNIQUE on profiles.username).
+  // 3-20 chars after trimming; letters, numbers, spaces, dots, hyphens
+  // and underscores (Dec 19, 2026: widened from letters/numbers/
+  // underscore only — "Space ranger" is a valid username now). Runs of
+  // spaces collapse to one; a name may not start or end with a space,
+  // dot or hyphen, and may not have two separators (space/dot/hyphen)
+  // in a row. Saved to the profiles row (username + display_name kept
+  // in sync); a taken username is a plain error, not a crash (UNIQUE
+  // on profiles.username).
   const parseUsername = (v) => {
-    const name = String(v || '').trim()
+    const name = String(v || '').trim().replace(/\s+/g, ' ')
     if (!name) return { error: 'Enter a username first.' }
     if (name.length < 3 || name.length > 20) return { error: 'Username must be 3–20 characters.' }
-    if (!/^[A-Za-z0-9_]+$/.test(name)) return { error: 'Username can only use letters, numbers and underscores.' }
+    if (/^[ .-]/.test(name) || /[ .-]$/.test(name)) return { error: 'Username can’t start or end with a space, dot or hyphen.' }
+    if (/[^A-Za-z0-9 _.-]/.test(name)) return { error: 'Username can only use letters, numbers, spaces, dots, hyphens and underscores.' }
+    if (/[ .-]{2}/.test(name)) return { error: 'Username can’t have two spaces, dots or hyphens in a row.' }
     return { name }
   }
   const saveUsername = async () => {
@@ -1186,11 +1202,14 @@ export default function App() {
   const handleAuth = async (ev) => {
     ev.preventDefault()
     if (!supabase) { setToast('Supabase is not configured in hosting yet.'); return }
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail) { setToast('Enter your email address first.'); return }
+    if (!isValidEmail(trimmedEmail)) { setToast('Enter a valid email address — plus-addressing and subdomains are fine (e.g. you+tag@mail.example.co.uk).'); return }
     let data, error
     try {
       ;({ data, error } = authMode === 'signup'
-        ? await supabase.auth.signUp({ email, password })
-        : await supabase.auth.signInWithPassword({ email, password }))
+        ? await supabase.auth.signUp({ email: trimmedEmail, password })
+        : await supabase.auth.signInWithPassword({ email: trimmedEmail, password }))
     } catch (err) { setToast(err.message || 'Could not reach the sign-in service.'); return }
     if (error) { setToast(error.message); return }
     if (authMode === 'signup') setToast('Check your email to confirm your account.')
@@ -1422,7 +1441,7 @@ export default function App() {
               )}
 
               {user && (
-                <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters, letters, numbers and underscores.">
+                <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters — letters, numbers, spaces, dots, hyphens and underscores.">
                   <span>My username</span>
                   <input
                     id="my-username-input"
