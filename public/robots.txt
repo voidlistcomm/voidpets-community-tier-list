@@ -1,3 +1,78 @@
+# Normal search engines (Google, Bing, etc.) are welcome.
 User-agent: *
 Allow: /
+
+# AI training and scraping crawlers — stay out.
+# robots.txt is a voluntary standard: well-behaved crawlers obey it,
+# scrapers that ignore it are not stopped by this file.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Perplexity-User
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: DuckAssistBot
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: YouBot
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: omgilibot
+Disallow: /
+
+User-agent: omgili
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: BrightEdge
+Disallow: /
+
+User-agent: Awario
+Disallow: /
+
+# FacebookBot is intentionally NOT blocked: it fetches link previews
+# when the site is shared on Facebook/Discord. Meta's AI training
+# crawler (Meta-ExternalAgent, above) is blocked instead.
+
 Sitemap: https://voidpets-community-tier-list-woad.vercel.app/sitemap.xml
