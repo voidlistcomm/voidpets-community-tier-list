@@ -74,7 +74,25 @@ export const parseTeamEffects = (text) => {
   if (/\bapply fortify\b/i.test(t)) buffs.add('Fortify')
   const added = t.match(/add additional (\w+) damage to/i)
   if (added) buffs.add(`${added[1][0].toUpperCase()}${added[1].slice(1).toLowerCase()} damage on hits`)
-  return { debuffs: [...debuffs], buffs: [...buffs] }
+  // Ally-targeted buffs only — what "whenever you buff an ally" items
+  // (Santa Hat) trigger on. A self-buff ("gain 10% attack", "Increase
+  // attack by 40%") is a buff, but it is NOT buffing an ally, so it
+  // must not land here. Only an explicit ally target counts: "all
+  // allies", "an ally", or "their" in a chunk that names an ally.
+  // (Dec 19, 2026: Santa Hat was matching HigherForm Lust, whose only
+  // buff is "gain 10% attack" on herself.)
+  const allyBuffs = new Set()
+  const allyStat = (s) => allyBuffs.add(`${s[0].toUpperCase()}${s.slice(1).toLowerCase()} Up`)
+  const mAlly = t.match(/increases?\s+(all allies'?|an ally'?s)\s*(attack|defense|speed)/i)
+  if (mAlly) allyStat(mAlly[2])
+  const mOfAllies = t.match(/increase the (attack|defense|speed) of all allies/i)
+  if (mOfAllies) allyStat(mOfAllies[1])
+  const mTheir = t.match(/increases?\s+their\s+(attack|defense|speed)/i)
+  if (mTheir && /ally|allies/i.test(t)) allyStat(mTheir[1])
+  if (/\battack up\b/i.test(t) && /ally|allies/i.test(t)) allyStat('attack')
+  if (/\bspeed up\b/i.test(t) && /ally|allies/i.test(t)) allyStat('speed')
+  if (added && /ally|allies/i.test(t)) allyBuffs.add(`${added[1][0].toUpperCase()}${added[1].slice(1).toLowerCase()} damage on hits`)
+  return { debuffs: [...debuffs], buffs: [...buffs], allyBuffs: [...allyBuffs] }
 }
 
 // Per-pet effect signals, all read from the pet's own passive + skill
@@ -85,10 +103,12 @@ export const petEffectSignals = (pet) => {
   const text = chunks.join(' ')
   const debuffs = new Set()
   const buffs = new Set()
+  const allyBuffs = new Set()
   chunks.forEach((c) => {
     const r = parseTeamEffects(c)
     r.debuffs.forEach((d) => debuffs.add(d))
     r.buffs.forEach((b) => buffs.add(b))
+    ;(r.allyBuffs || []).forEach((b) => allyBuffs.add(b))
   })
   const consumes = {} // debuff name -> 'damage' | 'consume' | 'detonate'
   if (/consume/i.test(text) && /burn/i.test(text)) consumes.Burn = 'consume'
@@ -98,7 +118,15 @@ export const petEffectSignals = (pet) => {
   const consumesGeneric = /per debuff on the target|for each debuff on the target|at least one debuff/i.test(text)
   return {
     debuffs: [...debuffs], buffs: [...buffs],
+    // Buffs this pet puts on an ally (not on itself) — what Santa Hat
+    // and other "whenever you buff an ally" items trigger on.
+    allyBuffs: [...allyBuffs],
     heals: /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i.test(text),
+    // Heals that land on an ally (not on self) — what "healing an
+    // ally" items (Ice Tiara, Pearl Cloche Hat) trigger on. "Heals self"
+    // and "heal for 15% HP" (self) do not count; neither does an enemy
+    // healing ("When an enemy heals...") or having healing reduced.
+    allyHeals: chunks.some((c) => /\bheals?\b|\bhealing\b/i.test(c) && /ally|allies/i.test(c)),
     shields: /shield/i.test(text),
     crit: /crit/i.test(text),
     extraAction: /extra action/i.test(text),

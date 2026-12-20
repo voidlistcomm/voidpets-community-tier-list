@@ -12,6 +12,13 @@
 //        crit, debuffs, buffs, extra actions, team attacks, cleansing)
 //   +4   a role-specific passive (first-attack ignore on a Tank, more
 //        damage on a Fighter)
+//   +1   per stat the pet's own kit scales off (e.g. "increased by
+//        attack", "Damage increased by stamina") that the item boosts,
+//        capped at +2 — kit stats, on top of the role weights
+//   +1   crit preference: crit is valuable on every pet, so a
+//        crit-boosting item gets +1 — but only while the pet has fewer
+//        than 2 crit items already picked (see recommendItemsForPet),
+//        so a pet never stacks crit in every slot
 //   +0-8 role-weighted stat types from stat_effects, plus a small bonus
 //        (capped at +/-1.5) for published numbers on role-favoured stats
 // Off-role stats count AGAINST an item (negative weights): a
@@ -38,6 +45,31 @@ export const ROLE_STAT_WEIGHTS = {
 const ITEM_STAT_KEYS = ['Attack', 'Defense', 'Speed', 'Stamina', 'Crit Chance']
 const RARITY_VALUE = { Uber: 4, Legendary: 3, Epic: 2, Rare: 1 }
 export const CLEAR_FIT_MIN_SCORE = 3
+
+// The bar for a "clear fit", scaled to the role's best stat weight.
+// Fighter/Tank top out at weight 3, so their bar stays 3 — but
+// Healer/Support weights top out at 2, so a single on-role stat could
+// never clear a bar of 3 for them (Dec 19, 2026: Merry got no trinket
+// recommendations at all while Abandonment did). Their bar is 2.
+export const clearFitMinForRole = (role) => {
+  const weights = ROLE_STAT_WEIGHTS[role] || ROLE_STAT_WEIGHTS.Fighter
+  return Math.min(CLEAR_FIT_MIN_SCORE, Math.max(...Object.values(weights)))
+}
+
+// Stats this pet's own kit scales off — read from its passive + skill
+// text ("increased by attack", "Damage increased by stamina", "based
+// on speed", "scales with defense", a crit mention). An item boosting
+// one of these powers the kit, not just the role.
+export const kitStatsOf = (pet) => {
+  const text = petText(pet)
+  const out = new Set()
+  if (/(increased by|damage increased by|scales? with|based on) attack/i.test(text)) out.add('Attack')
+  if (/(based on|damage increased by|increased by) speed/i.test(text)) out.add('Speed')
+  if (/(damage increased by|increased by) stamina/i.test(text)) out.add('Stamina')
+  if (/scales? with defense|damage increased by defense/i.test(text)) out.add('Defense')
+  if (/\bcrit/i.test(text)) out.add('Crit Chance')
+  return out
+}
 
 // Stat types named in the item's stat_effects text ("Stamina, Defense"
 // or "Attack 15, Crit Chance 3%"). Numbers are ignored here — see
@@ -77,11 +109,22 @@ const passiveFit = (item, pet, sig) => {
   // (Paisley Cowboy Scarf, Prince's Collar, Black Cat Scarf, Golden
   // Rabbit Scarf) — both produced reasons crediting the wrong effect.
   // "heal" must be the word heal/heals/healing, never "health".
-  if (/\bheals?\b|\bhealing\b/i.test(it) && sig.heals) {
-    const skill = findSkill(pet, /\bheals?\b|\bhealing\b/i)
-    return { bonus: 5, why: skill
-      ? `Its passive boosts healing — ${pet.name} heals with ${skill.name}.`
-      : `Its passive boosts healing, and ${pet.name}'s kit heals allies.` }
+  // Items that trigger on healing an ALLY (Ice Tiara, Pearl Cloche
+  // Hat) need the pet to actually heal an ally — a self-only healer
+  // does not trigger them. And an item whose heal is conditional on
+  // something else (Santa Hat: "Whenever you buff an ally, heal them")
+  // is not a healing boost at all, so the generic heal branch must
+  // not claim it for a pet that merely heals.
+  if (/\bheals?\b|\bhealing\b/i.test(it) && !/whenever you \bbuff an ally/i.test(it)) {
+    const petHeals = /ally|allies/i.test(it)
+      ? (sig.allyHeals !== undefined ? sig.allyHeals : sig.heals)
+      : sig.heals
+    if (petHeals) {
+      const skill = findSkill(pet, /\bheals?\b|\bhealing\b/i)
+      return { bonus: 5, why: skill
+        ? `Its passive boosts healing — ${pet.name} heals with ${skill.name}.`
+        : `Its passive boosts healing, and ${pet.name}'s kit heals allies.` }
+    }
   }
   if (/shield/i.test(it) && sig.shields) {
     const skill = findSkill(pet, /shield/i)
@@ -102,8 +145,22 @@ const passiveFit = (item, pet, sig) => {
     && !/immunity to/i.test(it) && !/remove a debuff/i.test(it)) {
     return { bonus: 5, why: `Its passive plays off debuffs — ${pet.name} applies ${sig.debuffs.join(', ')}.` }
   }
+  // An item that triggers on buffing an ALLY (Santa Hat: "Whenever
+  // you buff an ally...") needs the pet to actually buff an ally — a
+  // self-buff ("gain 10% attack") does not trigger it. Generic
+  // buff items (Bubblegum Scarf: "Buffs applied last...") still use
+  // the pet's buffs generally, self-buffs included.
   if (/\bbuff/i.test(it) && sig.buffs.length) {
-    return { bonus: 5, why: `Its passive plays off buffs — ${pet.name} provides ${sig.buffs.join(', ')}.` }
+    if (/buff (an ally|allies)\b/i.test(it)) {
+      const allyBuffs = sig.allyBuffs || []
+      if (allyBuffs.length) {
+        return { bonus: 5, why: `Its passive plays off buffs — ${pet.name} buffs allies with ${allyBuffs.join(', ')}.` }
+      }
+      // No ally buffs: no buff fit — fall through to the later
+      // branches below instead of claiming a generic buff reason.
+    } else {
+      return { bonus: 5, why: `Its passive plays off buffs — ${pet.name} provides ${sig.buffs.join(', ')}.` }
+    }
   }
   if (/extra action/i.test(it) && sig.extraAction) {
     return { bonus: 5, why: `Its passive gives an extra action, which ${pet.name}'s kit already uses.` }
@@ -123,7 +180,7 @@ const passiveFit = (item, pet, sig) => {
   return null
 }
 
-const scoreItemForPet = (item, pet, sig, interactionLine) => {
+const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0) => {
   const weights = ROLE_STAT_WEIGHTS[pet.role] || ROLE_STAT_WEIGHTS.Fighter
   const types = statTypesOf(item)
   let statScore = 0
@@ -145,6 +202,18 @@ const scoreItemForPet = (item, pet, sig, interactionLine) => {
   if (predominantlyOffRole && (!interactionLine || defensiveInteraction)) {
     return { score: 0, why: null, types }
   }
+  // Kit-stat bonus (Dec 19, 2026): an item boosting a stat this pet's
+  // own kit scales off is worth +1 per stat, capped at +2. It never
+  // rescues a predominantly off-role item — the guard above already ran.
+  const kitStats = kitStatsOf(pet)
+  let kitBonus = 0
+  types.forEach((t) => { if (kitStats.has(t)) kitBonus += 1 })
+  score += Math.min(kitBonus, 2)
+  // Crit preference (Dec 19, 2026): crit is valuable on every pet, so
+  // a crit-boosting item gets +1 — but only while the pet has fewer
+  // than 2 crit items already picked (critPicked, tracked by
+  // recommendItemsForPet), so crit never stacks in every slot.
+  if (types.includes('Crit Chance') && critPicked < 2) score += 1
   let why = null
   if (interactionLine) {
     score += 10
@@ -200,26 +269,45 @@ export const recommendItemsForPet = (pet, items, opts) => {
   const sig = opts.signals
   const slots = ['Head', 'Neck', 'Trinket 1', 'Trinket 2']
   const used = new Set()
+  // Crit preference (Dec 19, 2026): a pet should top out at 2 crit
+  // items across its 4 slots. critPicked counts crit items already
+  // picked in this run; once it hits 2, crit items are skipped for the
+  // remaining slots — unless the pet owns no non-crit item for a slot
+  // at all, in which case the best crit item still wins rather than
+  // leaving the slot empty.
+  let critPicked = 0
+  const minScore = clearFitMinForRole(pet.role)
   return slots.map((slot) => {
     const poolSlot = slot.startsWith('Trinket') ? 'Trinket' : slot
     const pool = items.filter((it) => it.item_slot === poolSlot
       && opts.owned && opts.owned.has(it.id)
       && !used.has(it.id)
       && !(opts.equippedElsewhere && opts.equippedElsewhere.has(it.id)))
+    const evalPool = (candidates) => {
+      let best = null
+      candidates.forEach((it) => {
+        const interactionLine = opts.interactionFor ? opts.interactionFor(it, pet, sig) : null
+        const { score, why } = scoreItemForPet(it, pet, sig, interactionLine, critPicked)
+        if (score < minScore || !why) return
+        const numbers = parseItemNumbers(it)
+        const numTotal = Object.values(numbers).reduce((a, b) => a + b, 0)
+        const key = [score, opts.tierValue ? opts.tierValue(it.id) : 3, RARITY_VALUE[it.rarity] || 0, numTotal]
+        if (!best || compareKeys(key, best.key) > 0 || (compareKeys(key, best.key) === 0 && it.name.localeCompare(best.item.name) < 0)) {
+          best = { item: it, score, why, key }
+        }
+      })
+      return best
+    }
     let best = null
-    pool.forEach((it) => {
-      const interactionLine = opts.interactionFor ? opts.interactionFor(it, pet, sig) : null
-      const { score, why } = scoreItemForPet(it, pet, sig, interactionLine)
-      if (score < CLEAR_FIT_MIN_SCORE || !why) return
-      const numbers = parseItemNumbers(it)
-      const numTotal = Object.values(numbers).reduce((a, b) => a + b, 0)
-      const key = [score, opts.tierValue ? opts.tierValue(it.id) : 3, RARITY_VALUE[it.rarity] || 0, numTotal]
-      if (!best || compareKeys(key, best.key) > 0 || (compareKeys(key, best.key) === 0 && it.name.localeCompare(best.item.name) < 0)) {
-        best = { item: it, score, why, key }
-      }
-    })
+    if (critPicked >= 2) {
+      const nonCrit = pool.filter((it) => !statTypesOf(it).includes('Crit Chance'))
+      best = evalPool(nonCrit.length ? nonCrit : pool)
+    } else {
+      best = evalPool(pool)
+    }
     if (!best) return { slot, item: null, why: null, owned: false }
     used.add(best.item.id)
+    if (statTypesOf(best.item).includes('Crit Chance')) critPicked += 1
     return { slot, item: best.item, why: best.why, owned: !!(opts.owned && opts.owned.has(best.item.id)), score: best.score }
   })
 }

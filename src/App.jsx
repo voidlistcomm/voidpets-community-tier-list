@@ -176,11 +176,12 @@ const itemPetInteraction = (item, pet, sig) => {
   // Scarf) contains "buffs", so a bare /buffs applied last/ wrongly
   // matched it and told buffing pets their buffs last longer.
   if (/\bbuffs applied last/i.test(it) && sig.buffs.length) return `${name} makes ${pet.name}'s buffs last a turn longer.`
-  if (/whenever you \bbuff an ally/i.test(it) && sig.buffs.length) return `${name} heals allies whenever ${pet.name} buffs them.`
+  if (/whenever you \bbuff an ally/i.test(it) && (sig.allyBuffs || []).length) return `${name} heals allies whenever ${pet.name} buffs them.`
   if (/heal or \bbuff a single target now affect one additional ally/i.test(it) && sig.singleTargetSupport) return `${name} lets ${pet.name}'s single-target heal or buff reach one more ally.`
   if (/shield effects heal/i.test(it) && sig.shields) return `${name} makes ${pet.name}'s shields heal when they are applied.`
   if (/healing effects that heal past/i.test(it) && sig.heals) return `${name} turns ${pet.name}'s overhealing into a shield.`
-  if (/healing effects remove a debuff/i.test(it) && sig.heals) return `${name} lets ${pet.name}'s healing also cleanse a debuff.`
+  if (/healing effects remove a debuff/i.test(it) && sig.allyHeals) return `${name} lets ${pet.name}'s healing also cleanse a debuff.`
+  if (/healing an ally/i.test(it) && sig.allyHeals) return `${name} makes ${pet.name}'s healing power up an ally's next attack.`
   if (/healing is .* more effective/i.test(it) && sig.heals) return `${name} makes ${pet.name}'s healing stronger on low-health allies.`
   if (/all healing deals damage/i.test(it) && sig.heals) return `${name} turns ${pet.name}'s healing into damage on a random enemy.`
   if (/dealing damage increases the healing of your next heal/i.test(it) && sig.heals) return `${name} makes ${pet.name}'s heals stronger after it deals damage, and its attacks stronger after it heals.`
