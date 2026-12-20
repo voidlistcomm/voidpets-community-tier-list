@@ -88,6 +88,9 @@
    pill, wraps instead of overflowing on narrow screens. */
 .tier-section .floor-control{width:100%;max-width:560px;flex-wrap:wrap;border-radius:12px;padding:10px 14px;margin:0 0 22px}
 .tier-section .floor-control>span:first-child{white-space:nowrap}
+/* My username sits right under My floor: same bar, wider text input. */
+.username-control input{width:150px;text-align:left}
+@media(max-width:700px){.username-control input{width:130px}}
 .tier-section .floor-needed-note{white-space:normal;line-height:1.4}
 .tier-section .floor-local-note{white-space:normal}
 @media(max-width:700px){

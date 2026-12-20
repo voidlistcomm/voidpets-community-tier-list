@@ -350,7 +350,15 @@ export default function App() {
   const [floorInput, setFloorInput] = useState('')
   const [floorSaving, setFloorSaving] = useState(false)
   const [floorSource, setFloorSource] = useState('') // 'db' | 'local' | ''
+  // Profiles of comment authors, keyed by auth user id:
+  // { [userId]: { floor, username, display_name } }. Loaded in one
+  // batched query over the authors of the notes in view.
   const [profilesByUser, setProfilesByUser] = useState({})
+  // My username (shown on my comments instead of "contributor ..xxxxxx").
+  // Saved to my profiles row (username + display_name kept in sync).
+  const [myUsername, setMyUsername] = useState('')
+  const [usernameInput, setUsernameInput] = useState('')
+  const [usernameSaving, setUsernameSaving] = useState(false)
 
   // --- Bug report ----------------------------------------------------
   // No sign-in required. The report is saved to Supabase (bug_reports)
@@ -434,11 +442,24 @@ export default function App() {
     const n = Number(v)
     return Number.isInteger(n) && n >= 1 ? n : null
   }
+  // Profile of a given author: their row if loaded, otherwise null.
+  const profileForUser = (userId) => (userId ? profilesByUser[userId] || null : null)
   // Floor to show for a given author: their profile row if loaded,
   // otherwise (for the signed-in user) the floor held locally.
   const floorForUser = (userId) => {
-    if (userId && profilesByUser[userId] != null) return profilesByUser[userId]
+    const p = profileForUser(userId)
+    if (p && parseFloor(p.floor) != null) return parseFloor(p.floor)
     if (user && userId === user.id && parseFloor(myFloor) != null) return parseFloor(myFloor)
+    return null
+  }
+  // Username to show for a given author: display_name (or username)
+  // from their profile row when set, otherwise null (caller falls back
+  // to "contributor ..xxxxxx"). For the signed-in user, the local
+  // myUsername is used until the profile row loads.
+  const usernameForUser = (userId) => {
+    const p = profileForUser(userId)
+    if (p && (p.display_name || p.username)) return p.display_name || p.username
+    if (user && userId === user.id && myUsername) return myUsername
     return null
   }
   // Gate: voting and commenting require a floor (in addition to sign-in).
@@ -452,15 +473,18 @@ export default function App() {
     setToast('Set your floor above the tier list first — then you can vote and comment.')
   }
   const loadMyFloor = async (u) => {
-    if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); return }
+    if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); return }
     // Local copy first so the control shows something immediately.
     let local = null
     try { local = window.localStorage.getItem(FLOOR_STORAGE_KEY) } catch {}
     if (parseFloor(local) != null) { setMyFloor(local); setFloorInput(local); setFloorSource('local') }
     if (!supabase) return
     try {
-      const { data, error } = await supabase.from('profiles').select('floor').eq('id', u.id).maybeSingle()
+      const { data, error } = await supabase.from('profiles').select('floor,username,display_name').eq('id', u.id).maybeSingle()
       if (error) return // floor column / table missing, or RLS: stay on the local copy
+      if (data && (data.display_name || data.username)) {
+        setMyUsername(data.display_name || data.username); setUsernameInput(data.display_name || data.username)
+      }
       if (data && parseFloor(data.floor) != null) {
         setMyFloor(String(data.floor)); setFloorInput(String(data.floor)); setFloorSource('db')
         try { window.localStorage.setItem(FLOOR_STORAGE_KEY, String(data.floor)) } catch {}
@@ -482,8 +506,10 @@ export default function App() {
     let savedToDb = false
     if (supabase) {
       try {
+        // Clearing a floor must NOT delete the profiles row: the row
+        // also holds the username, so set floor to NULL instead.
         const { error } = n == null
-          ? await supabase.from('profiles').delete().eq('id', user.id)
+          ? await supabase.from('profiles').upsert({ id: user.id, floor: null, updated_at: new Date().toISOString() })
           : await supabase.from('profiles').upsert({ id: user.id, floor: n, updated_at: new Date().toISOString() })
         savedToDb = !error
       } catch { savedToDb = false }
@@ -493,6 +519,44 @@ export default function App() {
     setToast(n == null
       ? 'Your floor was cleared.'
       : savedToDb ? `Your floor is set to ${n}.` : `Floor ${n} saved on this device only — the floor column is not set up yet, so other visitors won't see it.`)
+  }
+
+  // --- My username ---------------------------------------------------
+  // Shown on the author's comments instead of "contributor ..xxxxxx".
+  // 3-20 chars, letters/numbers/underscore only. Saved to the profiles
+  // row (username + display_name kept in sync); a taken username is a
+  // plain error, not a crash (UNIQUE on profiles.username).
+  const parseUsername = (v) => {
+    const name = String(v || '').trim()
+    if (!name) return { error: 'Enter a username first.' }
+    if (name.length < 3 || name.length > 20) return { error: 'Username must be 3–20 characters.' }
+    if (!/^[A-Za-z0-9_]+$/.test(name)) return { error: 'Username can only use letters, numbers and underscores.' }
+    return { name }
+  }
+  const saveUsername = async () => {
+    if (!user) { setToast('Sign in to set your username.'); return }
+    const { name, error } = parseUsername(usernameInput)
+    if (error) { setToast(error); return }
+    setUsernameSaving(true)
+    let savedToDb = false
+    let taken = false
+    if (supabase) {
+      try {
+        const { error: upErr } = await supabase.from('profiles').upsert({ id: user.id, username: name, display_name: name, updated_at: new Date().toISOString() })
+        if (upErr) {
+          if (upErr.code === '23505') taken = true
+        } else savedToDb = true
+      } catch { savedToDb = false }
+    }
+    setUsernameSaving(false)
+    if (taken) { setToast('That username is taken — try another one.'); return }
+    if (savedToDb) {
+      setMyUsername(name); setUsernameInput(name)
+      setProfilesByUser((prev) => ({ ...prev, [user.id]: { ...(prev[user.id] || {}), username: name, display_name: name } }))
+      setToast(`Your username is set to ${name}.`)
+    } else {
+      setToast('Could not save your username — check your connection and try again.')
+    }
   }
 
   // Entries come ONLY from the bundled catalogue — the Supabase
@@ -526,19 +590,21 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
-  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource('') } }, [user])
-  // Load floors for the authors of the notes currently in view, in
-  // one batched query. Profiles rows are keyed by `id` (= auth user id).
-  // If the floor column does not exist yet this fails silently and no
-  // badges are shown.
+  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput('') } }, [user])
+  // Load profiles (floor + username) for the authors of the notes
+  // currently in view, in one batched query. Profiles rows are keyed
+  // by `id` (= auth user id). If the query fails (e.g. the anon role
+  // has no SELECT grant on public.profiles yet) this fails silently
+  // and no badges or usernames are shown — the fix is the GRANT in
+  // supabase/migrations/20261219_grant_profiles_select.sql.
   useEffect(() => {
     const ids = [...new Set(descriptions.map((d) => d.user_id).filter(Boolean))]
     if (!supabase || !ids.length) { if (!ids.length) setProfilesByUser({}); return }
     let cancelled = false
-    supabase.from('profiles').select('id,floor').in('id', ids).then(({ data, error }) => {
+    supabase.from('profiles').select('id,username,display_name,floor').in('id', ids).then(({ data, error }) => {
       if (cancelled || error || !data) return
       const map = {}
-      data.forEach((row) => { if (parseFloor(row.floor) != null) map[row.id] = parseFloor(row.floor) })
+      data.forEach((row) => { map[row.id] = { floor: parseFloor(row.floor), username: row.username || null, display_name: row.display_name || null } })
       setProfilesByUser(map)
     }).catch(() => {})
     return () => { cancelled = true }
@@ -1161,6 +1227,27 @@ export default function App() {
             </label>
           )}
 
+          {user && (
+            <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters, letters, numbers and underscores.">
+              <span>My username</span>
+              <input
+                id="my-username-input"
+                type="text"
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveUsername() } }}
+                onBlur={() => { if (usernameInput !== myUsername) saveUsername() }}
+                placeholder="e.g. Halica_"
+                aria-label="Your username, shown on your comments"
+                maxLength={20}
+              />
+              <button type="button" className="floor-save" onClick={saveUsername} disabled={usernameSaving || usernameInput === myUsername}>
+                {usernameSaving ? 'Saving…' : 'Save'}
+              </button>
+              {myUsername && <span className="floor-local-note">shown on your comments</span>}
+            </label>
+          )}
+
           <div className="section-switch" role="group" aria-label="Choose pets or items">
             <button
               type="button"
@@ -1629,7 +1716,7 @@ export default function App() {
                 ) : (
                   <>
                     <p className="muted">{d.body}</p>
-                    <p className="note-meta">by contributor {shortId(d.user_id)}{floorForUser(d.user_id) != null && <> · <span className="floor-badge">Floor {floorForUser(d.user_id)}</span></>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}</p>
+                    <p className="note-meta">by {usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{floorForUser(d.user_id) != null && <> · <span className="floor-badge">Floor {floorForUser(d.user_id)}</span></>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}</p>
                     <div className="note-actions">
                       <button
                         type="button"
