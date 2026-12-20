@@ -360,6 +360,16 @@ export default function App() {
   const [myUsername, setMyUsername] = useState('')
   const [usernameInput, setUsernameInput] = useState('')
   const [usernameSaving, setUsernameSaving] = useState(false)
+  // Admin — account banning (Dec 19, 2026). isAdmin comes from my own
+  // profiles row (is_admin, added by migration
+  // 20261219_account_bans.sql); the Admin section in the Account tab
+  // only renders when this is true, so nobody else ever sees it.
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [banUsername, setBanUsername] = useState('')
+  const [banReason, setBanReason] = useState('')
+  const [banBusy, setBanBusy] = useState(false)
+  const [bannedUsers, setBannedUsers] = useState([]) // [{ user_id, username, reason, created_at }]
+  const [bansLoading, setBansLoading] = useState(false)
 
   // --- Bug report ----------------------------------------------------
   // No sign-in required. The report is saved to Supabase (bug_reports)
@@ -571,7 +581,7 @@ export default function App() {
     }, 120)
   }
   const loadMyFloor = async (u) => {
-    if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); return }
+    if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); setIsAdmin(false); return }
     // Local copy first so the control shows something immediately.
     let local = null
     try { local = window.localStorage.getItem(FLOOR_STORAGE_KEY) } catch {}
@@ -592,6 +602,16 @@ export default function App() {
         setFloorSource('db')
       }
     } catch { /* keep the local copy */ }
+    // Admin flag: a separate guarded query, so a missing is_admin
+    // column (ban migration not run yet) can never break floor /
+    // username loading above — the admin panel just stays hidden
+    // until the migration runs.
+    if (supabase) {
+      try {
+        const { data: adm } = await supabase.from('profiles').select('is_admin').eq('id', u.id).maybeSingle()
+        setIsAdmin(adm?.is_admin === true)
+      } catch { setIsAdmin(false) }
+    }
   }
   const saveFloor = async () => {
     if (!user) { setToast('Sign in to set your floor.'); return }
@@ -676,6 +696,74 @@ export default function App() {
     }
   }
 
+  // --- Admin: account banning -----------------------------------------
+  // Banning is done by the ban_user / unban_user security-definer
+  // functions (migration 20261219_account_bans.sql), which refuse
+  // non-admins, self-bans and banning another admin server-side.
+  // Banning sets auth.users.banned_until 100 years out, so the banned
+  // account cannot sign in (and an existing session stops refreshing).
+  // It does NOT delete the user's votes or comments — those stay on
+  // the site unless removed separately.
+  // Escape LIKE wildcards in a username before a case-insensitive
+  // lookup: usernames may contain _ (a LIKE wildcard), so an
+  // unescaped ilike('username', 'a_b') could match 'aab'.
+  const escapeLikePattern = (v) => String(v).replace(/[%_\\]/g, (c) => `\\${c}`)
+  const loadBannedUsers = async () => {
+    if (!supabase || !isAdmin) { setBannedUsers([]); return }
+    setBansLoading(true)
+    try {
+      const { data, error } = await supabase.from('banned_users').select('target_user_id,banned_by,reason,created_at').order('created_at', { ascending: false })
+      if (error || !data) { setBannedUsers([]); return }
+      // Resolve display names from profiles (public read).
+      const ids = [...new Set(data.map((r) => r.target_user_id).filter(Boolean))]
+      const names = {}
+      if (ids.length) {
+        const { data: profs } = await supabase.from('profiles').select('id,username,display_name').in('id', ids)
+        ;(profs || []).forEach((p) => { names[p.id] = p.display_name || p.username || null })
+      }
+      setBannedUsers(data.map((r) => ({ user_id: r.target_user_id, username: names[r.target_user_id] || null, reason: r.reason || '', created_at: r.created_at })))
+    } catch { setBannedUsers([]) }
+    setBansLoading(false)
+  }
+  useEffect(() => { if (isAdmin) loadBannedUsers(); else setBannedUsers([]) }, [isAdmin])
+  const banUser = async () => {
+    if (!user || !isAdmin) return
+    const { name, error } = parseUsername(banUsername)
+    if (error) { setToast(error); return }
+    if (!supabase) { setToast('Database is not connected.'); return }
+    // Look the account up by username: exact match first, then a
+    // case-insensitive one so "halica_" still finds "Halica_".
+    let target = null
+    try {
+      const { data: exact } = await supabase.from('profiles').select('id,username,display_name').eq('username', name).maybeSingle()
+      target = exact || null
+      if (!target) {
+        const { data: ci } = await supabase.from('profiles').select('id,username,display_name').ilike('username', escapeLikePattern(name)).maybeSingle()
+        target = ci || null
+      }
+    } catch { /* fall through to the not-found message */ }
+    if (!target) { setToast(`No account with the username “${name}” exists.`); return }
+    if (target.id === user.id) { setToast('You can’t ban yourself.'); return }
+    const display = target.display_name || target.username || name
+    if (!window.confirm(`Ban ${display}? They won’t be able to sign in.`)) return
+    setBanBusy(true)
+    const { error: rpcErr } = await supabase.rpc('ban_user', { p_target_user_id: target.id, p_reason: banReason.trim() || null })
+    setBanBusy(false)
+    if (rpcErr) { setToast(`Could not ban ${display}: ${rpcErr.message || 'database error'}`); return }
+    setToast(`Banned ${display}.`)
+    setBanUsername(''); setBanReason('')
+    loadBannedUsers()
+  }
+  const unbanUser = async (b) => {
+    if (!user || !isAdmin || !supabase) return
+    const label = b.username || `user ${String(b.user_id).slice(0, 8)}`
+    if (!window.confirm(`Unban ${label}? They’ll be able to sign in again.`)) return
+    const { error: rpcErr } = await supabase.rpc('unban_user', { p_target_user_id: b.user_id })
+    if (rpcErr) { setToast(`Could not unban ${label}: ${rpcErr.message || 'database error'}`); return }
+    setToast(`Unbanned ${label}.`)
+    loadBannedUsers()
+  }
+
   // Entries come ONLY from the bundled catalogue — the Supabase
   // `entries` table is never read (it is stale; see header comment).
   // Votes and descriptions are loaded independently from Supabase, so
@@ -707,7 +795,7 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
-  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput('') } }, [user])
+  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setBannedUsers([]); setBanUsername(''); setBanReason('') } }, [user])
   // Load profiles (floor + username) for the authors of the notes
   // currently in view, in one batched query. Profiles rows are keyed
   // by `id` (= auth user id). If the query fails (e.g. the anon role
@@ -1459,6 +1547,50 @@ export default function App() {
                   </button>
                   {myUsername && <span className="floor-local-note">shown on your comments</span>}
                 </label>
+              )}
+
+              {user && isAdmin && (
+                <div className="admin-panel">
+                  <div className="eyebrow">ADMIN — BAN USERS</div>
+                  <h2>Ban <em>accounts</em></h2>
+                  <p className="muted">Banned accounts can’t sign in. Their existing votes and comments stay on the site unless you remove them another way.</p>
+                  <label className="ban-form" title="Ban an account by username.">
+                    <span>Username to ban</span>
+                    <input
+                      className="ban-user-input"
+                      type="text"
+                      value={banUsername}
+                      onChange={(e) => setBanUsername(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); banUser() } }}
+                      placeholder="e.g. Halica_"
+                      aria-label="Username of the account to ban"
+                      maxLength={20}
+                    />
+                    <input
+                      className="ban-reason-input"
+                      type="text"
+                      value={banReason}
+                      onChange={(e) => setBanReason(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); banUser() } }}
+                      placeholder="Reason (optional)"
+                      aria-label="Reason for the ban (optional)"
+                      maxLength={200}
+                    />
+                    <button type="button" className="ban-btn" onClick={banUser} disabled={banBusy || !banUsername.trim()}>
+                      {banBusy ? 'Banning…' : 'Ban'}
+                    </button>
+                  </label>
+                  <div className="detail-heading">BANNED ACCOUNTS · {bannedUsers.length}</div>
+                  {bansLoading && <p className="muted">Loading banned accounts…</p>}
+                  {!bansLoading && !bannedUsers.length && <p className="muted">Nobody is banned.</p>}
+                  {bannedUsers.map((b) => (
+                    <div key={b.user_id} className="ban-row">
+                      <span className="ban-name">{b.username || `user ${String(b.user_id).slice(0, 8)}`}</span>
+                      <small>{b.reason ? `${b.reason} · ` : ''}{b.created_at ? new Date(b.created_at).toLocaleDateString() : ''}</small>
+                      <button type="button" className="text-btn inline" onClick={() => unbanUser(b)}>Unban</button>
+                    </div>
+                  ))}
+                </div>
               )}
 
               <div className="eyebrow">YOUR ROSTER</div>
