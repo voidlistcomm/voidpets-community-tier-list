@@ -242,9 +242,10 @@ const fmtDate = (iso) => {
 
 export default function App() {
   const [tab, setTab] = useState('legendary')
-  // Top-level Pets / Items switch. `tab` is the rarity sub-tab within
-  // the current section: pets = 'legendary' | 'epic-rare',
-  // items = 'items-legendary' | 'items-epic-rare'.
+  // Top-level Pets / Items / Account switch. `tab` is the rarity sub-tab
+  // within the current section: pets = 'legendary' | 'epic-rare',
+  // items = 'items-legendary' | 'items-epic-rare'. The Account tab has
+  // no rarity tab — it holds the floor, username and collection controls.
   const [section, setSection] = useState('pets')
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
@@ -288,7 +289,6 @@ export default function App() {
   }
   const [owned, setOwned] = useState(loadCollection)
   const [ownedOnly, setOwnedOnly] = useState(false)
-  const [collectionOpen, setCollectionOpen] = useState(false)
   const [collectionSearch, setCollectionSearch] = useState('')
   const [collectionSection, setCollectionSection] = useState('pets')
   const toggleOwned = (id) => {
@@ -420,10 +420,16 @@ export default function App() {
   const switchSection = (next) => {
     if (next === section) return
     setSection(next)
+    if (next === 'account') return // Account tab has no rarity tab / filters
     setTab(next === 'pets' ? 'legendary' : 'items-legendary')
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     if (next === 'items') setClassFilter('all')
     // Search text is kept across the switch.
+  }
+  // Jump to the Account tab (floor / username / collection live there).
+  const goToAccount = () => {
+    setSection('account')
+    document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
   }
   const ITEM_TABS = ['items-legendary', 'items-epic-rare']
 
@@ -468,9 +474,14 @@ export default function App() {
   // never wrongly gated.
   const hasFloor = parseFloor(myFloor) != null
   const focusFloorInput = () => {
-    const el = document.getElementById('my-floor-input')
-    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
-    setToast('Set your floor above the tier list first — then you can vote and comment.')
+    // The floor input lives in the Account tab — switch there first,
+    // then focus it once it has rendered.
+    setSection('account')
+    setToast('Set your floor in the Account tab first — then you can vote and comment.')
+    setTimeout(() => {
+      const el = document.getElementById('my-floor-input')
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
+    }, 120)
   }
   const loadMyFloor = async (u) => {
     if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); return }
@@ -917,7 +928,7 @@ export default function App() {
   // only — item equipping stays manual.
   const buildBestTeamFromCollection = () => {
     const ownedPets = collectionEntries.filter((e) => e.category === 'pet' && owned.has(e.id))
-    if (!ownedPets.length) { setToast('Add pets to My Collection first — then this builds your best team from what you own.'); return }
+    if (!ownedPets.length) { setToast('Add pets to your collection in the Account tab first — then this builds your best team from what you own.'); return }
     const picked = []
     const take = (roleList) => {
       const next = ownedPets.filter((e) => roleList.includes(e.role) && !picked.some((p) => p.id === e.id)).sort(sortByTier)[0]
@@ -1215,8 +1226,8 @@ export default function App() {
         <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
         <nav><a href="#tier-list">Tier list</a><a href="#team-builder">Team Builder</a><a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>
         <div className="account-area">
-          <button className="collection-btn" onClick={() => setCollectionOpen(true)} title="Pick the pets and items you own, then filter the tier list to just those">
-            My Collection {ownedTotal > 0 && <span className="collection-count">{ownedTotal}</span>}
+          <button className="collection-btn" onClick={goToAccount} title="Your floor, username and collection">
+            Account {ownedTotal > 0 && <span className="collection-count">{ownedTotal}</span>}
           </button>
           <button className="account-btn" onClick={() => user ? signOut() : setAuthOpen(true)}>
             {user ? 'Sign out' : 'Sign in'} <span>↗</span>
@@ -1227,56 +1238,23 @@ export default function App() {
       <main>
         <section className="tier-section" id="tier-list">
           <div className="section-heading">
-            <div>
-              <div className="eyebrow">01 / THE INDEX</div>
-              <h2>Community <em>rankings</em></h2>
-              <p>Vote on what belongs at the top. Rankings grow with every voice.</p>
-            </div>
-            <div className="live-pill"><i /> COMMUNITY BOARD</div>
+            {section === 'account' ? (
+              <div>
+                <div className="eyebrow">MY ACCOUNT</div>
+                <h2>Your <em>account</em></h2>
+                <p>Your floor, username and collection — everything that makes the guide yours.</p>
+              </div>
+            ) : (
+              <div>
+                <div className="eyebrow">01 / THE INDEX</div>
+                <h2>Community <em>rankings</em></h2>
+                <p>Vote on what belongs at the top. Rankings grow with every voice.</p>
+              </div>
+            )}
+            <div className="live-pill"><i /> {section === 'account' ? 'YOUR ACCOUNT' : 'COMMUNITY BOARD'}</div>
           </div>
 
-          {user && (
-            <label className={`floor-control${user && !hasFloor ? ' floor-needed' : ''}`} title="What floor are you on in Voidpet Dungeon? Set it to vote and comment.">
-              <span>My floor</span>
-              <input
-                id="my-floor-input"
-                type="number" min="1" inputMode="numeric"
-                value={floorInput}
-                onChange={(e) => setFloorInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveFloor() } }}
-                onBlur={() => { if (floorInput !== myFloor) saveFloor() }}
-                placeholder="—" aria-label="Your current floor in Voidpet Dungeon"
-              />
-              <button type="button" className="floor-save" onClick={saveFloor} disabled={floorSaving || floorInput === myFloor}>
-                {floorSaving ? 'Saving…' : 'Save'}
-              </button>
-              {floorSource === 'local' && floorInput && <span className="floor-local-note" title="Saved on this device only until the floor column is set up">this device only</span>}
-              {user && !hasFloor && <span className="floor-needed-note">Set to vote &amp; comment</span>}
-            </label>
-          )}
-
-          {user && (
-            <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters, letters, numbers and underscores.">
-              <span>My username</span>
-              <input
-                id="my-username-input"
-                type="text"
-                value={usernameInput}
-                onChange={(e) => setUsernameInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveUsername() } }}
-                onBlur={() => { if (usernameInput !== myUsername) saveUsername() }}
-                placeholder="e.g. Halica_"
-                aria-label="Your username, shown on your comments"
-                maxLength={20}
-              />
-              <button type="button" className="floor-save" onClick={saveUsername} disabled={usernameSaving || usernameInput === myUsername}>
-                {usernameSaving ? 'Saving…' : 'Save'}
-              </button>
-              {myUsername && <span className="floor-local-note">shown on your comments</span>}
-            </label>
-          )}
-
-          <div className="section-switch" role="group" aria-label="Choose pets or items">
+          <div className="section-switch" role="group" aria-label="Choose pets, items or your account">
             <button
               type="button"
               className={section === 'pets' ? 'active' : ''}
@@ -1293,8 +1271,105 @@ export default function App() {
             >
               <span>Items</span><small>120 catalogued items</small>
             </button>
+            <button
+              type="button"
+              className={section === 'account' ? 'active' : ''}
+              aria-pressed={section === 'account'}
+              onClick={() => switchSection('account')}
+            >
+              <span>Account</span><small>Floor · Username · Collection</small>
+            </button>
           </div>
 
+          {section === 'account' ? (
+            <div className="account-panel">
+              {!user && (
+                <p className="muted">Sign in to set your floor and username — voting and commenting need both. Your collection below is saved on this device and works without signing in.{' '}
+                  <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>Sign in ↗</button>
+                </p>
+              )}
+
+              {user && (
+                <label className={`floor-control${user && !hasFloor ? ' floor-needed' : ''}`} title="What floor are you on in Voidpet Dungeon? Set it to vote and comment.">
+                  <span>My floor</span>
+                  <input
+                    id="my-floor-input"
+                    type="number" min="1" inputMode="numeric"
+                    value={floorInput}
+                    onChange={(e) => setFloorInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveFloor() } }}
+                    onBlur={() => { if (floorInput !== myFloor) saveFloor() }}
+                    placeholder="—" aria-label="Your current floor in Voidpet Dungeon"
+                  />
+                  <button type="button" className="floor-save" onClick={saveFloor} disabled={floorSaving || floorInput === myFloor}>
+                    {floorSaving ? 'Saving…' : 'Save'}
+                  </button>
+                  {user && !hasFloor && <span className="floor-needed-note">Set to vote &amp; comment</span>}
+                </label>
+              )}
+
+              {user && (
+                <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters, letters, numbers and underscores.">
+                  <span>My username</span>
+                  <input
+                    id="my-username-input"
+                    type="text"
+                    value={usernameInput}
+                    onChange={(e) => setUsernameInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveUsername() } }}
+                    onBlur={() => { if (usernameInput !== myUsername) saveUsername() }}
+                    placeholder="e.g. Halica_"
+                    aria-label="Your username, shown on your comments"
+                    maxLength={20}
+                  />
+                  <button type="button" className="floor-save" onClick={saveUsername} disabled={usernameSaving || usernameInput === myUsername}>
+                    {usernameSaving ? 'Saving…' : 'Save'}
+                  </button>
+                  {myUsername && <span className="floor-local-note">shown on your comments</span>}
+                </label>
+              )}
+
+              <div className="eyebrow">YOUR ROSTER</div>
+              <h2>My <em>Collection</em></h2>
+              <p className="muted">Tick what you own, then turn on “Only mine” on the tier list to see the ranking based on what you have. Saved on this device — no sign-in needed.</p>
+              <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 120 items.</b></p>
+              <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
+                <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
+                <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 120 owned</small></button>
+              </div>
+              <label className="searchbox collection-search"><span>⌕</span>
+                <input value={collectionSearch} onChange={(e) => setCollectionSearch(e.target.value)} placeholder="Search your collection..." />
+              </label>
+              {collectionGroups.map((g) => g.list.length > 0 && (
+                <div key={g.label}>
+                  <div className="collection-group-head">
+                    <div className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</div>
+                    <button type="button" className="text-btn inline" onClick={() => toggleGroupOwned(g.list)}>
+                      {g.list.every((e) => isOwned(e.id)) ? 'Deselect all' : 'Select all'}
+                    </button>
+                  </div>
+                  <div className="collection-list">
+                    {g.list.map((e) => (
+                      <label key={e.id} className={isOwned(e.id) ? 'collection-row owned' : 'collection-row'}>
+                        <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} />
+                        {e.image_url
+                          ? <img src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          : <span className="chip-symbol">{e.category === 'item' ? '✧' : '✿'}</span>}
+                        <span className="collection-name">{e.name}</span>
+                        <small>{e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''} · Tier {communityTier(e.id)}</small>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
+              <div className="collection-actions">
+                <button type="button" className="primary-btn" onClick={() => { setOwnedOnly(true); switchSection('pets'); document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' }) }}>Show my ranking ↗</button>
+                <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
+              </div>
+            </div>
+          ) : (
+          <>
           {section === 'pets' && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
               <span>CLASS</span>
@@ -1366,7 +1441,7 @@ export default function App() {
             <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms{classFilter === 'support' ? ' and Support forms (separate entries ranking each pet\u2019s support function)' : ''}. Tap {CLASS_LABELS[classFilter]} again or All to go back to the rarity tabs.</p>
           )}
           {!loading && ownedOnly && (
-            <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 120 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={() => setCollectionOpen(true)}>Edit my collection</button></p>
+            <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 120 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={goToAccount}>Edit my collection</button></p>
           )}
           {!loading && dataSource === 'bundled' && (
             <p className="muted">Roster, artwork, stats and skills come from the bundled catalogue. Community votes and field notes live in the database.</p>
@@ -1398,6 +1473,8 @@ export default function App() {
           <p className="board-footnote">
             Tier placement reflects the community-wide vote plurality; your personal vote is editable at any time. Votes and descriptions are stored in the community database.
           </p>
+          </>
+          )}
         </section>
 
         <section className="team-builder" id="team-builder">
@@ -1446,8 +1523,8 @@ export default function App() {
                           <div className="recs-heading">RECOMMENDED ITEMS</div>
                           {ownedItemCount === 0 && (
                             <div className="rec-none">
-                              Tick the items you own in My Collection first — recommendations only use what you own.{' '}
-                              <button type="button" className="text-btn inline" onClick={() => setCollectionOpen(true)}>Open My Collection</button>
+                              Tick the items you own in the Account tab first — recommendations only use what you own.{' '}
+                              <button type="button" className="text-btn inline" onClick={goToAccount}>Open the Account tab</button>
                             </div>
                           )}
                           {recs.map((rec) => {
@@ -1591,7 +1668,7 @@ export default function App() {
             <button type="button" className="secondary-btn" onClick={copyTeam} disabled={!teamAnalysis.filled.length}>Copy team</button>
             <button type="button" className="text-btn inline" onClick={clearTeam}>Clear team</button>
           </div>
-          {!owned.size && <p className="muted">“Best team from my collection” needs pets in My Collection — tick what you own in the collection picker first.</p>}
+          {!owned.size && <p className="muted">“Best team from my collection” needs pets in My Collection — tick what you own in the Account tab first.</p>}
           <p className="muted">Your team is saved on this device only. Each pet takes one Head, one Neck and two Trinkets; an item can only be equipped once on the whole team.</p>
         </section>
 
@@ -1786,7 +1863,7 @@ export default function App() {
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
                 <textarea id="description" value={descText} onChange={(e) => setDescText(e.target.value)} placeholder="Share what you know about this pet or item..." disabled />
                 <button className="primary-btn full" onClick={focusFloorInput} disabled>Publish field note ↗</button>
-                <p className="muted floor-gate-hint">Set your floor first to comment — <button type="button" className="text-btn inline" onClick={focusFloorInput}>add it above the tier list ↑</button></p>
+                <p className="muted floor-gate-hint">Set your floor first to comment — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>
               </>
             )}
             {!user && <p className="muted">Sign in to add a field note or vote.</p>}
@@ -1796,53 +1873,7 @@ export default function App() {
                 <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!!user && !hasFloor} title={user && !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
               ))}
             </div>
-            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>add it above the tier list ↑</button></p>}
-          </div>
-        </div>
-      )}
-
-      {collectionOpen && (
-        <div className="overlay" onClick={() => setCollectionOpen(false)}>
-          <div className="modal collection-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="close" onClick={() => setCollectionOpen(false)}>×</button>
-            <div className="eyebrow">YOUR ROSTER</div>
-            <h2>My <em>Collection</em></h2>
-            <p className="muted">Tick what you own, then turn on “Only mine” on the tier list to see the ranking based on what you have. Saved on this device — no sign-in needed.</p>
-            <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 120 items.</b></p>
-            <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
-              <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
-              <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 120 owned</small></button>
-            </div>
-            <label className="searchbox collection-search"><span>⌕</span>
-              <input value={collectionSearch} onChange={(e) => setCollectionSearch(e.target.value)} placeholder="Search your collection..." />
-            </label>
-            {collectionGroups.map((g) => g.list.length > 0 && (
-              <div key={g.label}>
-                <div className="collection-group-head">
-                  <div className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</div>
-                  <button type="button" className="text-btn inline" onClick={() => toggleGroupOwned(g.list)}>
-                    {g.list.every((e) => isOwned(e.id)) ? 'Deselect all' : 'Select all'}
-                  </button>
-                </div>
-                <div className="collection-list">
-                  {g.list.map((e) => (
-                    <label key={e.id} className={isOwned(e.id) ? 'collection-row owned' : 'collection-row'}>
-                      <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} />
-                      {e.image_url
-                        ? <img src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                        : <span className="chip-symbol">{e.category === 'item' ? '✧' : '✿'}</span>}
-                      <span className="collection-name">{e.name}</span>
-                      <small>{e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''} · Tier {communityTier(e.id)}</small>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
-            {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
-            <div className="collection-actions">
-              <button type="button" className="primary-btn" onClick={() => { setCollectionOpen(false); setOwnedOnly(true) }}>Show my ranking ↗</button>
-              <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
-            </div>
+            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>}
           </div>
         </div>
       )}
