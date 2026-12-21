@@ -277,6 +277,11 @@ const compareKeys = (a, b) => {
 // bar, the best-scoring owned trinket with a score above 0 is shown
 // instead, marked `fallback: true` on the result. A predominantly
 // off-role item (score 0) is never shown. Head/Neck have no fallback.
+// Crit-cap retry (Dec 21, 2026, second fix): when the pet is already
+// at the 2-crit cap and the only non-crit items left for a slot can
+// never be recommended, the slot is retried with the full pool rather
+// than left empty — the best crit item wins instead. The cap stays the
+// primary rule; the retry only fires when the alternative is empty.
 export const recommendItemsForPet = (pet, items, opts) => {
   const sig = opts.signals
   const slots = ['Head', 'Neck', 'Trinket 1', 'Trinket 2']
@@ -286,7 +291,10 @@ export const recommendItemsForPet = (pet, items, opts) => {
   // picked in this run; once it hits 2, crit items are skipped for the
   // remaining slots — unless the pet owns no non-crit item for a slot
   // at all, in which case the best crit item still wins rather than
-  // leaving the slot empty.
+  // leaving the slot empty. (Dec 21, 2026, second fix: "no non-crit
+  // item" means none that can actually be recommended — see the retry
+  // below. A non-crit item that is predominance-guard-rejected, like
+  // Fluffy Pillow for a Fighter, must not block the escape hatch.)
   let critPicked = 0
   const minScore = clearFitMinForRole(pet.role)
   return slots.map((slot) => {
@@ -335,8 +343,12 @@ export const recommendItemsForPet = (pet, items, opts) => {
     }
     let best = null
     let fallback = false
-    const candidates = critPicked >= 2
-      ? (() => { const nonCrit = pool.filter((it) => !statTypesOf(it).includes('Crit Chance')); return nonCrit.length ? nonCrit : pool })()
+    // restrictedToNonCrit is true only when the cap actually narrows
+    // the pool: critPicked >= 2 AND a non-crit item exists for the slot.
+    const restrictedToNonCrit = critPicked >= 2
+      && pool.some((it) => !statTypesOf(it).includes('Crit Chance'))
+    const candidates = restrictedToNonCrit
+      ? pool.filter((it) => !statTypesOf(it).includes('Crit Chance'))
       : pool
     best = evalPool(candidates)
     // Trinket fallback: when no owned trinket clears the bar, show the
@@ -345,6 +357,25 @@ export const recommendItemsForPet = (pet, items, opts) => {
     if (!best && slot.startsWith('Trinket')) {
       best = bestBelowBar(candidates)
       fallback = !!best
+    }
+    // Crit-cap escape hatch (Dec 21, 2026): when the pet is already at
+    // the 2-crit cap and the only non-crit items left for the slot can
+    // never be recommended — e.g. Fluffy Pillow, predominance-guard-
+    // rejected for a Fighter — the slot would sit empty while good
+    // crit items sit unused in the collection. The "a non-crit item
+    // exists" check above counts such an item, so the intended escape
+    // hatch never fired. Only when the alternative is an empty slot,
+    // retry with the full pool: evalPool first, then bestBelowBar for
+    // trinkets. The cap stays the primary rule — this deliberately
+    // produces a 3rd crit item for that pet, which is the intended
+    // exception, not a regression. fallback is set only by
+    // bestBelowBar, never by evalPool.
+    if (!best && restrictedToNonCrit) {
+      best = evalPool(pool)
+      if (!best && slot.startsWith('Trinket')) {
+        best = bestBelowBar(pool)
+        fallback = !!best
+      }
     }
     if (!best) return { slot, item: null, why: null, owned: false }
     used.add(best.item.id)
