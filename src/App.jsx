@@ -1419,15 +1419,16 @@ export default function App() {
   // (one item, one team); an item already on this pet stays eligible so
   // a good pick shows as already equipped. Owned recommendations sort
   // first in the list.
-  // Team-level crit allocation (Dec 21, 2026): one crit item can only
-  // go on one pet, and every pet wants 2 crit items — so the team is
-  // processed neediest-first (fewest equipped crit items; ties keep
-  // team order) and a crit item recommended to an earlier pet is
-  // treated as unavailable for later pets, exactly like an item
-  // equipped elsewhere. Only crit items are deconflicted; non-crit
-  // items are untouched. Per-pet rules (cap, guard, fallback, escape
-  // hatch) are unchanged — this only changes WHICH pet a contested
-  // crit item is recommended to, never whether a pet gets one.
+  // Team-level allocation (Dec 21, 2026): one item can only go on one
+  // pet, and every pet wants 2 crit items — so the team is processed
+  // neediest-first (fewest equipped crit items; ties keep team order)
+  // and any item recommended to an earlier pet is treated as
+  // unavailable for later pets, exactly like an item equipped
+  // elsewhere. Crit items go to the pet that needs them first; the
+  // same rule now covers every item, so no item is ever recommended to
+  // two pets. Per-pet rules (cap, guard, fallback, escape hatch) are
+  // unchanged — this only changes WHICH pet a contested item is
+  // recommended to, never whether a pet gets one.
   const teamRecs = useMemo(() => {
     const sigs = {}
     teamPets.forEach((p) => { if (p) sigs[p.id] = petEffectSignals(p) })
@@ -1446,9 +1447,9 @@ export default function App() {
       .filter(({ p }) => p)
       .sort((a, b) => equippedCritCount(a.slotIdx) - equippedCritCount(b.slotIdx) || a.slotIdx - b.slotIdx)
     const out = teamPets.map(() => null)
-    const claimedCrit = new Set()
+    const claimed = new Set()
     order.forEach(({ p, slotIdx }) => {
-      const equippedElsewhere = new Set(claimedCrit)
+      const equippedElsewhere = new Set(claimed)
       Object.entries(team.gear || {}).forEach(([idx, g]) => {
         if (Number(idx) === slotIdx || !g) return
         TEAM_ITEM_SLOTS.forEach((s) => { if (typeof g[s] === 'string') equippedElsewhere.add(g[s]) })
@@ -1461,7 +1462,7 @@ export default function App() {
         interactionFor: (item, pet, sig) => itemPetInteraction(item, pet, sig),
       })
       recs.forEach((r) => {
-        if (r && r.item && statTypesOf(r.item).includes('Crit Chance')) claimedCrit.add(r.item.id)
+        if (r && r.item) claimed.add(r.item.id)
       })
       out[slotIdx] = recs
     })

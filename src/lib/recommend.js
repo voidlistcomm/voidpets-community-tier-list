@@ -24,14 +24,20 @@
 // Off-role stats count AGAINST an item (negative weights): a
 // defense-first item must never top the list for a Fighter, and an
 // offense-only item must never top it for a Tank. Mixed / all-stat
-// items (e.g. Plunger Hat — all five stats) still score well: their
-// role stats outweigh the off-role ones, so they stay good picks.
+// items (e.g. Plunger Hat — all five stats) still score well for Tanks;
+// for other roles they need a genuine interaction (see tank-stat veto
+// below), since any Defense/Stamina boost makes them a tank item.
 // Predominance guard: when an item's boosted stats are predominantly
 // off-role for the pet (off-role weight > role weight), it is a bad fit
 // for that role — unless its interaction line is a genuine
 // non-defensive synergy (debuffs, buffs, crit, extra actions, healing,
 // ignoring defense). A defensive interaction (shield / defense-scaling)
 // never rescues a predominantly off-role item.
+// Tank-stat veto (Dec 21, 2026): for every role except Tank, any item
+// boosting Defense or Stamina is rejected outright — a mixed item like
+// Gua Sha (Crit + Defense) passes the predominance guard above but is
+// still a tank item for an attacker or healer. Only a genuine
+// non-defensive interaction line rescues it. Tanks are unaffected.
 // An item needs a total of CLEAR_FIT_MIN_SCORE (3) to be a clear fit;
 // otherwise the slot reports "no clear fit" instead of recommending a
 // random item. 3 means at least one of the role's top stats, or a
@@ -208,6 +214,20 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0) => {
   const predominantlyOffRole = offW > roleW
   const defensiveInteraction = interactionLine && /shield|defense|counter damage/i.test(interactionLine)
   if (predominantlyOffRole && (!interactionLine || defensiveInteraction)) {
+    return { score: 0, why: null, types }
+  }
+  // Tank-stat veto (Dec 21, 2026): for every role except Tank, an item
+  // boosting Defense or Stamina is a tank item — Allen: "merry doesnt
+  // use gua shau". A mixed item (e.g. Gua Sha: Crit + Defense) slips
+  // past the predominance guard above because its on-role weight
+  // outweighs its off-role weight, so this vetoes it outright. Only a
+  // genuine non-defensive interaction line rescues it — the same rule
+  // the predominance guard uses (a defensive interaction never
+  // rescues). Tanks are unaffected: Defense/Stamina are on-role for
+  // them. (Pearl Cloche Hat / Bubblegum Scarf keep their rescue for
+  // Merry: their interaction lines for her are non-defensive.)
+  if (pet.role !== 'Tank' && types.some((t) => t === 'Defense' || t === 'Stamina')
+    && (!interactionLine || defensiveInteraction)) {
     return { score: 0, why: null, types }
   }
   // Kit-stat bonus (Dec 19, 2026): an item boosting a stat this pet's
