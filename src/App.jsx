@@ -8,6 +8,12 @@ import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREE
 import { getOrCreateSessionId, mergeActivity, aggregateVisits, mergeUserActivity, matchReportsByEmail } from './lib/admin-dashboard'
 import catalogue from './data/catalogue.json'
 
+// Team Builder hidden Dec 21, 2026 at Allen's request until the item
+// recommendations are ironed out — set to true to bring it back. The
+// team/gear data in localStorage is untouched, so restoring the tab
+// brings everyone's saved team back.
+const TEAM_BUILDER_ENABLED = false
+
 // ---------------------------------------------------------------------------
 // Voidpets Field Guide — Community Tier List
 // Reconstructed Dec 18, 2026 from the deployed build, then fixed:
@@ -1691,7 +1697,7 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
-        <nav><a href="#tier-list">Tier list</a><a href="#team-builder">Team Builder</a><a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>
+        <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder">Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>
         <div className="account-area">
           <button className="collection-btn" onClick={goToAccount} title="Your floor, username and collection">
             Account {ownedTotal > 0 && <span className="collection-count">{ownedTotal}</span>}
@@ -2146,7 +2152,7 @@ export default function App() {
           )}
         </section>
 
-        <section className="team-builder" id="team-builder">
+        {TEAM_BUILDER_ENABLED && (<section className="team-builder" id="team-builder">
           <div className="section-heading">
             <div>
               <div className="eyebrow">02 / TEAM BUILDER</div>
@@ -2339,7 +2345,7 @@ export default function App() {
           </div>
           {!owned.size && <p className="muted">“Best team from my collection” needs pets in My Collection — tick what you own in the Account tab first.</p>}
           <p className="muted">Your team is saved on this device only. Each pet takes one Head, one Neck and two Trinkets; an item can only be equipped once on the whole team.</p>
-        </section>
+        </section>)}
 
         <section className="contribute" id="about">
           <div>
