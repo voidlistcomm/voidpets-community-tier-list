@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
-import { recommendItemsForPet } from './lib/recommend'
+import { recommendItemsForPet, statTypesOf } from './lib/recommend'
 import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap } from './lib/team-swap'
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
@@ -124,14 +124,17 @@ const NEW_ARRIVALS = [
   { id: 'santa-hat', added: 'December 2026' },
 ]
 
-// --- Team Builder item stats (Dec 19, 2026) ---------------------------
+// --- Team Builder item stats (Dec 19, 2026; badges reworked Dec 21, 2026) ---
 // Item numbers live in the catalogue only as text in `stat_effects`
 // ("Defense 18, Crit Chance 2.4%") — 27 of 122 items have numbers, the
 // rest list stat types only ("Stamina, Defense"). parseItemStats pulls
 // the numbers out of that text as-is; nothing is invented or estimated.
 // The names of the boosted stats are shown as small "+" badges next to
 // the item itself (see statBadges below) — no numeric values are ever
-// displayed; items without numbers show no badges.
+// displayed. Badges come from the stat TYPES named in `stat_effects`
+// (via statTypesOf in src/lib/recommend.js), so every item that lists
+// boosted stats gets badges, whether or not it publishes numbers;
+// items with no `stat_effects` text get no badges, never invented ones.
 const ITEM_STAT_KEYS = ['Attack', 'Defense', 'Speed', 'Stamina', 'Crit Chance']
 const parseItemStats = (item) => {
   const out = {}
@@ -144,17 +147,16 @@ const parseItemStats = (item) => {
 }
 
 // Small stat badges for one item ("Defense +", "Crit +") — just the
-// name of each boosted stat plus a +, no numeric values at all. A badge
-// appears only for a stat the catalogue actually publishes a number
-// for (see parseItemStats); items with no published numbers get no
-// badges, never invented ones.
+// name of each boosted stat plus a +, no numeric values at all. One
+// badge per stat type named in the item's `stat_effects` text (see
+// statTypesOf); items with no stat text get no badges, never invented
+// ones.
 const statBadges = (item) => {
-  const stats = parseItemStats(item)
-  const entries = Object.entries(stats)
-  if (!entries.length) return null
+  const types = statTypesOf(item)
+  if (!types.length) return null
   return (
     <span className="stat-badges">
-      {entries.map(([k]) => <span key={k} className="stat-badge">{k === 'Crit Chance' ? 'Crit' : k} +</span>)}
+      {types.map((k) => <span key={k} className="stat-badge">{k === 'Crit Chance' ? 'Crit' : k} +</span>)}
     </span>
   )
 }
