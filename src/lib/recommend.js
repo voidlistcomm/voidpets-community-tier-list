@@ -36,21 +36,29 @@
 // otherwise the slot reports "no clear fit" instead of recommending a
 // random item. 3 means at least one of the role's top stats, or a
 // combination worth that much — a single off-role stat never qualifies.
+// Trinkets only (Dec 21, 2026): when nothing clears the bar, the best
+// owned trinket with a score above 0 is shown instead, flagged
+// fallback — a predominantly off-role item (score 0) is never shown,
+// in the fallback or anywhere else.
 export const ROLE_STAT_WEIGHTS = {
   Fighter: { Attack: 3, 'Crit Chance': 3, Speed: 2, Defense: -1, Stamina: -1 },
   Tank: { Stamina: 3, Defense: 3, Attack: -1, Speed: 0, 'Crit Chance': -2 },
-  Healer: { Speed: 2, Stamina: 2, Defense: 2, Attack: -1, 'Crit Chance': -1 },
-  Support: { Speed: 2, Stamina: 2, Defense: 2, Attack: -1, 'Crit Chance': -1 },
+  // Dec 21, 2026: Healer/Support mirror Fighter — Allen: "healers need
+  // attack and crit aswell." Previously Speed/Stamina/Defense 2 with
+  // Attack/Crit negative; now Attack/Crit/Speed lead like attackers.
+  Healer: { Attack: 3, 'Crit Chance': 3, Speed: 2, Defense: -1, Stamina: -1 },
+  Support: { Attack: 3, 'Crit Chance': 3, Speed: 2, Defense: -1, Stamina: -1 },
 }
 const ITEM_STAT_KEYS = ['Attack', 'Defense', 'Speed', 'Stamina', 'Crit Chance']
 const RARITY_VALUE = { Uber: 4, Legendary: 3, Epic: 2, Rare: 1 }
 export const CLEAR_FIT_MIN_SCORE = 3
 
 // The bar for a "clear fit", scaled to the role's best stat weight.
-// Fighter/Tank top out at weight 3, so their bar stays 3 — but
-// Healer/Support weights top out at 2, so a single on-role stat could
-// never clear a bar of 3 for them (Dec 19, 2026: Merry got no trinket
-// recommendations at all while Abandonment did). Their bar is 2.
+// Every role's weights top out at 3, so every bar is 3 — derived here
+// from the weights, not hard-coded. (Dec 19, 2026 the Healer/Support
+// bar was 2 because their weights topped out at 2 and Merry got no
+// trinket recommendations at all while Abandonment did; Dec 21, 2026
+// Healer/Support weights mirror Fighter, so the bar is 3 again.)
 export const clearFitMinForRole = (role) => {
   const weights = ROLE_STAT_WEIGHTS[role] || ROLE_STAT_WEIGHTS.Fighter
   return Math.min(CLEAR_FIT_MIN_SCORE, Math.max(...Object.values(weights)))
@@ -265,6 +273,10 @@ const compareKeys = (a, b) => {
 //     existing Interactions matcher (itemPetInteraction in App.jsx)
 // Trinket 1 and Trinket 2 share the Trinket pool; the Trinket 1 pick is
 // excluded from Trinket 2 so the same item is never recommended twice.
+// Trinket fallback (Dec 21, 2026): when no owned trinket clears the
+// bar, the best-scoring owned trinket with a score above 0 is shown
+// instead, marked `fallback: true` on the result. A predominantly
+// off-role item (score 0) is never shown. Head/Neck have no fallback.
 export const recommendItemsForPet = (pet, items, opts) => {
   const sig = opts.signals
   const slots = ['Head', 'Neck', 'Trinket 1', 'Trinket 2']
@@ -298,16 +310,47 @@ export const recommendItemsForPet = (pet, items, opts) => {
       })
       return best
     }
+    // Best owned item ignoring the bar — trinket fallback only (Dec 21,
+    // 2026). Only items with a score above 0 qualify: a score of 0
+    // means scoreItemForPet's predominance guard rejected the item, and
+    // a guard-rejected item is never recommended, in the fallback or
+    // anywhere else. The reason is the normal one when there is one;
+    // otherwise an honest "not a strong fit" line — never a claim that
+    // a bad fit is a good one.
+    const bestBelowBar = (candidates) => {
+      let best = null
+      candidates.forEach((it) => {
+        const interactionLine = opts.interactionFor ? opts.interactionFor(it, pet, sig) : null
+        const { score, why } = scoreItemForPet(it, pet, sig, interactionLine, critPicked)
+        if (score <= 0) return
+        const reason = why || `Best owned Trinket for this slot — not a strong fit for a ${pet.role}.`
+        const numbers = parseItemNumbers(it)
+        const numTotal = Object.values(numbers).reduce((a, b) => a + b, 0)
+        const key = [score, opts.tierValue ? opts.tierValue(it.id) : 3, RARITY_VALUE[it.rarity] || 0, numTotal]
+        if (!best || compareKeys(key, best.key) > 0 || (compareKeys(key, best.key) === 0 && it.name.localeCompare(best.item.name) < 0)) {
+          best = { item: it, score, why: reason, key }
+        }
+      })
+      return best
+    }
     let best = null
-    if (critPicked >= 2) {
-      const nonCrit = pool.filter((it) => !statTypesOf(it).includes('Crit Chance'))
-      best = evalPool(nonCrit.length ? nonCrit : pool)
-    } else {
-      best = evalPool(pool)
+    let fallback = false
+    const candidates = critPicked >= 2
+      ? (() => { const nonCrit = pool.filter((it) => !statTypesOf(it).includes('Crit Chance')); return nonCrit.length ? nonCrit : pool })()
+      : pool
+    best = evalPool(candidates)
+    // Trinket fallback: when no owned trinket clears the bar, show the
+    // next-best owned trinket (score above 0 only) instead of an empty
+    // slot. Head/Neck keep the bar with no fallback.
+    if (!best && slot.startsWith('Trinket')) {
+      best = bestBelowBar(candidates)
+      fallback = !!best
     }
     if (!best) return { slot, item: null, why: null, owned: false }
     used.add(best.item.id)
     if (statTypesOf(best.item).includes('Crit Chance')) critPicked += 1
-    return { slot, item: best.item, why: best.why, owned: !!(opts.owned && opts.owned.has(best.item.id)), score: best.score }
+    const out = { slot, item: best.item, why: best.why, owned: !!(opts.owned && opts.owned.has(best.item.id)), score: best.score }
+    if (fallback) out.fallback = true
+    return out
   })
 }
