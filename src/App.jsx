@@ -2134,9 +2134,6 @@ export default function App() {
           {!loading && ownedOnly && (
             <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 120 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={goToAccount}>Edit my collection</button></p>
           )}
-          {!loading && dataSource === 'bundled' && (
-            <p className="muted">Pets, art, stats and skills come straight from the game. Votes and notes are the community&apos;s.</p>
-          )}
           {loadError && <p className="muted">Live data note: {loadError}</p>}
           {!loading && !visible.length && (
             <p className="muted">No entries match those filters. Try clearing the search or a filter.</p>
@@ -2518,8 +2515,10 @@ export default function App() {
               {selectedMyVote && <> · Your vote: <b>{selectedMyVote.tier}</b></>}
             </p>
             <div className="modal-rule" />
-            <div className="field-label">COMMUNITY DESCRIPTIONS</div>
-            {entryNotes.length ? entryNotes.map((d) => (
+            {entryNotes.length > 0 && (
+              <>
+                <div className="field-label">COMMUNITY DESCRIPTIONS</div>
+                {entryNotes.map((d) => (
               <div key={d.id} className="note-card">
                 {editingDesc === d.id ? (
                   <>
@@ -2557,7 +2556,9 @@ export default function App() {
                   </>
                 )}
               </div>
-            )) : <p className="muted">No notes yet. Used this one in a fight? Say how it went.</p>}
+                ))}
+              </>
+            )}
             {user && hasFloor && (
               <>
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
