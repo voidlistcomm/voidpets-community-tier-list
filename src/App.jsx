@@ -1753,7 +1753,7 @@ export default function App() {
               aria-pressed={section === 'items'}
               onClick={() => switchSection('items')}
             >
-              <span>Items</span><small>120 catalogued items</small>
+              <span>Items</span><small>122 catalogued items</small>
             </button>
             <button
               type="button"
@@ -2018,10 +2018,10 @@ export default function App() {
               <div className="eyebrow">YOUR ROSTER</div>
               <h2>My <em>Collection</em></h2>
               <p className="muted">Tick what you own. Turn on “Only mine” and the board only shows your stuff. Saved on this device, no sign-in needed — and the collection sheet turns it into a clean page you can screenshot or save as a PDF.</p>
-              <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 120 items.</b></p>
+              <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items.</b></p>
               <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
                 <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
-                <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 120 owned</small></button>
+                <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 122 owned</small></button>
               </div>
               <label className="searchbox collection-search"><span>⌕</span>
                 <input value={collectionSearch} onChange={(e) => setCollectionSearch(e.target.value)} placeholder="Search your collection..." />
@@ -2132,7 +2132,7 @@ export default function App() {
             <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms{classFilter === 'support' ? ' and Support forms (separate entries ranking each pet\u2019s support function)' : ''}. Tap {CLASS_LABELS[classFilter]} again or All to go back to the rarity tabs.</p>
           )}
           {!loading && ownedOnly && (
-            <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 120 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={goToAccount}>Edit my collection</button></p>
+            <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 122 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={goToAccount}>Edit my collection</button></p>
           )}
           {loadError && <p className="muted">Live data note: {loadError}</p>}
           {!loading && !visible.length && (
@@ -2651,7 +2651,7 @@ export default function App() {
             <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
             <h2>Collection <em>sheet</em></h2>
             <p className="muted sheet-sub">
-              {myUsername ? `${myUsername} · ` : ''}{myFloor ? `Floor ${myFloor} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 120 items
+              {myUsername ? `${myUsername} · ` : ''}{myFloor ? `Floor ${myFloor} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items
             </p>
             {!owned.size ? (
               <p className="muted">Nothing ticked yet. Go to My Collection in the Account tab, tick what you own, then come back here for a clean sheet to screenshot or print.</p>
