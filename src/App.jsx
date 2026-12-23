@@ -422,9 +422,10 @@ export default function App() {
 
   // --- Bug report ----------------------------------------------------
   // No sign-in required. The report is saved to Supabase (bug_reports)
-  // and the reporter's own email app opens a prefilled message to
-  // voidlistcomm@gmail.com — a static site has no server to send
-  // email silently, so the mailto step is the actual delivery.
+  // — including screenshot URLs, which upload to the public
+  // `bug-screenshots` Storage bucket first — and the site team reads
+  // it in the admin dashboard. No email step: the form never opens
+  // the reporter's email app.
   const [bugName, setBugName] = useState('')
   const [bugEmail, setBugEmail] = useState('')
   const [bugPage, setBugPage] = useState('')
@@ -485,8 +486,7 @@ export default function App() {
     let screenshotUrls = []
     let shotsFailed = false
     // Upload screenshots first, so their public URLs can go on the report
-    // row and in the email. A failed upload never blocks the report —
-    // the report still saves and the mailto still opens.
+    // row. A failed upload never blocks the report.
     if (supabase && bugFiles.length) {
       const reportId = (typeof crypto !== 'undefined' && crypto.randomUUID)
         ? crypto.randomUUID()
@@ -528,25 +528,17 @@ export default function App() {
       } catch { saved = false }
     }
     if (shotsFailed) setBugShotsUnavailable(true)
-    const lines = [
-      `What went wrong: ${message}`,
-      bugPage.trim() ? `Page / pet or item: ${bugPage.trim()}` : null,
-      bugName.trim() ? `Name: ${bugName.trim()}` : null,
-      bugEmail.trim() ? `Email: ${bugEmail.trim()}` : null,
-      ...screenshotUrls.map((u) => `Screenshot: ${u}`),
-      `Sent from: https://voidpets-community-tier-list-woad.vercel.app/`,
-    ].filter(Boolean)
-    const mailto = `mailto:voidlistcomm@gmail.com?subject=${encodeURIComponent('Voidpets bug report')}&body=${encodeURIComponent(lines.join('\n\n'))}`
-    window.location.href = mailto
     setBugSending(false)
+    if (!saved) {
+      // Nothing was delivered — keep the form filled in so the
+      // reporter can try again instead of losing what they wrote.
+      setToast('Couldn’t save your report — check your connection and try again.')
+      return
+    }
     setBugSent(true)
-    setToast(saved
-      ? (shotsFailed
-        ? 'Report saved, but the screenshots did not upload — your email app will open so you can send the report, and attach the screenshots there.'
-        : 'Saved — your email app will open to send it to voidlistcomm@gmail.com.')
-      : (shotsFailed
-        ? 'Your email app will open to send the report to voidlistcomm@gmail.com — the screenshots did not upload, so please attach them to the email.'
-        : 'Your email app will open to send the report to voidlistcomm@gmail.com.'))
+    setToast(shotsFailed
+      ? 'Report received, but the screenshots didn’t upload — the details still came through.'
+      : 'Thanks — your report was received.')
     bugFiles.forEach((f) => URL.revokeObjectURL(f.preview))
     setBugFiles([])
     setBugName(''); setBugEmail(''); setBugPage(''); setBugMessage('')
@@ -2431,10 +2423,10 @@ export default function App() {
                 ))}
               </div>
             )}
-            {bugShotsUnavailable && <p className="bug-shots-warn">Screenshot uploads aren&apos;t available yet — your report still sends without them. Please attach the screenshots to the email instead.</p>}
+            {bugShotsUnavailable && <p className="bug-shots-warn">Screenshot uploads aren&apos;t available right now — your report still sends without them.</p>}
             <button type="submit" className="primary-btn full" disabled={bugSending}>{bugSending ? 'Sending…' : 'Submit bug report'}</button>
-            <p className="bug-note">Submitting saves your report here and opens your email app with a prefilled message to voidlistcomm@gmail.com — just press send in your email app to deliver it. No sign-in needed.</p>
-            {bugSent && <p className="bug-done">Thanks — your report was saved. If your email app opened, press send there to deliver it to voidlistcomm@gmail.com. If it did not open, you can email the details to voidlistcomm@gmail.com directly.</p>}
+            <p className="bug-note">Your report goes straight to the site team — no email app, no sign-in needed.</p>
+            {bugSent && <p className="bug-done">Thanks — your report was received. We&apos;ll take a look.</p>}
           </form>
         </section>
       </main>
