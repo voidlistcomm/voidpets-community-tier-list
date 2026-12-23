@@ -2425,7 +2425,6 @@ export default function App() {
             )}
             {bugShotsUnavailable && <p className="bug-shots-warn">Screenshot uploads aren&apos;t available right now — your report still sends without them.</p>}
             <button type="submit" className="primary-btn full" disabled={bugSending}>{bugSending ? 'Sending…' : 'Submit bug report'}</button>
-            <p className="bug-note">Your report goes straight to the site team — no email app, no sign-in needed.</p>
             {bugSent && <p className="bug-done">Thanks — your report was received. We&apos;ll take a look.</p>}
           </form>
         </section>
