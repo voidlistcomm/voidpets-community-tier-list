@@ -112,7 +112,7 @@ const HF_KITS = {
   },
 }
 const TIERS = ['SS', 'S', 'A', 'B', 'C', 'D']
-const TIER_COLORS = { SS: '#a64b2a', S: '#d88d70', A: '#d9b76e', B: '#8eaa83', C: '#8ca6a2', D: '#a3a09a' }
+const TIER_COLORS = { SS: '#ffd400', S: '#ff5a3c', A: '#b26bff', B: '#4da3ff', C: '#43c465', D: '#9aa0a6' }
 const TIER_VALUE = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 }
 
 // --- New Arrivals (Dec 19, 2026) --------------------------------------
@@ -1726,13 +1726,13 @@ export default function App() {
               <div>
                 <div className="eyebrow">MY ACCOUNT</div>
                 <h2>Your <em>account</em></h2>
-                <p>Your floor, username and collection — everything that makes the guide yours.</p>
+                <p>Your floor, your name, your stuff.</p>
               </div>
             ) : (
               <div>
-                <div className="eyebrow">01 / THE INDEX</div>
-                <h2>Community <em>rankings</em></h2>
-                <p>Vote on what belongs at the top. Rankings grow with every voice.</p>
+                <div className="eyebrow">VOIDPET DUNGEON · COMMUNITY TIER LIST</div>
+                <h2>The community <em>tier list</em></h2>
+                <p>Every pet and item, ranked by the people actually playing. Vote yours up or down — the board moves with the community.</p>
               </div>
             )}
             <div className="live-pill"><i /> {section === 'account' ? 'YOUR ACCOUNT' : 'COMMUNITY BOARD'}</div>
@@ -2017,7 +2017,7 @@ export default function App() {
 
               <div className="eyebrow">YOUR ROSTER</div>
               <h2>My <em>Collection</em></h2>
-              <p className="muted">Tick what you own, then turn on “Only mine” on the tier list to see the ranking based on what you have. Saved on this device — no sign-in needed. The collection sheet gives you a clean view of everything you own, ready to screenshot or save as a PDF.</p>
+              <p className="muted">Tick what you own. Turn on “Only mine” and the board only shows your stuff. Saved on this device, no sign-in needed — and the collection sheet turns it into a clean page you can screenshot or save as a PDF.</p>
               <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 120 items.</b></p>
               <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
                 <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
@@ -2135,7 +2135,7 @@ export default function App() {
             <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 120 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={goToAccount}>Edit my collection</button></p>
           )}
           {!loading && dataSource === 'bundled' && (
-            <p className="muted">Roster, artwork, stats and skills come from the bundled catalogue. Community votes and field notes live in the database.</p>
+            <p className="muted">Pets, art, stats and skills come straight from the game. Votes and notes are the community&apos;s.</p>
           )}
           {loadError && <p className="muted">Live data note: {loadError}</p>}
           {!loading && !visible.length && (
@@ -2156,13 +2156,13 @@ export default function App() {
                       <span>{entry.name}</span>
                       <small>{entry.rarity || communityTier(entry.id)} · {voteCount(entry.id)} votes</small>
                     </button>
-                  )) : <span className="empty-tier">No entries in this tier yet — be the first to shape it.</span>}
+                  )) : <span className="empty-tier">Nothing here yet — your vote could put the first one in.</span>}
                 </div>
               </div>
             ))}
           </div>
           <p className="board-footnote">
-            Tier placement reflects the community-wide vote plurality; your personal vote is editable at any time. Votes and descriptions are stored in the community database.
+            Tier placement is the community vote, plain and simple — most votes wins. Change your vote whenever you like.
           </p>
           </>
           )}
@@ -2365,9 +2365,9 @@ export default function App() {
 
         <section className="contribute" id="about">
           <div>
-            <div className="eyebrow">03 / YOUR FIELD NOTES</div>
-            <h2>Know something<br /><em>we missed?</em></h2>
-            <p>Every entry deserves more than a name. Add observations, explain an ability, or make the case for a different tier. The guide gets better when the community contributes.</p>
+            <div className="eyebrow">FIELD NOTES</div>
+            <h2>Got a <em>take?</em></h2>
+            <p>If a skill works different in-game than the guide says, or a pet punches way above its tier, write it down. This guide is only as good as the players writing it.</p>
             <button className="light-btn" onClick={() => setAuthOpen(true)}>Join the community <span>↗</span></button>
           </div>
           <div className="contribute-stamp">OPEN<br />FIELD<br />NOTES<span>✳</span></div>
@@ -2376,9 +2376,9 @@ export default function App() {
         <section className="new-arrivals" id="new-arrivals">
           <div className="section-heading">
             <div>
-              <div className="eyebrow">04 / NEW ARRIVALS</div>
-              <h2>New Arrivals — <em>December 2026</em></h2>
-              <p>Latest additions to the game. Refreshed each month.</p>
+              <div className="eyebrow">FRESH IN THE DUNGEON</div>
+              <h2>New this month — <em>December 2026</em></h2>
+              <p>What just dropped. Updated at the start of every month.</p>
             </div>
             <div className="live-pill"><i /> DECEMBER 2026</div>
           </div>
@@ -2402,9 +2402,9 @@ export default function App() {
         </section>
 
         <section className="bug-report" id="report-bug">
-          <div className="eyebrow">05 / REPORT A BUG</div>
-          <h2>Something <em>not working?</em></h2>
-          <p>Spotted a wrong stat, a broken image, a vote that would not save, or something else off? Tell us what happened and we will look into it.</p>
+          <div className="eyebrow">SPOTTED SOMETHING?</div>
+          <h2>Found a <em>bug?</em></h2>
+          <p>Wrong stat, broken image, vote that wouldn&apos;t save — tell us what happened and we&apos;ll fix it.</p>
           <form onSubmit={submitBugReport}>
             <div className="bug-row">
               <div>
@@ -2446,7 +2446,7 @@ export default function App() {
         <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
         <span>Fan-made community project · Not affiliated with Voidpet</span>
         <a href="/privacy.html" style={{color: 'inherit', textDecoration: 'none'}}>Privacy policy</a>
-        <span>BUILT TO GROW ↗</span>
+        <span>MADE BY PLAYERS, FOR PLAYERS</span>
       </footer>
 
       {toast && <div className="toast" onClick={() => setToast('')}>{toast} <b>×</b></div>}
@@ -2557,7 +2557,7 @@ export default function App() {
                   </>
                 )}
               </div>
-            )) : <p className="muted">No field notes yet — be the first to describe this entry.</p>}
+            )) : <p className="muted">No notes yet. Used this one in a fight? Say how it went.</p>}
             {user && hasFloor && (
               <>
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
@@ -2624,7 +2624,7 @@ export default function App() {
             <button type="button" className="close" onClick={() => setAuthOpen(false)}>×</button>
             <div className="eyebrow">BECOME A CONTRIBUTOR</div>
             <h2>Join the <em>field guide.</em></h2>
-            <p className="muted">Sign in to vote, write descriptions, and help shape the community rankings.</p>
+            <p className="muted">Sign in to vote, write notes and move the rankings.</p>
             {user && <p className="muted">Signed in as <b>{user.email}</b></p>}
             <button type="button" className="google-btn" onClick={signInWithGoogle}>
               <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" /><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" /><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" /><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z" /></svg>
