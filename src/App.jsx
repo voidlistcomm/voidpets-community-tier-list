@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { recommendItemsForPet, statTypesOf } from './lib/recommend'
 import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap } from './lib/team-swap'
@@ -13,6 +13,37 @@ import catalogue from './data/catalogue.json'
 // team/gear data in localStorage is untouched, so restoring the tab
 // brings everyone's saved team back.
 const TEAM_BUILDER_ENABLED = false
+
+// Google sign-in goes direct through Google Identity Services (GIS) so
+// Google's account chooser shows this site's own domain, not the
+// Supabase callback address (Dec 23, 2026 — Allen chose this over a
+// paid Supabase custom domain). The GIS button renders in the auth
+// modal; its credential (a Google ID token) is exchanged with Supabase
+// via signInWithIdToken, which links the same Google account to the
+// same Supabase user as the old redirect flow did — existing accounts,
+// floors, votes and admin status are untouched. The site's origins must
+// be listed as authorised JavaScript origins on this OAuth client
+// (Google Cloud Console > "Voidpets Field Guide" > Credentials), or
+// the button will not render.
+const GOOGLE_CLIENT_ID = '492245603869-kisdohtauq7p4jaui2s25egi16u0pdiu.apps.googleusercontent.com'
+
+// Load https://accounts.google.com/gsi/client once; the promise is
+// cached so the modal can re-open without re-injecting the script.
+let gisScriptPromise = null
+function loadGisScript() {
+  if (typeof window !== 'undefined' && window.google?.accounts?.id) return Promise.resolve()
+  if (gisScriptPromise) return gisScriptPromise
+  gisScriptPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script')
+    s.src = 'https://accounts.google.com/gsi/client'
+    s.async = true
+    s.defer = true
+    s.onload = () => resolve()
+    s.onerror = () => { gisScriptPromise = null; reject(new Error('GIS script failed to load')) }
+    document.head.appendChild(s)
+  })
+  return gisScriptPromise
+}
 
 // ---------------------------------------------------------------------------
 // Voidpets Field Guide — Community Tier List
@@ -268,6 +299,13 @@ export default function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
+  // Google Identity Services button state (see GOOGLE_CLIENT_ID above).
+  // googleBtnRef is the div the GIS button renders into; googleBusyRef
+  // guards against double-submitting the same credential.
+  const googleBtnRef = useRef(null)
+  const googleBusyRef = useRef(false)
+  const [googleError, setGoogleError] = useState('')
+  const [googleBusy, setGoogleBusy] = useState(false)
   const [toast, setToast] = useState('')
   // Toasts dismiss themselves so they never sit over content on mobile
   useEffect(() => {
@@ -577,6 +615,47 @@ export default function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user || null))
     return () => subscription.unsubscribe()
   }, [])
+
+  // Render the Google Identity Services sign-in button into the auth
+  // modal whenever it opens. The modal unmounts on close, so the
+  // container div is fresh each time — but clear it first anyway so a
+  // re-run never stacks two buttons. If the button has not rendered
+  // an iframe a few seconds in (e.g. this origin is not yet listed as
+  // an authorised JavaScript origin on the OAuth client), say so
+  // plainly instead of leaving a dead-looking button.
+  useEffect(() => {
+    if (!authOpen) return
+    let cancelled = false
+    let checkTimer = null
+    setGoogleError('')
+    loadGisScript().then(() => {
+      if (cancelled) return
+      const google = window.google
+      if (!google?.accounts?.id) { setGoogleError('Google sign-in could not be loaded — try email sign-in instead.'); return }
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredential,
+        auto_select: false,
+      })
+      const host = googleBtnRef.current
+      if (host) {
+        host.innerHTML = ''
+        const width = Math.max(200, Math.min(400, host.clientWidth || 320))
+        google.accounts.id.renderButton(host, { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', width })
+      }
+      checkTimer = setTimeout(() => {
+        if (cancelled) return
+        const hostNow = googleBtnRef.current
+        if (hostNow && !hostNow.querySelector('iframe')) {
+          setGoogleError('Google sign-in did not load — this address may not be listed as an allowed origin for the Google app yet. Email sign-in still works.')
+        }
+      }, 2500)
+    }).catch(() => { if (!cancelled) setGoogleError("Couldn't reach Google sign-in — try email sign-in instead.") })
+    return () => { cancelled = true; if (checkTimer) clearTimeout(checkTimer) }
+    // handleGoogleCredential only uses stable setters, refs and the
+    // supabase import, so depending on authOpen alone is safe here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authOpen])
 
 
   // --- Profile floor -------------------------------------------------
@@ -1551,25 +1630,32 @@ export default function App() {
     else { setUser(data.user); setAuthOpen(false) }
   }
 
-  // "Continue with Google" — hands off to Google, which redirects back to
-  // this site; the onAuthStateChange listener picks the session up from
-  // there (no callback page needed). If the Google provider is not enabled
-  // in the Supabase dashboard yet, say so plainly instead of dumping the
-  // raw error.
-  const signInWithGoogle = async () => {
+  // Google Identity Services credential callback: Google hands us an ID
+  // token for the account the visitor picked, on this site's own domain
+  // (no Supabase redirect). Exchange it with Supabase, which links the
+  // same Google account to the same Supabase user as the old redirect
+  // flow did. On failure say so plainly and leave the button usable
+  // for a retry — never leave the visitor signed out with no way back.
+  const handleGoogleCredential = async (response) => {
+    const credential = response?.credential
+    if (!credential) { setToast("Google sign-in didn't return an account — try again or use email sign-in."); return }
     if (!supabase) { setToast('Supabase is not configured in hosting yet.'); return }
-    let error
+    if (googleBusyRef.current) return
+    googleBusyRef.current = true
+    setGoogleBusy(true)
     try {
-      ;({ error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin },
-      }))
-    } catch (err) { setToast("Couldn't reach Google sign-in — try email sign-in instead."); return }
-    if (!error) return // browser is leaving for Google; the session lands on return
-    if (/provider|not enabled|unsupported/i.test(error.message || '')) {
-      setToast("Google sign-in isn't set up yet — use email sign-in for now.")
-    } else {
-      setToast("Google sign-in didn't work — try email sign-in instead.")
+      const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: credential })
+      if (error) {
+        setToast("Google sign-in didn't work — " + (error.message || 'try email sign-in instead.'))
+        return
+      }
+      if (data?.user) setUser(data.user)
+      setAuthOpen(false)
+    } catch (err) {
+      setToast("Couldn't finish Google sign-in — " + (err.message || 'try email sign-in instead.'))
+    } finally {
+      googleBusyRef.current = false
+      setGoogleBusy(false)
     }
   }
 
@@ -2032,8 +2118,8 @@ export default function App() {
                         <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} aria-label={`I own ${e.name}`} />
                         <span className="collection-card-check" aria-hidden="true">{isOwned(e.id) ? '✓' : ''}</span>
                         {e.image_url
-                          ? <img src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                          : <span className="chip-symbol">{e.category === 'item' ? '✧' : '✿'}</span>}
+                          ? <img className={e.category === 'pet' ? 'pet' : undefined} src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          : <span className={e.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{e.category === 'item' ? '✧' : '✿'}</span>}
                         <span className="collection-card-name">{e.name}</span>
                         <span className="collection-card-meta">
                           <span className="tier-dot" style={{ background: TIER_COLORS[communityTier(e.id)] }}>{communityTier(e.id)}</span>
@@ -2140,8 +2226,8 @@ export default function App() {
                     <button key={entry.id} className={isOwned(entry.id) ? 'entry-chip owned' : 'entry-chip'} onClick={() => { setSelected(entry); setToast('') }}>
                       {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
                       {entry.image_url
-                        ? <img className="chip-image" src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                        : <span className="chip-symbol">{entry.category === 'item' ? '✧' : '✿'}</span>}
+                        ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                        : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
                       <span>{entry.name}</span>
                       <small>{entry.rarity || communityTier(entry.id)} · {voteCount(entry.id)} votes</small>
                     </button>
@@ -2262,8 +2348,8 @@ export default function App() {
                   return (
                     <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
                       {e.image_url
-                        ? <img className="chip-image" src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                        : <span className="chip-symbol">✿</span>}
+                        ? <img className="chip-image pet" src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                        : <span className="chip-symbol pet">✿</span>}
                       <span>{e.name}</span>
                       <small>{e.rarity} · {e.role} · Tier {communityTier(e.id)}</small>
                       {isOwned(e.id) && <span className="owned-mark" title="You own this">✓</span>}
@@ -2379,8 +2465,8 @@ export default function App() {
                 <button key={id} type="button" className="entry-chip arrival-chip" onClick={() => setSelected(entry)} title={`Open ${entry.name}`}>
                   <span className="arrival-badge">NEW · {added}</span>
                   {entry.image_url
-                    ? <img className="chip-image" src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                    : <span className="chip-symbol">{entry.category === 'item' ? '✧' : '✿'}</span>}
+                    ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                    : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
                   <span>{entry.name}</span>
                   <small>{entry.rarity}{entry.role ? ` · ${entry.role}` : ''}{entry.item_slot ? ` · ${entry.item_slot}` : ''} · Tier {communityTier(entry.id)}</small>
                   {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
@@ -2445,7 +2531,7 @@ export default function App() {
             <button className="close" onClick={() => setSelected(null)}>×</button>
             <div className="eyebrow">FIELD ENTRY / {selected.category.toUpperCase()}</div>
             {selected.image_url
-              ? <img className="entry-image" src={selected.image_url} alt={selected.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+              ? <img className={selected.category === 'pet' ? 'entry-image pet' : 'entry-image'} src={selected.image_url} alt={selected.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
               : <div className="entry-emblem">{selected.category === 'item' ? '✧' : '✿'}</div>}
             <h2>{selected.name}</h2>
             <p className="muted">{selected.summary || 'No official entry description has been added yet.'}</p>
@@ -2618,10 +2704,9 @@ export default function App() {
             <h2>Join the <em>field guide.</em></h2>
             <p className="muted">Sign in to vote, write notes and move the rankings.</p>
             {user && <p className="muted">Signed in as <b>{user.email}</b></p>}
-            <button type="button" className="google-btn" onClick={signInWithGoogle}>
-              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" /><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" /><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" /><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z" /></svg>
-              Continue with Google
-            </button>
+            <div ref={googleBtnRef} className="google-btn-wrap" aria-label="Sign in with Google" />
+            {googleBusy && <p className="muted google-status">Signing you in…</p>}
+            {googleError && <p className="muted google-error">{googleError}</p>}
             <div className="auth-divider"><span>OR WITH EMAIL</span></div>
             <label className="field-label">EMAIL</label>
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
@@ -2656,8 +2741,8 @@ export default function App() {
                       {g.list.map((e) => (
                         <span key={e.id} className="sheet-tile" title={`${e.name} · ${e.rarity} · Tier ${communityTier(e.id)}`}>
                           {e.image_url
-                            ? <img src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                            : <span className="chip-symbol">{e.category === 'item' ? '✧' : '✿'}</span>}
+                            ? <img className="pet" src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                            : <span className="chip-symbol pet">{e.category === 'item' ? '✧' : '✿'}</span>}
                           <span className="sheet-tile-name">{e.name}</span>
                           <span className="sheet-tile-meta">{e.rarity}</span>
                         </span>
