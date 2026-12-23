@@ -305,6 +305,7 @@ export default function App() {
   const [ownedOnly, setOwnedOnly] = useState(false)
   const [collectionSearch, setCollectionSearch] = useState('')
   const [collectionSection, setCollectionSection] = useState('pets')
+  const [sheetOpen, setSheetOpen] = useState(false)
   const toggleOwned = (id) => {
     setOwned((prev) => {
       const next = new Set(prev)
@@ -1141,6 +1142,16 @@ export default function App() {
        { label: 'Epic & Rare pets', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
     : [{ label: 'Legendary & Uber items', list: collectionFiltered.filter((e) => ['Legendary', 'Uber'].includes(e.rarity)) },
        { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
+  // --- Collection sheet (Dec 23, 2026) ---------------------------------
+  // Screenshot/print-friendly view of everything owned, rendered from
+  // the same localStorage set. Pets grouped by community tier, items by
+  // slot (Head / Neck / Trinket), each sorted by rarity then name.
+  const RARITY_ORDER = { Uber: 0, Legendary: 1, Epic: 2, Rare: 3, Common: 4 }
+  const sheetOwnedPets = collectionEntries.filter((e) => e.category === 'pet' && owned.has(e.id))
+  const sheetOwnedItems = collectionEntries.filter((e) => e.category === 'item' && owned.has(e.id))
+  const sheetPetTiers = TIERS.map((t) => ({ tier: t, list: sheetOwnedPets.filter((e) => communityTier(e.id) === t).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.list.length)
+  const sheetItemSlots = ['Head', 'Neck', 'Trinket'].map((slot) => ({ slot, list: sheetOwnedItems.filter((e) => e.item_slot === slot).sort((a, b) => (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9) || a.name.localeCompare(b.name)) })).filter((g) => g.list.length)
+  const sheetDate = new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' })
   // --- Team Builder (Dec 19, 2026) -----------------------------------
   // Team = up to 4 pets (Voidpet Dungeon teams cap at 4), each with up
   // to 4 equipped items (Head / Neck / Trinket 1 / Trinket 2). Stored on this device
@@ -2006,7 +2017,7 @@ export default function App() {
 
               <div className="eyebrow">YOUR ROSTER</div>
               <h2>My <em>Collection</em></h2>
-              <p className="muted">Tick what you own, then turn on “Only mine” on the tier list to see the ranking based on what you have. Saved on this device — no sign-in needed.</p>
+              <p className="muted">Tick what you own, then turn on “Only mine” on the tier list to see the ranking based on what you have. Saved on this device — no sign-in needed. The collection sheet gives you a clean view of everything you own, ready to screenshot or save as a PDF.</p>
               <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 120 items.</b></p>
               <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
                 <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
@@ -2023,15 +2034,19 @@ export default function App() {
                       {g.list.every((e) => isOwned(e.id)) ? 'Deselect all' : 'Select all'}
                     </button>
                   </div>
-                  <div className="collection-list">
+                  <div className="collection-grid">
                     {g.list.map((e) => (
-                      <label key={e.id} className={isOwned(e.id) ? 'collection-row owned' : 'collection-row'}>
-                        <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} />
+                      <label key={e.id} className={isOwned(e.id) ? 'collection-card owned' : 'collection-card'}>
+                        <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} aria-label={`I own ${e.name}`} />
+                        <span className="collection-card-check" aria-hidden="true">{isOwned(e.id) ? '✓' : ''}</span>
                         {e.image_url
-                          ? <img src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          ? <img src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                           : <span className="chip-symbol">{e.category === 'item' ? '✧' : '✿'}</span>}
-                        <span className="collection-name">{e.name}</span>
-                        <small>{e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''} · Tier {communityTier(e.id)}</small>
+                        <span className="collection-card-name">{e.name}</span>
+                        <span className="collection-card-meta">
+                          <span className="tier-dot" style={{ background: TIER_COLORS[communityTier(e.id)] }}>{communityTier(e.id)}</span>
+                          {e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''}
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -2040,6 +2055,7 @@ export default function App() {
               {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
               <div className="collection-actions">
                 <button type="button" className="primary-btn" onClick={() => { setOwnedOnly(true); switchSection('pets'); document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' }) }}>Show my ranking ↗</button>
+                <button type="button" className="collection-btn" onClick={() => setSheetOpen(true)} disabled={!owned.size} title={owned.size ? 'A clean, printable view of everything you own' : 'Tick something you own first'}>Collection sheet ↗</button>
                 <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
               </div>
             </div>
@@ -2624,6 +2640,66 @@ export default function App() {
               {authMode === 'signup' ? 'Already registered? Sign in' : 'New here? Create an account'}
             </button>
           </form>
+        </div>
+      )}
+
+      {sheetOpen && (
+        <div className="overlay sheet-overlay" onClick={() => setSheetOpen(false)}>
+          <div className="modal sheet-modal collection-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="My collection sheet">
+            <button type="button" className="close sheet-close" onClick={() => setSheetOpen(false)}>×</button>
+            <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
+            <h2>Collection <em>sheet</em></h2>
+            <p className="muted sheet-sub">
+              {myUsername ? `${myUsername} · ` : ''}{myFloor ? `Floor ${myFloor} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 120 items
+            </p>
+            {!owned.size ? (
+              <p className="muted">Nothing ticked yet. Go to My Collection in the Account tab, tick what you own, then come back here for a clean sheet to screenshot or print.</p>
+            ) : (
+              <>
+                <div className="detail-heading">PETS · {ownedPetCount} OWNED</div>
+                {sheetPetTiers.map((g) => (
+                  <div className="sheet-group" key={g.tier}>
+                    <div className="sheet-tier-label" style={{ background: TIER_COLORS[g.tier] }}>{g.tier}</div>
+                    <div className="sheet-tiles">
+                      {g.list.map((e) => (
+                        <span key={e.id} className="sheet-tile" title={`${e.name} · ${e.rarity} · Tier ${communityTier(e.id)}`}>
+                          {e.image_url
+                            ? <img src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                            : <span className="chip-symbol">{e.category === 'item' ? '✧' : '✿'}</span>}
+                          <span className="sheet-tile-name">{e.name}</span>
+                          <span className="sheet-tile-meta">{e.rarity}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                {!sheetPetTiers.length && <p className="muted">No pets owned yet.</p>}
+                <div className="detail-heading">ITEMS · {ownedItemCount} OWNED</div>
+                {sheetItemSlots.map((g) => (
+                  <div className="sheet-group" key={g.slot}>
+                    <div className="sheet-slot-label">{g.slot.toUpperCase()}</div>
+                    <div className="sheet-tiles">
+                      {g.list.map((e) => (
+                        <span key={e.id} className="sheet-tile" title={`${e.name} · ${e.rarity} · ${e.item_slot}`}>
+                          {e.image_url
+                            ? <img src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                            : <span className="chip-symbol">✧</span>}
+                          <span className="sheet-tile-name">{e.name}</span>
+                          <span className="sheet-tile-meta">{e.rarity}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                {!sheetItemSlots.length && <p className="muted">No items owned yet.</p>}
+              </>
+            )}
+            <div className="sheet-actions">
+              <button type="button" className="primary-btn" onClick={() => window.print()} disabled={!owned.size}>Download PDF / Print</button>
+              <button type="button" className="text-btn" onClick={() => setSheetOpen(false)}>Close</button>
+            </div>
+            <p className="muted sheet-print-hint">In the print dialog, choose “Save as PDF” — the sheet is laid out to fit on one or two pages.</p>
+          </div>
         </div>
       )}
     </div>
