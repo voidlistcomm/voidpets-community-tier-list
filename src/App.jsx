@@ -1958,10 +1958,10 @@ export default function App() {
       <header className="topbar">
         {(section === 'account' || section === 'bug') ? (
           <button type="button" className="brand brand-back" onClick={() => goToSectionAll('pets')} title="Go back to the Voidpets Field Guide">
-            <span className="brand-back-arrow">←</span><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span>
+            <span className="brand-back-arrow">←</span><span className="brand-mark">✳</span><span>Tierlist</span>
           </button>
         ) : (
-          <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
+          <a className="brand" href="#"><span className="brand-mark">✳</span><span>Tierlist</span></a>
         )}
         {(section === 'pets' || section === 'items') && <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder">Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>}
         <div className="account-area">
@@ -2783,7 +2783,7 @@ export default function App() {
       </main>
 
       <footer>
-        <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
+        <a className="brand" href="#"><span className="brand-mark">✳</span><span>Tierlist</span></a>
         <span>Fan-made community project · Not affiliated with Voidpet</span>
         <a href="/privacy.html" style={{color: 'inherit', textDecoration: 'none'}}>Privacy policy</a>
         <span>MADE BY PLAYERS, FOR PLAYERS</span>
