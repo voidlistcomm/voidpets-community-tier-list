@@ -2647,6 +2647,15 @@ export default function App() {
               {selectedMyVote && <> · Your vote: <b>{selectedMyVote.tier}</b></>}
             </p>
             <div className="modal-rule" />
+            {!user && <p className="muted">Sign in to add a field note or vote.</p>}
+            <div className="vote-label">CAST YOUR TIER VOTE</div>
+            <div className="vote-buttons">
+              {TIERS.map((t) => (
+                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!user || !hasFloor} title={!user ? 'Sign in to vote' : !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
+              ))}
+            </div>
+            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>}
+            {!user && <p className="muted floor-gate-hint">Sign in to vote — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>}
             {entryNotes.length > 0 && (
               <>
                 <div className="field-label">COMMUNITY DESCRIPTIONS</div>
@@ -2691,15 +2700,6 @@ export default function App() {
                 ))}
               </>
             )}
-            {!user && <p className="muted">Sign in to add a field note or vote.</p>}
-            <div className="vote-label">CAST YOUR TIER VOTE</div>
-            <div className="vote-buttons">
-              {TIERS.map((t) => (
-                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!user || !hasFloor} title={!user ? 'Sign in to vote' : !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
-              ))}
-            </div>
-            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>}
-            {!user && <p className="muted floor-gate-hint">Sign in to vote — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>}
             {user && hasFloor && (
               <>
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
