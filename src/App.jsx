@@ -433,6 +433,8 @@ export default function App() {
   const [myUsername, setMyUsername] = useState('')
   const [usernameInput, setUsernameInput] = useState('')
   // Settings sub-menu in the Account tab: username / privacy / comments.
+  // The whole section is collapsed by default — tap SETTINGS to open it.
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState('username')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -2190,7 +2192,12 @@ export default function App() {
                   </div>
                 </>
               )}
-              <div className="eyebrow" style={{ marginTop: 28 }}>SETTINGS</div>
+              <button type="button" className="collection-group-toggle settings-toggle" onClick={() => setSettingsOpen((v) => !v)} aria-expanded={settingsOpen}>
+                <span className="detail-heading">SETTINGS</span>
+                <span aria-hidden="true">{settingsOpen ? '▾' : '▸'}</span>
+              </button>
+              {settingsOpen && (
+              <>
               <h2><em>Settings</em></h2>
               <div className="section-switch settings-switch" role="group" aria-label="Settings">
                 <button type="button" className={settingsTab === 'username' ? 'active' : ''} aria-pressed={settingsTab === 'username'} onClick={() => setSettingsTab('username')}><span>Username</span></button>
@@ -2273,6 +2280,8 @@ export default function App() {
                     })
                   )}
                 </div>
+              )}
+              </>
               )}
 {user && isAdmin && (
                 <div className="admin-panel">
@@ -2815,6 +2824,8 @@ export default function App() {
           <p className="muted">Your team is saved on this device only. Each pet takes one Head, one Neck and two Trinkets; an item can only be equipped once on the whole team.</p>
         </section>)}
 
+        {(section === 'pets' || section === 'items') && (
+        <>
         <section className="contribute" id="about">
           <div>
             <div className="eyebrow">PLAYER-MADE SOLUTIONS</div>
@@ -2858,6 +2869,8 @@ export default function App() {
           <p>Wrong stat, broken image, vote that wouldn&apos;t save — tell us what happened and we&apos;ll fix it.</p>
           <button type="button" className="primary-btn" onClick={goToBug}>Report a bug ↗</button>
         </section>
+        </>
+        )}
       </main>
 
       <footer>
