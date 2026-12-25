@@ -2241,12 +2241,6 @@ export default function App() {
           </div>
 
           {loading && <p className="muted">Loading the field guide…</p>}
-          {!loading && classView && (
-            <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms{classFilter === 'support' ? ' and Support forms (separate entries ranking each pet\u2019s support function)' : ''}. Tap {CLASS_LABELS[classFilter]} again to go back to the rarity tabs.</p>
-          )}
-          {!loading && ownedOnly && (
-            <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 122 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={goToAccount}>Edit my collection</button></p>
-          )}
           {loadError && <p className="muted">Live data note: {loadError}</p>}
           {!loading && !visible.length && (
             <p className="muted">No entries match those filters. Try clearing the search or a filter.</p>
