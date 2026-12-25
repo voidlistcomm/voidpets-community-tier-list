@@ -1974,6 +1974,7 @@ export default function App() {
           {section !== 'account' && (
           <button className="collection-btn" onClick={goToAccount} title="Your username and collection">
             Account
+            {user && myUsername && <small>{myUsername}</small>}
           </button>
           )}
           {!user && (

@@ -262,6 +262,7 @@ footer a:hover{color:var(--gold)}
 
 /* --- My Collection --- */
 .collection-btn{border:2px solid var(--gold);background:transparent;color:var(--gold);padding:10px 16px;border-radius:999px;font:800 12px var(--font-body);letter-spacing:.05em;cursor:pointer}
+.collection-btn small{display:block;font-size:10px;font-weight:400;color:var(--ink-dim);letter-spacing:0;text-transform:none;margin-top:2px}
 .collection-btn:hover{background:rgba(255,197,61,.12)}
 .collection-count{display:inline-block;background:var(--gold);color:#1c1300;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:11px;font-weight:800}
 .owned-check{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink-faint);border-radius:999px;padding:4px 7px;font:700 9px var(--font-body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
