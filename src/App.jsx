@@ -2244,7 +2244,7 @@ export default function App() {
 
           <div className="tabs">
             {tabs.map((t) => (
-              <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { setTab(t.id); setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all'); if (ITEM_TABS.includes(t.id)) setClassFilter('all') }}>
+              <button key={t.id} className={tab === t.id && !classView ? 'active' : ''} onClick={() => { setTab(t.id); setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all'); setClassFilter('all') }}>
                 <span>{t.label}</span><small>{t.sub}</small>
               </button>
             ))}
