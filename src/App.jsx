@@ -900,6 +900,20 @@ export default function App() {
     await loadAdminDashboard()
   }
 
+  // --- Admin: resolve a bug report -----------------------------------
+  // The dashboard listed reports but had no way to clear one. Resolving
+  // sets status to 'resolved'; the open-reports count drops and the
+  // report stays listed with a resolved badge. Needs the
+  // bug_reports_update_admin policy (20261224_bug_report_resolve.sql)
+  // or RLS denies the update.
+  const resolveReport = async (report) => {
+    if (!user || !isAdmin || !supabase) return
+    const { error } = await supabase.from('bug_reports').update({ status: 'resolved' }).eq('id', report.id)
+    if (error) { setToast('Could not resolve that report: ' + (error.message || 'database error')); return }
+    setToast('Bug report resolved.')
+    await loadAdminDashboard()
+  }
+
   // --- Admin: per-account drill-down ---------------------------------
   // Click an account in the Accounts table to see everything that user
   // has done: every vote, comment, like and (matched) bug report,
@@ -1824,6 +1838,8 @@ export default function App() {
             ) : (
               <div>
                 <div className="eyebrow">VOIDPET DUNGEON · COMMUNITY TIER LIST</div>
+                <h2>Community <em>tier list</em></h2>
+                <p>Every pet and item, ranked by the people actually playing.</p>
               </div>
             )}
             <div className="live-pill"><i /> {section === 'account' ? 'YOUR ACCOUNT' : 'COMMUNITY BOARD'}</div>
@@ -1960,7 +1976,8 @@ export default function App() {
                     <div key={r.id} className="admin-report">
                       <div className="admin-report-head">
                         <b>{r.page || 'No page given'}</b>
-                        <span className="admin-report-status">{r.status || 'open'}</span>
+                        <span className={r.status === 'resolved' ? 'admin-report-status resolved' : 'admin-report-status'}>{r.status || 'open'}</span>
+                        {r.status === 'open' && <button type="button" className="text-btn inline" onClick={() => resolveReport(r)}>Resolve</button>}
                         <span className="muted">{r.created_at ? fmtDate(r.created_at) : ''}</span>
                       </div>
                       <p>{r.message}</p>
@@ -2150,7 +2167,6 @@ export default function App() {
           <>
           {section === 'pets' && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
-              <span>CLASS</span>
               {['all', 'tank', 'support', 'healer', 'attacker'].map((c) => (
                 <button
                   key={c}
@@ -2168,7 +2184,6 @@ export default function App() {
 
           {section === 'items' && (
             <div className="class-buttons" role="group" aria-label="Filter items by equipment slot">
-              <span>SLOT</span>
               {['all', ...itemSlots].map((s) => (
                 <button
                   key={s}
