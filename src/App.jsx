@@ -2223,7 +2223,17 @@ export default function App() {
                   className={slotFilter === s ? 'active' : ''}
                   aria-pressed={slotFilter === s}
                   title={`${s} items`}
-                  onClick={() => setSlotFilter(slotFilter === s ? 'all' : s)}
+                  onClick={() => {
+                    if (slotFilter === s) { setSlotFilter('all'); return }
+                    setSlotFilter(s)
+                    // A slot with no items on the current rarity tab (e.g. every
+                    // Trinket is Epic/Rare, so the Legendary tab is empty for it)
+                    // jumps to the tab that actually has that slot's items.
+                    const inTab = (t) => entries.some((e) => e.category === 'item' && e.item_slot === s &&
+                      (t === 'items-legendary' ? ['Legendary', 'Uber'].includes(e.rarity) : ['Epic', 'Rare'].includes(e.rarity)))
+                    if (tab === 'items-legendary' && !inTab('items-legendary') && inTab('items-epic-rare')) setTab('items-epic-rare')
+                    else if (tab === 'items-epic-rare' && !inTab('items-epic-rare') && inTab('items-legendary')) setTab('items-legendary')
+                  }}
                 >
                   {s}
                 </button>
