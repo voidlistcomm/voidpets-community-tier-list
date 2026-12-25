@@ -1232,6 +1232,29 @@ export default function App() {
        { label: 'Epic & Rare pets', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
     : [{ label: 'Legendary & Uber items', list: collectionFiltered.filter((e) => ['Legendary', 'Uber'].includes(e.rarity)) },
        { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
+
+  // Jump search (bottom of the tier list): searches the whole catalogue
+  // — every pet and item, whatever tab or filter is showing — and
+  // tapping a result jumps to that entry: the right section and rarity
+  // tab, every filter cleared back to the "all" list, and the entry's
+  // detail open on top of it.
+  const jumpResults = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return []
+    return collectionEntries.filter((e) => e.name.toLowerCase().includes(q)).slice(0, 8)
+  }, [search, collectionEntries])
+  const jumpToEntry = (entry) => {
+    const nextSection = entry.category === 'item' ? 'items' : 'pets'
+    const nextTab = entry.category === 'item'
+      ? (['Legendary', 'Uber'].includes(entry.rarity) ? 'items-legendary' : 'items-epic-rare')
+      : (entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form') ? 'legendary' : 'epic-rare')
+    setSection(nextSection)
+    setTab(nextTab)
+    setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
+    setClassFilter('all'); setOwnedOnly(false); setSearch('')
+    setSelected(entry)
+    document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
+  }
   // --- Collection sheet (Dec 23, 2026) ---------------------------------
   // Screenshot/print-friendly view of everything owned, rendered from
   // the same localStorage set. Pets grouped by community tier, items by
@@ -2208,9 +2231,6 @@ export default function App() {
           </div>
 
           <div className="toolbar">
-            <label className="searchbox"><span>⌕</span>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search the field guide..." />
-            </label>
             <div className="filter-wrap"><span>SHOW</span>
               <select value={tierFilter} onChange={(e) => setTierFilter(e.target.value)} aria-label="Filter by tier">
                 <option value="all">All tiers</option>
@@ -2275,6 +2295,23 @@ export default function App() {
           <p className="board-footnote">
             Tier placement is the community vote, plain and simple — most votes wins. Change your vote whenever you like.
           </p>
+          <div className="jump-search">
+            <div className="eyebrow">FIND A PET OR ITEM</div>
+            <label className="searchbox"><span>⌕</span>
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search all pets and items..." aria-label="Search all pets and items" />
+            </label>
+            {jumpResults.length > 0 && (
+              <div className="jump-results" role="listbox" aria-label="Matching pets and items">
+                {jumpResults.map((e) => (
+                  <button key={e.id} type="button" onClick={() => jumpToEntry(e)}>
+                    <span>{e.name}</span>
+                    <small>{e.category === 'item' ? 'Item' : 'Pet'} · {e.rarity}</small>
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="muted">Searches every pet and item — tap a result to jump to it.</p>
+          </div>
           </>
           )}
         </section>
