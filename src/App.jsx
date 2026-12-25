@@ -2602,17 +2602,17 @@ export default function App() {
               ? <img className={selected.category === 'pet' ? 'entry-image pet' : 'entry-image'} src={selected.image_url} alt={selected.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
               : <div className="entry-emblem">{selected.category === 'item' ? '✧' : '✿'}</div>}
             <h2>{selected.name}</h2>
-            <p className="muted">{selected.summary || 'No official entry description has been added yet.'}</p>
             {selected.rarity && <p className="muted">Rarity: <b>{selected.rarity}</b></p>}
-            {hasHigherForm(selected) && selected.category === 'pet' && !selected.id.endsWith('-higher-form') && (
-              <p className="muted">Higher Form available — Uber variant, {HIGHER_FORM_DUST.toLocaleString()} Vivid Dust.</p>
-            )}
             <div className="detail-tags">
               {selected.rarity && <span>{selected.rarity}</span>}
               {selected.element && <span>{selected.element} type</span>}
               {selected.role && <span>{selected.role}</span>}
               {selected.item_slot && <span>{selected.item_slot}</span>}
             </div>
+            <p className="muted">{selected.summary || 'No official entry description has been added yet.'}</p>
+            {hasHigherForm(selected) && selected.category === 'pet' && !selected.id.endsWith('-higher-form') && (
+              <p className="muted">Higher Form available — Uber variant, {HIGHER_FORM_DUST.toLocaleString()} Vivid Dust.</p>
+            )}
             {selected.category === 'pet' && (selected.stamina != null || selected.attack != null) && (
               <>
                 <div className="detail-heading">BASE BATTLE STATS</div>
