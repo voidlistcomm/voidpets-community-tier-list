@@ -2036,7 +2036,87 @@ export default function App() {
                 <p><button type="button" className="text-btn" onClick={signOut}>Sign out</button></p>
               )}
 
-              {user && isAdmin && (
+              
+
+              <div className="eyebrow">YOUR ROSTER</div>
+              <h2>My <em>Collection</em></h2>
+              <p className="muted">Tick what you own. Turn on “Only mine” and the board only shows your stuff. Saved on this device, no sign-in needed — and the collection sheet turns it into a clean page you can screenshot or save as a PDF.</p>
+              <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items.</b></p>
+              <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
+                <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
+                <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 122 owned</small></button>
+              </div>
+              <label className="searchbox collection-search"><span>⌕</span>
+                <input value={collectionSearch} onChange={(e) => setCollectionSearch(e.target.value)} placeholder="Search your collection..." />
+              </label>
+              {collectionGroups.map((g) => g.list.length > 0 && (
+                <div key={g.label}>
+                  <div className="collection-group-head">
+                    <button type="button" className="collection-group-toggle" onClick={() => toggleCollectionGroup(g.label)} aria-expanded={isCollectionGroupOpen(g.label)}>
+                      <span className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</span>
+                      <span aria-hidden="true">{isCollectionGroupOpen(g.label) ? '▾' : '▸'}</span>
+                    </button>
+                    <button type="button" className="text-btn inline" onClick={() => toggleGroupOwned(g.list)}>
+                      {g.list.every((e) => isOwned(e.id)) ? 'Deselect all' : 'Select all'}
+                    </button>
+                  </div>
+                  {isCollectionGroupOpen(g.label) && (
+                  <div className="collection-grid">
+                    {g.list.map((e) => (
+                      <label key={e.id} className={isOwned(e.id) ? 'collection-card owned' : 'collection-card'}>
+                        <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} aria-label={`I own ${e.name}`} />
+                        <span className="collection-card-check" aria-hidden="true">{isOwned(e.id) ? '✓' : ''}</span>
+                        {e.image_url
+                          ? <img className={e.category === 'pet' ? 'pet' : undefined} src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          : <span className={e.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{e.category === 'item' ? '✧' : '✿'}</span>}
+                        <span className="collection-card-name">{e.name}</span>
+                        <span className="collection-card-meta">
+                          <span className="tier-dot" style={{ background: TIER_COLORS[communityTier(e.id)] }}>{communityTier(e.id)}</span>
+                          {e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  )}
+                </div>
+              ))}
+              {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
+              <div className="collection-actions">
+                <button type="button" className="primary-btn" onClick={() => { setOwnedOnly(true); switchSection('pets'); document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' }) }}>Show my ranking ↗</button>
+                <button type="button" className="collection-btn" onClick={() => setSheetOpen(true)} disabled={!owned.size} title={owned.size ? 'A clean, printable view of everything you own' : 'Tick something you own first'}>Collection sheet ↗</button>
+                <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
+              </div>
+              <div className="eyebrow" style={{ marginTop: 28 }}>YOUR RANKINGS</div>
+              <h2>My <em>rankings</em></h2>
+              {!user && <p className="muted">Sign in to see your rankings.</p>}
+              {user && myRankings.length === 0 && <p className="muted">You haven&apos;t ranked anything yet — tap a pet or item and cast your vote.</p>}
+              {user && myRankings.length > 0 && (
+                <>
+                  <p className="muted">{myRankings.length} ranking{myRankings.length === 1 ? '' : 's'} · {myCommentLikes} like{myCommentLikes === 1 ? '' : 's'} on your comments. A green + means someone ranked it higher than you, a red − means lower.</p>
+                  <div className="tier-board my-rankings-board">
+                    {myRankingGroups.map((g) => (
+                      <div className="tier-row" key={g.tier}>
+                        <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
+                        <div className="tier-content">
+                          {g.list.map(({ entry, tier }) => {
+                            const lean = voteLean(entry.id)
+                            return (
+                              <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
+                                {entry.image_url
+                                  ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                  : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                                {lean.higher > 0 && <span className="lean-mark lean-up" title={`${lean.higher} voted higher than you`}>+{lean.higher}</span>}
+                                {lean.lower > 0 && <span className="lean-mark lean-down" title={`${lean.lower} voted lower than you`}>−{lean.lower}</span>}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+{user && isAdmin && (
                 <div className="admin-panel">
                   <div className="eyebrow">ADMIN DASHBOARD</div>
                   <h2>Site <em>overview</em></h2>
@@ -2237,85 +2317,6 @@ export default function App() {
                   </label>
                   {bansLoading && <p className="muted">Loading banned accounts…</p>}
                 </div>
-              )}
-
-              <div className="eyebrow">YOUR ROSTER</div>
-              <h2>My <em>Collection</em></h2>
-              <p className="muted">Tick what you own. Turn on “Only mine” and the board only shows your stuff. Saved on this device, no sign-in needed — and the collection sheet turns it into a clean page you can screenshot or save as a PDF.</p>
-              <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items.</b></p>
-              <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
-                <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
-                <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 122 owned</small></button>
-              </div>
-              <label className="searchbox collection-search"><span>⌕</span>
-                <input value={collectionSearch} onChange={(e) => setCollectionSearch(e.target.value)} placeholder="Search your collection..." />
-              </label>
-              {collectionGroups.map((g) => g.list.length > 0 && (
-                <div key={g.label}>
-                  <div className="collection-group-head">
-                    <button type="button" className="collection-group-toggle" onClick={() => toggleCollectionGroup(g.label)} aria-expanded={isCollectionGroupOpen(g.label)}>
-                      <span className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</span>
-                      <span aria-hidden="true">{isCollectionGroupOpen(g.label) ? '▾' : '▸'}</span>
-                    </button>
-                    <button type="button" className="text-btn inline" onClick={() => toggleGroupOwned(g.list)}>
-                      {g.list.every((e) => isOwned(e.id)) ? 'Deselect all' : 'Select all'}
-                    </button>
-                  </div>
-                  {isCollectionGroupOpen(g.label) && (
-                  <div className="collection-grid">
-                    {g.list.map((e) => (
-                      <label key={e.id} className={isOwned(e.id) ? 'collection-card owned' : 'collection-card'}>
-                        <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} aria-label={`I own ${e.name}`} />
-                        <span className="collection-card-check" aria-hidden="true">{isOwned(e.id) ? '✓' : ''}</span>
-                        {e.image_url
-                          ? <img className={e.category === 'pet' ? 'pet' : undefined} src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                          : <span className={e.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{e.category === 'item' ? '✧' : '✿'}</span>}
-                        <span className="collection-card-name">{e.name}</span>
-                        <span className="collection-card-meta">
-                          <span className="tier-dot" style={{ background: TIER_COLORS[communityTier(e.id)] }}>{communityTier(e.id)}</span>
-                          {e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  )}
-                </div>
-              ))}
-              {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
-              <div className="collection-actions">
-                <button type="button" className="primary-btn" onClick={() => { setOwnedOnly(true); switchSection('pets'); document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' }) }}>Show my ranking ↗</button>
-                <button type="button" className="collection-btn" onClick={() => setSheetOpen(true)} disabled={!owned.size} title={owned.size ? 'A clean, printable view of everything you own' : 'Tick something you own first'}>Collection sheet ↗</button>
-                <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
-              </div>
-              <div className="eyebrow" style={{ marginTop: 28 }}>YOUR RANKINGS</div>
-              <h2>My <em>rankings</em></h2>
-              {!user && <p className="muted">Sign in to see your rankings.</p>}
-              {user && myRankings.length === 0 && <p className="muted">You haven&apos;t ranked anything yet — tap a pet or item and cast your vote.</p>}
-              {user && myRankings.length > 0 && (
-                <>
-                  <p className="muted">{myRankings.length} ranking{myRankings.length === 1 ? '' : 's'} · {myCommentLikes} like{myCommentLikes === 1 ? '' : 's'} on your comments. A green + means someone ranked it higher than you, a red − means lower.</p>
-                  <div className="tier-board my-rankings-board">
-                    {myRankingGroups.map((g) => (
-                      <div className="tier-row" key={g.tier}>
-                        <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
-                        <div className="tier-content">
-                          {g.list.map(({ entry, tier }) => {
-                            const lean = voteLean(entry.id)
-                            return (
-                              <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
-                                {entry.image_url
-                                  ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                                  : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
-                                {lean.higher > 0 && <span className="lean-mark lean-up" title={`${lean.higher} voted higher than you`}>+{lean.higher}</span>}
-                                {lean.lower > 0 && <span className="lean-mark lean-down" title={`${lean.lower} voted lower than you`}>−{lean.lower}</span>}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </>
               )}
             </div>
           ) : section === 'bug' ? (
