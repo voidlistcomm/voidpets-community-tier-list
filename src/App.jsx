@@ -1804,9 +1804,11 @@ export default function App() {
           <button className="collection-btn" onClick={goToAccount} title="Your floor, username and collection">
             Account {ownedTotal > 0 && <span className="collection-count">{ownedTotal}</span>}
           </button>
-          <button className="account-btn" onClick={() => user ? signOut() : setAuthOpen(true)}>
-            {user ? 'Sign out' : 'Sign in'} <span>↗</span>
-          </button>
+          {!user && (
+            <button className="account-btn" onClick={() => setAuthOpen(true)}>
+              Sign in <span>↗</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -1892,6 +1894,10 @@ export default function App() {
                   </button>
                   {myUsername && <span className="floor-local-note">shown on your comments</span>}
                 </label>
+              )}
+
+              {user && (
+                <p><button type="button" className="text-btn" onClick={signOut}>Sign out</button></p>
               )}
 
               {user && isAdmin && (
