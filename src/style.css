@@ -279,6 +279,7 @@ footer a:hover{color:var(--gold)}
 .collection-group-toggle{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:1;min-width:0;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:left}
 .collection-group-toggle .detail-heading{flex:1;min-width:0}
 /* Settings sub-menu (Account tab): stacked password fields. */
+.settings-switch{flex-wrap:wrap}
 .settings-field{display:block;margin:10px 0}
 .settings-field span{display:block;font-size:9px;letter-spacing:.16em;color:var(--ink-dim);font-weight:800;margin:0 0 6px}
 .settings-field input{width:100%;border:1px solid var(--line);background:var(--bg-2);padding:12px;font:600 13px var(--font-body);color:var(--ink);outline-color:var(--violet);border-radius:8px}
@@ -496,7 +497,8 @@ footer a:hover{color:var(--gold)}
   .overlay{padding:12px 8px}
   .floor-control{padding:5px 6px 5px 10px;font-size:11px}
   .floor-control input{width:48px;font-size:14px}
-  .username-control input{width:130px}
+  .username-control{flex-wrap:wrap}
+  .username-control input{flex:1 1 160px;min-width:0;width:auto}
   .tier-section .floor-control{padding:10px 12px;gap:8px}
   .tier-section .floor-control input{width:64px}
   .collection-btn{padding:9px 12px;font-size:11px}

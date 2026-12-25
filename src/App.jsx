@@ -2199,7 +2199,6 @@ export default function App() {
               </div>
               {settingsTab === 'username' && user && (
                 <div>
-                  <p className="muted">Your username is <b>{myUsername || '—'}</b>. This is the name shown on your comments.</p>
                   <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters — letters, numbers, spaces, dots, hyphens and underscores.">
                     <span>New username</span>
                     <input
