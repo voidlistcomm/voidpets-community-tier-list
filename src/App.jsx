@@ -357,8 +357,9 @@ export default function App() {
   const [collectionSection, setCollectionSection] = useState('pets')
   const [sheetOpen, setSheetOpen] = useState(false)
   // Collection image: the sheet renders as one picture — pets and items
-  // together — made with html2canvas from the sheet itself, so what
-  // you see is what the image holds. No print dialog, no PDF.
+  // together, names only, no pictures — made with html2canvas from
+  // the sheet itself, so what you see is what the image holds.
+  // No print dialog, no PDF.
   const sheetRef = useRef(null)
   const [sheetImage, setSheetImage] = useState(null) // data URL | null
   const [sheetMaking, setSheetMaking] = useState(false)
@@ -367,22 +368,8 @@ export default function App() {
     setSheetImage(null)
     setSheetOpen(true)
     setSheetMaking(true)
-    // Let the sheet render, then wait until every icon has actually
-    // loaded — a fixed delay is not enough (Dec 25, 2026: the pets
-    // capture ran while most icons were still loading, so the image
-    // came out as blank parchment tiles). Poll every 100ms, give up
-    // after 8s so a missing file can never hang the sheet.
+    // Let the sheet render before capturing it.
     await new Promise((r) => setTimeout(r, 300))
-    const el = sheetRef.current
-    if (el) {
-      const deadline = Date.now() + 8000
-      for (;;) {
-        const imgs = [...el.querySelectorAll('img')]
-        if (imgs.every((img) => img.complete)) break
-        if (Date.now() > deadline) break
-        await new Promise((r) => setTimeout(r, 100))
-      }
-    }
     try {
       const canvas = sheetRef.current ? await html2canvas(sheetRef.current, { backgroundColor: '#120e1a', scale: 2 }) : null
       setSheetImage(canvas ? canvas.toDataURL('image/png') : null)
@@ -1979,13 +1966,13 @@ export default function App() {
         {(section === 'pets' || section === 'items') && <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder">Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>}
         <div className="account-area">
           {section !== 'account' && (
-          <button className="collection-btn" data-icon="◉" onClick={goToAccount} title="Your username and collection">
+          <button className="collection-btn" onClick={goToAccount} title="Your username and collection">
             Account
             {user && myUsername && <small>{myUsername}</small>}
           </button>
           )}
           {!user && (
-            <button className="account-btn" data-icon="→" onClick={() => setAuthOpen(true)}>
+            <button className="account-btn" onClick={() => setAuthOpen(true)}>
               Sign in <span>↗</span>
             </button>
           )}
@@ -2012,7 +1999,7 @@ export default function App() {
             <button
               type="button"
               className={section === 'pets' ? 'active' : ''}
-              data-icon="✿"
+             
               aria-pressed={section === 'pets'}
               onClick={() => goToSectionAll('pets')}
             >
@@ -2021,7 +2008,7 @@ export default function App() {
             <button
               type="button"
               className={section === 'items' ? 'active' : ''}
-              data-icon="✧"
+             
               aria-pressed={section === 'items'}
               onClick={() => goToSectionAll('items')}
             >
@@ -2043,8 +2030,8 @@ export default function App() {
               <h2>My <em>Collection</em></h2>
               <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items.</b></p>
               <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
-                <button type="button" className={collectionSection === 'pets' ? 'active' : ''} data-icon="✿" aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
-                <button type="button" className={collectionSection === 'items' ? 'active' : ''} data-icon="✧" aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 122 owned</small></button>
+                <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
+                <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 122 owned</small></button>
               </div>
               <label className="searchbox collection-search"><span>⌕</span>
                 <input value={collectionSearch} onChange={(e) => setCollectionSearch(e.target.value)} placeholder="Search your collection..." />
@@ -2084,7 +2071,7 @@ export default function App() {
               ))}
               {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
               <div className="collection-actions">
-                <button type="button" className="collection-btn" data-icon="▦" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as one image — pets and items together">Collection image ↗</button>
+                <button type="button" className="collection-btn" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as one image — pets and items together">Collection image ↗</button>
               </div>
               <h2>My <em>rankings</em></h2>
               {!user && <p className="muted">Sign in to see your rankings.</p>}
@@ -2123,10 +2110,10 @@ export default function App() {
               <>
               <h2><em>Settings</em></h2>
               <div className="section-switch settings-switch" role="group" aria-label="Settings">
-                <button type="button" className={settingsTab === 'username' ? 'active' : ''} data-icon="✎" aria-pressed={settingsTab === 'username'} onClick={() => setSettingsTab('username')}><span>Username</span></button>
-                <button type="button" className={settingsTab === 'privacy' ? 'active' : ''} data-icon="⚿" aria-pressed={settingsTab === 'privacy'} onClick={() => setSettingsTab('privacy')}><span>Privacy</span></button>
-                <button type="button" className={settingsTab === 'comments' ? 'active' : ''} data-icon="✉" aria-pressed={settingsTab === 'comments'} onClick={() => setSettingsTab('comments')}><span>Comments</span></button>
-                <button type="button" data-icon="→" onClick={signOut} title="Sign out of your account"><span>Sign out</span></button>
+                <button type="button" className={settingsTab === 'username' ? 'active' : ''} aria-pressed={settingsTab === 'username'} onClick={() => setSettingsTab('username')}><span>Username</span></button>
+                <button type="button" className={settingsTab === 'privacy' ? 'active' : ''} aria-pressed={settingsTab === 'privacy'} onClick={() => setSettingsTab('privacy')}><span>Privacy</span></button>
+                <button type="button" className={settingsTab === 'comments' ? 'active' : ''} aria-pressed={settingsTab === 'comments'} onClick={() => setSettingsTab('comments')}><span>Comments</span></button>
+                <button type="button" onClick={signOut} title="Sign out of your account"><span>Sign out</span></button>
               </div>
               {settingsTab === 'username' && user && (
                 <div>
@@ -2142,7 +2129,7 @@ export default function App() {
                       aria-label="Your new username, shown on your comments"
                       maxLength={20}
                     />
-                    <button type="button" className="floor-save" data-icon="✓" onClick={saveUsername} disabled={usernameSaving || usernameInput === myUsername}>
+                    <button type="button" className="floor-save" onClick={saveUsername} disabled={usernameSaving || usernameInput === myUsername}>
                       {usernameSaving ? 'Saving…' : 'Save'}
                     </button>
                   </label>
@@ -2160,7 +2147,7 @@ export default function App() {
                     <span>Confirm new password</span>
                     <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Repeat the new password" autoComplete="new-password" />
                   </label>
-                  <button type="button" className="primary-btn" data-icon="✎" onClick={changePassword} disabled={privacySaving || !newPassword || newPassword !== confirmPassword}>
+                  <button type="button" className="primary-btn" onClick={changePassword} disabled={privacySaving || !newPassword || newPassword !== confirmPassword}>
                     {privacySaving ? 'Saving…' : 'Change password'}
                   </button>
                   <div className="detail-heading">CHANGE EMAIL</div>
@@ -2175,7 +2162,7 @@ export default function App() {
                       placeholder={user.email || 'you@example.com'}
                       aria-label="Your new email address"
                     />
-                    <button type="button" className="floor-save" data-icon="✓" onClick={changeEmail} disabled={emailSaving || !newEmail || newEmail === user.email}>
+                    <button type="button" className="floor-save" onClick={changeEmail} disabled={emailSaving || !newEmail || newEmail === user.email}>
                       {emailSaving ? 'Sending…' : 'Send'}
                     </button>
                   </label>
@@ -2369,7 +2356,7 @@ export default function App() {
                             const banned = bannedUsers.find((b) => b.user_id === adminSelectedUser.id)
                             if (banned) return <button type="button" className="secondary-btn" onClick={async () => { await unbanUser(banned); loadUserDetail(adminSelectedUser) }}>Unban this account</button>
                             if (adminSelectedUser.id === user.id) return null
-                            return <button type="button" className="ban-btn" data-icon="✕" onClick={async () => { await banTarget(adminSelectedUser); if (adminSelectedUser) loadUserDetail(adminSelectedUser) }} disabled={banBusy}>{banBusy ? 'Banning…' : 'Ban this account'}</button>
+                            return <button type="button" className="ban-btn" onClick={async () => { await banTarget(adminSelectedUser); if (adminSelectedUser) loadUserDetail(adminSelectedUser) }} disabled={banBusy}>{banBusy ? 'Banning…' : 'Ban this account'}</button>
                           })()}
                         </>
                       )}
@@ -2400,7 +2387,7 @@ export default function App() {
                       aria-label="Reason for the ban (optional)"
                       maxLength={200}
                     />
-                    <button type="button" className="ban-btn" data-icon="✕" onClick={banUser} disabled={banBusy || !banUsername.trim()}>
+                    <button type="button" className="ban-btn" onClick={banUser} disabled={banBusy || !banUsername.trim()}>
                       {banBusy ? 'Banning…' : 'Ban'}
                     </button>
                   </label>
@@ -2444,7 +2431,7 @@ export default function App() {
                   </div>
                 )}
                 {bugShotsUnavailable && <p className="bug-shots-warn">Screenshot uploads aren&apos;t available right now — your report still sends without them.</p>}
-                <button type="submit" className="primary-btn full" data-icon="✎" disabled={bugSending}>{bugSending ? 'Sending…' : 'Submit bug report'}</button>
+                <button type="submit" className="primary-btn full" disabled={bugSending}>{bugSending ? 'Sending…' : 'Submit bug report'}</button>
                 {bugSent && <p className="bug-done">Thanks — your report was received. We&apos;ll take a look.</p>}
               </form>
             </section>
@@ -2730,7 +2717,7 @@ export default function App() {
                 <div className="suggest-box">
                   <div className="detail-heading">SUGGESTED SWAP</div>
                   <p>{teamSuggestion.reason}</p>
-                  <button type="button" className="primary-btn" data-icon="↗" onClick={applySuggestion}>{teamSuggestion.action === 'add' ? `Add ${teamSuggestion.pet.name} ↗` : `Swap in ${teamSuggestion.pet.name} ↗`}</button>
+                  <button type="button" className="primary-btn" onClick={applySuggestion}>{teamSuggestion.action === 'add' ? `Add ${teamSuggestion.pet.name} ↗` : `Swap in ${teamSuggestion.pet.name} ↗`}</button>
                 </div>
               )}
               {!teamSuggestion && teamAnalysis.filled.length === 4 && <p className="muted">No swap suggested — this team looks solid on roles and tiers.</p>}
@@ -2738,7 +2725,7 @@ export default function App() {
           </div>
 
           <div className="team-actions">
-            <button type="button" className="primary-btn" data-icon="★" onClick={buildBestTeamFromCollection} disabled={!owned.size}>Best team from my collection ↗</button>
+            <button type="button" className="primary-btn" onClick={buildBestTeamFromCollection} disabled={!owned.size}>Best team from my collection ↗</button>
             <button type="button" className="secondary-btn" onClick={copyTeam} disabled={!teamAnalysis.filled.length}>Copy team</button>
             <button type="button" className="text-btn inline" onClick={clearTeam}>Clear team</button>
           </div>
@@ -2753,7 +2740,7 @@ export default function App() {
             <div className="eyebrow">PLAYER-MADE SOLUTIONS</div>
             <h2>Stuck on a <em>floor?</em></h2>
             <p>Builds that beat the floor or boss you're stuck on, made by players who already cleared it — matched to the pets and items you own.</p>
-            <a className="light-btn" data-icon="↗" href="https://voidpros.com/" target="_blank" rel="noopener noreferrer">Find a build on VoidPros <span>↗</span></a>
+            <a className="light-btn" href="https://voidpros.com/" target="_blank" rel="noopener noreferrer">Find a build on VoidPros <span>↗</span></a>
           </div>
         </section>
 
@@ -2772,7 +2759,7 @@ export default function App() {
               if (!entry) return null
               return (
                 <button key={id} type="button" className="entry-chip arrival-chip" onClick={() => setSelected(entry)} title={`Open ${entry.name}`}>
-                  <span className="arrival-badge">NEW · {added}</span>
+                  <span className="arrival-badge">NEW</span>
                   {entry.image_url
                     ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                     : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
@@ -2789,7 +2776,7 @@ export default function App() {
           <div className="eyebrow">SPOTTED SOMETHING?</div>
           <h2>Found a <em>bug?</em></h2>
           <p>Wrong stat, broken image, vote that wouldn&apos;t save — tell us what happened and we&apos;ll fix it.</p>
-          <button type="button" className="primary-btn" data-icon="✎" onClick={goToBug}>Report a bug ↗</button>
+          <button type="button" className="primary-btn" onClick={goToBug}>Report a bug ↗</button>
         </section>
         </>
         )}
@@ -2864,7 +2851,7 @@ export default function App() {
             {/* Support-form entries are ranking entries, not ownable pets —
                 no "I own this" toggle for them. */}
             {!selected.id.endsWith('-support') && (
-            <button type="button" data-icon="✓" className={isOwned(selected.id) ? 'own-toggle active' : 'own-toggle'} aria-pressed={isOwned(selected.id)} onClick={() => toggleOwned(selected.id)}>
+            <button type="button" className={isOwned(selected.id) ? 'own-toggle active' : 'own-toggle'} aria-pressed={isOwned(selected.id)} onClick={() => toggleOwned(selected.id)}>
               {isOwned(selected.id) ? '✓ I own this' : 'I own this'}
             </button>
             )}
@@ -2878,7 +2865,7 @@ export default function App() {
                   <>
                     <textarea value={editingText} onChange={(e) => setEditingText(e.target.value)} />
                     <div className="note-actions">
-                      <button className="primary-btn" data-icon="✓" onClick={() => saveEditedNote(d)}>Save</button>
+                      <button className="primary-btn" onClick={() => saveEditedNote(d)}>Save</button>
                       <button className="text-btn" onClick={() => { setEditingDesc(null); setEditingText('') }}>Cancel</button>
                     </div>
                   </>
@@ -2917,7 +2904,7 @@ export default function App() {
               <>
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
                 <textarea id="description" value={descText} onChange={(e) => setDescText(e.target.value)} placeholder="Share what you know about this pet or item..." />
-                <button className="primary-btn full" data-icon="✎" onClick={publishNote}>Publish field note ↗</button>
+                <button className="primary-btn full" onClick={publishNote}>Publish field note ↗</button>
               </>
             )}
             <div className="modal-rule" />
@@ -2982,7 +2969,7 @@ export default function App() {
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
             <label className="field-label">PASSWORD</label>
             <input type="password" required minLength="6" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
-            <button className="primary-btn full" data-icon="→" type="submit">{authMode === 'signup' ? 'Create account' : 'Sign in'} ↗</button>
+            <button className="primary-btn full" type="submit">{authMode === 'signup' ? 'Create account' : 'Sign in'} ↗</button>
             <button type="button" className="text-btn" onClick={() => setAuthMode(authMode === 'signup' ? 'signin' : 'signup')}>
               {authMode === 'signup' ? 'Already registered? Sign in' : 'New here? Create an account'}
             </button>
@@ -3000,7 +2987,7 @@ export default function App() {
               <div className="sheet-images">
                 <figure className="sheet-image">
                   <img src={sheetImage} alt="My collection" />
-                  <a className="primary-btn small" data-icon="↓" href={sheetImage} download="voidpets-collection.png">Save collection image ↓</a>
+                  <a className="primary-btn small" href={sheetImage} download="voidpets-collection.png">Save collection image ↓</a>
                 </figure>
               </div>
             ) : (
@@ -3018,9 +3005,7 @@ export default function App() {
                     <div className="sheet-tiles">
                       {g.list.map((e) => (
                         <span key={e.id} className="sheet-tile" title={`${e.name} · ${e.rarity} · Tier ${communityTier(e.id)}`}>
-                          {e.image_url
-                            ? <img className="pet" src={e.image_url} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                            : <span className="chip-symbol pet">{e.category === 'item' ? '✧' : '✿'}</span>}
+                          {e.name}
                         </span>
                       ))}
                     </div>
@@ -3034,9 +3019,7 @@ export default function App() {
                     <div className="sheet-tiles">
                       {g.list.map((e) => (
                         <span key={e.id} className="sheet-tile" title={`${e.name} · ${e.rarity} · ${e.item_slot}`}>
-                          {e.image_url
-                            ? <img src={e.image_url} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                            : <span className="chip-symbol">✧</span>}
+                          {e.name}
                         </span>
                       ))}
                     </div>

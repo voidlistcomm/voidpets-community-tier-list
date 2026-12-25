@@ -43,34 +43,6 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 /* --- Buttons --- */
 .account-btn,.primary-btn,.light-btn{border:0;background:linear-gradient(180deg,var(--gold) 0%,#e8a91c 60%,#c98f12 100%);color:#1c1300;padding:13px 19px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer;text-decoration:none;box-shadow:0 3px 0 var(--gold-deep),inset 0 1px 0 rgba(255,255,255,.35)}
 .primary-btn.small{padding:8px 12px}
-/* Slanted two-tone buttons (Dec 25, 2026): every button follows the
-   reference — a parallelogram with a white icon chip on the left and
-   the coloured body on the right. The chip only renders when the
-   button carries a data-icon glyph; without one the button is just
-   slanted. clip-path cuts borders and box-shadows, so outline buttons
-   (.collection-btn, .own-toggle) go solid here, and the depth comes
-   from a drop-shadow filter that follows the slanted shape. */
-.account-btn,.primary-btn,.light-btn,.collection-btn,.own-toggle,.ban-btn,.floor-save,
-.section-switch button,.class-buttons button,.like-btn,.owned-check,.collection-group-toggle{
-  position:relative;
-  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));
-}
-.class-buttons button,.like-btn,.owned-check,.collection-group-toggle{clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
-.account-btn[data-icon]::before,.primary-btn[data-icon]::before,.light-btn[data-icon]::before,
-.collection-btn[data-icon]::before,.own-toggle[data-icon]::before,.ban-btn[data-icon]::before,
-.floor-save[data-icon]::before,.section-switch button[data-icon]::before{
-  content:attr(data-icon);
-  position:absolute;left:0;top:0;bottom:0;width:36px;
-  display:grid;place-items:center;
-  background:#fff;color:#1c1300;font-size:15px;font-weight:800;
-  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
-}
-.account-btn[data-icon],.primary-btn[data-icon],.light-btn[data-icon],
-.collection-btn[data-icon],.own-toggle[data-icon],.ban-btn[data-icon],
-.floor-save[data-icon],.section-switch button[data-icon]{padding-left:48px}
-.collection-btn{background:linear-gradient(180deg,var(--gold) 0%,#e8a91c 60%,#c98f12 100%);color:#1c1300}
-.own-toggle{background:var(--panel);color:var(--gold)}
 .account-btn:hover,.primary-btn:hover,.light-btn:hover{filter:brightness(1.08)}
 .account-btn:active,.primary-btn:active,.light-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold-deep)}
 .account-btn span,.primary-btn span,.light-btn span{margin-left:12px}
@@ -177,7 +149,7 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .new-arrivals p{max-width:520px;color:var(--ink-dim);line-height:1.7;font-size:14px}
 .arrivals-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .arrival-chip{position:relative;padding-top:26px}
-.arrival-badge{position:absolute;top:6px;left:8px;background:var(--red);color:#fff;font-size:8px;font-weight:800;letter-spacing:.12em;padding:3px 8px;border-radius:8px}
+.arrival-badge{position:absolute;top:6px;left:8px;background:var(--red);color:#fff;font-size:8px;font-weight:800;letter-spacing:.12em;padding:3px 8px;border-radius:8px;white-space:nowrap}
 
 /* --- Bug report --- */
 .bug-report{margin:0 5vw 20px;padding:58px 8%;background:var(--panel);border:1px solid var(--line);border-radius:18px}
@@ -289,14 +261,14 @@ footer a:hover{color:var(--gold)}
 .account-panel .floor-control{margin-bottom:14px}
 
 /* --- My Collection --- */
-.collection-btn{background:linear-gradient(180deg,var(--gold) 0%,#e8a91c 60%,#c98f12 100%);color:#1c1300;padding:10px 16px;border-radius:8px;font:800 12px var(--font-body);letter-spacing:.05em;cursor:pointer}
+.collection-btn{border:2px solid var(--gold);background:transparent;color:var(--gold);padding:10px 16px;border-radius:8px;font:800 12px var(--font-body);letter-spacing:.05em;cursor:pointer}
 .collection-btn small{display:block;font-size:10px;font-weight:400;color:var(--ink-dim);letter-spacing:0;text-transform:none;margin-top:2px}
 .collection-btn:hover{background:rgba(255,197,61,.12)}
 .collection-count{display:inline-block;background:var(--gold);color:#1c1300;border-radius:8px;padding:1px 8px;margin-left:6px;font-size:11px;font-weight:800}
 .owned-check{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink-faint);border-radius:8px;padding:4px 7px;font:700 9px var(--font-body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .owned-check input{accent-color:var(--gold);width:12px;height:12px;margin:0;cursor:pointer}
 .owned-check:has(input:checked){border-color:var(--gold);color:var(--gold)}
-.own-toggle{display:block;margin:4px 0 10px;background:var(--panel);color:var(--gold);padding:9px 16px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer}
+.own-toggle{display:block;margin:4px 0 10px;border:2px solid var(--gold);background:transparent;color:var(--gold);padding:9px 16px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer}
 .own-toggle.active{background:var(--gold);color:#1c1300}
 .collection-modal{width:min(100%,640px)}
 .collection-search{max-width:none;margin:14px 0 6px}
@@ -342,15 +314,12 @@ footer a:hover{color:var(--gold)}
 .sheet-group{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
 .sheet-tier-label{flex-shrink:0;width:34px;height:34px;display:grid;place-items:center;color:#14101c;font:400 15px var(--font-display);border-radius:6px}
 .sheet-slot-label{flex-shrink:0;width:64px;padding:9px 0;font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--ink-dim);text-align:right}
-.sheet-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;flex:1;width:100%}
-.sheet-tile{display:grid;place-items:center;border:1px solid var(--line);background:var(--raised);padding:4px;border-radius:8px}
-.sheet-tile img{width:44px;height:44px;object-fit:contain;background:#17102a;border-radius:4px}
-.sheet-tile .chip-symbol{width:44px;height:44px;display:grid;place-items:center;background:#17102a;border-radius:4px}
+.sheet-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;flex:1;width:100%}
+.sheet-tile{display:block;border:1px solid var(--line);background:var(--raised);padding:6px 9px;border-radius:8px;font-size:11px;font-weight:700;line-height:1.3;text-align:left}
 /* Pet icons: light parchment tile so dark pet art reads against the dark theme (items keep the dark tile) */
 .chip-image.pet{width:63px;height:63px;background:#f2e6c8;box-shadow:inset 0 0 0 1px rgba(60,40,0,.28)}
 .entry-image.pet{background:#f2e6c8}
 .collection-card img.pet{background:#f2e6c8;box-shadow:inset 0 0 0 1px rgba(60,40,0,.28)}
-.sheet-tile img.pet{background:#f2e6c8}
 .chip-symbol.pet{width:63px;height:63px;display:grid;place-items:center;font-size:29px;background:#f2e6c8;color:#6d28a8}
 /* Board chips are image-only (pets and items alike) at the same size */
 .tier-content .chip-image{width:63px;height:63px}
