@@ -2040,7 +2040,6 @@ export default function App() {
 
               <div className="eyebrow">YOUR ROSTER</div>
               <h2>My <em>Collection</em></h2>
-              <p className="muted">Tick what you own. Turn on “Only mine” and the board only shows your stuff. Saved on this device, no sign-in needed — and the collection sheet turns it into a clean page you can screenshot or save as a PDF.</p>
               <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items.</b></p>
               <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
                 <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
@@ -2929,7 +2928,6 @@ export default function App() {
                           {e.image_url
                             ? <img className="pet" src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                             : <span className="chip-symbol pet">{e.category === 'item' ? '✧' : '✿'}</span>}
-                          <span className="sheet-tile-name">{e.name}</span>
                         </span>
                       ))}
                     </div>
@@ -2946,7 +2944,6 @@ export default function App() {
                           {e.image_url
                             ? <img src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                             : <span className="chip-symbol">✧</span>}
-                          <span className="sheet-tile-name">{e.name}</span>
                         </span>
                       ))}
                     </div>
