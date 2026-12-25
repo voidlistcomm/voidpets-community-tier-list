@@ -2623,7 +2623,7 @@ export default function App() {
                 ))}
               </div>
             )}
-            <p className="muted">Searches every pet and item by name — or by type, like earth.</p>
+            <p className="muted">Searches every item, pet or type.</p>
           </div>
           </>
           )}
