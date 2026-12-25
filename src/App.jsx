@@ -2130,10 +2130,10 @@ export default function App() {
                   <div className="collection-group-head">
                     <button type="button" className="collection-group-toggle" onClick={() => toggleCollectionGroup(g.label)} aria-expanded={isCollectionGroupOpen(g.label)}>
                       <span className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</span>
-                      <span aria-hidden="true">{isCollectionGroupOpen(g.label) ? '▾' : '▸'}</span>
+                      <span aria-hidden="true">{isCollectionGroupOpen(g.label) ? '▴' : '▾'}</span>
                     </button>
-                    <button type="button" className="text-btn inline" onClick={() => toggleGroupOwned(g.list)}>
-                      {g.list.every((e) => isOwned(e.id)) ? 'Deselect all' : 'Select all'}
+                    <button type="button" className="primary-btn small" onClick={() => { toggleGroupOwned(g.list); setOpenCollectionGroups((prev) => new Set(prev).add(g.label)) }}>
+                      {g.list.every((e) => isOwned(e.id)) ? 'Deselect all ▾' : 'Select all ▾'}
                     </button>
                   </div>
                   {isCollectionGroupOpen(g.label) && (

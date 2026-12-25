@@ -42,6 +42,7 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 
 /* --- Buttons --- */
 .account-btn,.primary-btn,.light-btn{border:0;background:var(--gold);color:#1c1300;padding:13px 19px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer;text-decoration:none;box-shadow:0 3px 0 var(--gold-deep)}
+.primary-btn.small{padding:8px 12px}
 .account-btn:hover,.primary-btn:hover,.light-btn:hover{filter:brightness(1.08)}
 .account-btn:active,.primary-btn:active,.light-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold-deep)}
 .account-btn span,.primary-btn span,.light-btn span{margin-left:12px}
