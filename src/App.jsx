@@ -2005,10 +2005,6 @@ export default function App() {
                 </p>
               )}
 
-              {user && (
-                <p><button type="button" className="text-btn" onClick={signOut}>Sign out</button></p>
-              )}
-
               
 
               <h2>My <em>Collection</em></h2>
@@ -2100,6 +2096,7 @@ export default function App() {
                 <button type="button" className={settingsTab === 'username' ? 'active' : ''} aria-pressed={settingsTab === 'username'} onClick={() => setSettingsTab('username')}><span>Username</span></button>
                 <button type="button" className={settingsTab === 'privacy' ? 'active' : ''} aria-pressed={settingsTab === 'privacy'} onClick={() => setSettingsTab('privacy')}><span>Privacy</span></button>
                 <button type="button" className={settingsTab === 'comments' ? 'active' : ''} aria-pressed={settingsTab === 'comments'} onClick={() => setSettingsTab('comments')}><span>Comments</span></button>
+                <button type="button" onClick={signOut} title="Sign out of your account"><span>Sign out</span></button>
               </div>
               {settingsTab === 'username' && user && (
                 <div>
