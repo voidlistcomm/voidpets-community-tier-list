@@ -11,7 +11,7 @@
     "defense": 53,
     "speed": 48,
     "crit": 5,
-    "passive": "No Thanks — Prevent all damage from the first enemy attack.",
+    "passive": "No Thanks \u2014 Prevent all damage from the first enemy attack.",
     "skills": [
       {
         "name": "Probe",
@@ -50,7 +50,7 @@
     "defense": 46,
     "speed": 45,
     "crit": null,
-    "passive": "Bad Vibes — At the start of each turn, deal damage to all enemies. This damage increases by 50% each turn.",
+    "passive": "Bad Vibes \u2014 At the start of each turn, deal damage to all enemies. This damage increases by 50% each turn.",
     "skills": [
       {
         "name": "Numbskull",
@@ -89,7 +89,7 @@
     "defense": 53,
     "speed": 46,
     "crit": 5,
-    "passive": "Premeditation — Using Sabotage unlocks Rip to Shreds. Using Tear Asunder unlocks Decimate. Rip to Shreds and Decimate must be used if available.",
+    "passive": "Premeditation \u2014 Using Sabotage unlocks Rip to Shreds. Using Tear Asunder unlocks Decimate. Rip to Shreds and Decimate must be used if available.",
     "skills": [
       {
         "name": "Scrape",
@@ -140,7 +140,7 @@
     "defense": 53,
     "speed": 45,
     "crit": 5,
-    "passive": "Relentless Assault — Rancor gains increased attack for 1 turn at the start of battle. Additionally, whenever Rancor deals more than 50% (10% for bosses) of an enemy's max health with a skill, that skill does not go on cooldown and Rancor gains increased attack for 1 turn.",
+    "passive": "Relentless Assault \u2014 Rancor gains increased attack for 1 turn at the start of battle. Additionally, whenever Rancor deals more than 50% (10% for bosses) of an enemy's max health with a skill, that skill does not go on cooldown and Rancor gains increased attack for 1 turn.",
     "skills": [
       {
         "name": "Pincer Strike",
@@ -179,7 +179,7 @@
     "defense": 36,
     "speed": 49,
     "crit": 5,
-    "passive": "Trailblazer — Dauntless and its allies deal 25% increased damage to enemies with a burn debuff.",
+    "passive": "Trailblazer \u2014 Dauntless and its allies deal 25% increased damage to enemies with a burn debuff.",
     "skills": [
       {
         "name": "Flare",
@@ -218,7 +218,7 @@
     "defense": 38,
     "speed": 39,
     "crit": 5,
-    "passive": "Greedy Claws — Deal increased damage to enemies based on their maximum health.",
+    "passive": "Greedy Claws \u2014 Deal increased damage to enemies based on their maximum health.",
     "skills": [
       {
         "name": "Dark Blast",
@@ -258,7 +258,7 @@
     "defense": 46,
     "speed": 43,
     "crit": 5,
-    "passive": "Adrenaline Aura — Gain 50% attack based on speed.",
+    "passive": "Adrenaline Aura \u2014 Gain 50% attack based on speed.",
     "skills": [
       {
         "name": "Poke",
@@ -298,7 +298,7 @@
     "defense": 49,
     "speed": 40,
     "crit": 5,
-    "passive": "The Glory of Pain — Deal 15% increased damage per debuff on the target.",
+    "passive": "The Glory of Pain \u2014 Deal 15% increased damage per debuff on the target.",
     "skills": [
       {
         "name": "Water Bolt",
@@ -338,7 +338,7 @@
     "defense": 51,
     "speed": 40,
     "crit": 5,
-    "passive": "Warrior's Spirit — Gain attack based on missing HP.",
+    "passive": "Warrior's Spirit \u2014 Gain attack based on missing HP.",
     "skills": [
       {
         "name": "Scorching Strike",
@@ -378,7 +378,7 @@
     "defense": 34,
     "speed": 37,
     "crit": 5,
-    "passive": "Physical Fuel — Gain 5% attack when hit.",
+    "passive": "Physical Fuel \u2014 Gain 5% attack when hit.",
     "skills": [
       {
         "name": "Flame Lance",
@@ -412,7 +412,7 @@
     "defense": 38,
     "speed": 44,
     "crit": 5,
-    "passive": "Precise Ambush — Start battle with increased speed (+30%) and attack (+40%) for 1 turn.",
+    "passive": "Precise Ambush \u2014 Start battle with increased speed (+30%) and attack (+40%) for 1 turn.",
     "skills": [
       {
         "name": "Iron Claw",
@@ -452,7 +452,7 @@
     "defense": 42,
     "speed": 43,
     "crit": 5,
-    "passive": "Secret Oasis — Every 3rd Mend heals for 50% more.",
+    "passive": "Secret Oasis \u2014 Every 3rd Mend heals for 50% more.",
     "skills": [
       {
         "name": "Soak",
@@ -487,7 +487,7 @@
     "defense": 53,
     "speed": 43,
     "crit": 5,
-    "passive": "Razor Blade Tip — Apply bleed on critical strikes.",
+    "passive": "Razor Blade Tip \u2014 Apply bleed on critical strikes.",
     "skills": [
       {
         "name": "Conspiracy Theory",
@@ -521,7 +521,7 @@
     "defense": 55,
     "speed": 45,
     "crit": 5,
-    "passive": "Flash of Clarity — Allies at 50% HP or below gain 30% increased speed.",
+    "passive": "Flash of Clarity \u2014 Allies at 50% HP or below gain 30% increased speed.",
     "skills": [
       {
         "name": "Tackle",
@@ -602,7 +602,7 @@
     "defense": 81,
     "speed": 38,
     "crit": 5,
-    "passive": "Curve of Protection — Take reduced damage when below 20% health.",
+    "passive": "Curve of Protection \u2014 Take reduced damage when below 20% health.",
     "skills": [
       {
         "name": "Cold Shoulder",
@@ -636,7 +636,7 @@
     "defense": 49,
     "speed": 48,
     "crit": 5,
-    "passive": "Fragments — Deal 2% increased damage to enemies per fragment they have.",
+    "passive": "Fragments \u2014 Deal 2% increased damage to enemies per fragment they have.",
     "skills": [
       {
         "name": "Leaf Volley",
@@ -714,7 +714,7 @@
     "defense": 57,
     "speed": 41,
     "crit": 5,
-    "passive": "Hero's Radiance — Heal all allies for 10% of damage dealt.",
+    "passive": "Hero's Radiance \u2014 Heal all allies for 10% of damage dealt.",
     "skills": [
       {
         "name": "Pierce",
@@ -741,7 +741,7 @@
     "summary": "Pride has a coat of sparkling metallic feathers and hunts prey head on with crushing claws, taking dignity in its role as an apex predator. Prides live in groups with complex social structures and hoard vibrant accessories.",
     "has_higher_form": true,
     "higher_form": {
-      "passive": "Hero's Radiance — Heal all allies for 10% of damage dealt. Every 6 hits, an explosion deals 72 damage to all enemies.",
+      "passive": "Hero's Radiance \u2014 Heal all allies for 10% of damage dealt. Every 6 hits, an explosion deals 72 damage to all enemies.",
       "skills": [
         {
           "name": "Pierce",
@@ -777,7 +777,7 @@
     "defense": 36,
     "speed": 49,
     "crit": 5,
-    "passive": "Anger Outburst — After killing an enemy during your turn, take another turn and gain 10% attack.",
+    "passive": "Anger Outburst \u2014 After killing an enemy during your turn, take another turn and gain 10% attack.",
     "skills": [
       {
         "name": "Alloy Burst",
@@ -804,7 +804,7 @@
     "summary": "Lust is a quiet, antisocial pet whose non-verbal communication sounds like alien noises and whose movements are fluid and wraith-like. Its slippery, lustrous skin seems made of pure mercury, and the proboscises on its appendages carry a hallucinogenic toxin.",
     "has_higher_form": true,
     "higher_form": {
-      "passive": "Anger Outburst — After killing an enemy during your turn, take another turn and gain 10% attack. When an enemy's HP drops below 10% for the first time, triggers Alloy Burst.",
+      "passive": "Anger Outburst \u2014 After killing an enemy during your turn, take another turn and gain 10% attack. When an enemy's HP drops below 10% for the first time, triggers Alloy Burst.",
       "skills": [
         {
           "name": "Alloy Burst",
@@ -840,7 +840,7 @@
     "defense": 70,
     "speed": 35,
     "crit": 5,
-    "passive": "Sweet Revenge — After taking damage, gain 25% attack for one turn.",
+    "passive": "Sweet Revenge \u2014 After taking damage, gain 25% attack for one turn.",
     "skills": [
       {
         "name": "Whack",
@@ -867,7 +867,7 @@
     "summary": "Sloth can neither fly nor move fast on land, its thick worm-like body too heavy for its small legs. Instead it tunnels underground, where it hibernates and spawns its young, and is rumored to possess psychic powers.",
     "has_higher_form": true,
     "higher_form": {
-      "passive": "Sweet Revenge — After taking damage, gain 25% attack and 15% defense for one turn.",
+      "passive": "Sweet Revenge \u2014 After taking damage, gain 25% attack and 15% defense for one turn.",
       "skills": [
         {
           "name": "Whack",
@@ -903,7 +903,7 @@
     "defense": 46,
     "speed": 46,
     "crit": 5,
-    "passive": "A Burning Farewell — Deal damage to all enemies when defeated.",
+    "passive": "A Burning Farewell \u2014 Deal damage to all enemies when defeated.",
     "skills": [
       {
         "name": "Inferno Slice",
@@ -942,7 +942,7 @@
     "defense": 59,
     "speed": 42,
     "crit": 5,
-    "passive": "Joy of the Ashes — After a burn detonates on an enemy, gain 5% attack.",
+    "passive": "Joy of the Ashes \u2014 After a burn detonates on an enemy, gain 5% attack.",
     "skills": [
       {
         "name": "Firebolt",
@@ -969,7 +969,7 @@
     "summary": "Greed dens are full of treasure, and the young earn their parents' approval by bringing in impressive hauls. Greed families have clear hierarchies and a strong culture of filial piety, and it is a rite of passage for a Greed to begin thinking with its serpentine head.",
     "has_higher_form": true,
     "higher_form": {
-      "passive": "Joy of the Ashes — After a burn detonates on an enemy, gain 5% attack.",
+      "passive": "Joy of the Ashes \u2014 After a burn detonates on an enemy, gain 5% attack.",
       "skills": [
         {
           "name": "Firebolt",
@@ -1005,7 +1005,7 @@
     "defense": 55,
     "speed": 40,
     "crit": 5,
-    "passive": "Underwater Gliding — Gain 30% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 30% speed for 1 turn.",
+    "passive": "Underwater Gliding \u2014 Gain 30% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 30% speed for 1 turn.",
     "skills": [
       {
         "name": "Icebolt",
@@ -1032,7 +1032,7 @@
     "summary": "Estrangement begins as a water-dwelling creature and learns to swim through the air using psychokinetic powers as its body evolves. Adult Estrangements travel far and wide, so their children often spawn alone in foreign places.",
     "has_higher_form": true,
     "higher_form": {
-      "passive": "Underwater Gliding — Gain 60% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 60% speed for 1 turn.",
+      "passive": "Underwater Gliding \u2014 Gain 60% speed for 1 turn at battle start; if HP is full at the start of each turn, gain 60% speed for 1 turn.",
       "skills": [
         {
           "name": "Icebolt",
@@ -1108,7 +1108,7 @@
     "defense": 46,
     "speed": 40,
     "crit": 5,
-    "passive": "Hunting Prey — Gain increased speed (+30%) when enemies are below 20% health.",
+    "passive": "Hunting Prey \u2014 Gain increased speed (+30%) when enemies are below 20% health.",
     "skills": [
       {
         "name": "Tail Lash",
@@ -1182,7 +1182,7 @@
     "defense": 51,
     "speed": 39,
     "crit": 5,
-    "passive": "Infection — Enemies who die with Latent Misery spread it to an enemy.",
+    "passive": "Infection \u2014 Enemies who die with Latent Misery spread it to an enemy.",
     "skills": [
       {
         "name": "Icicle",
@@ -1222,7 +1222,7 @@
     "defense": 44,
     "speed": 50,
     "crit": 5,
-    "passive": "High Speed Sprint — Always goes first at the beginning of battle.",
+    "passive": "High Speed Sprint \u2014 Always goes first at the beginning of battle.",
     "skills": [
       {
         "name": "Pounce",
@@ -1249,7 +1249,7 @@
     "summary": "Down Bad is a popular pet that is sure to call you its best friend, a jovial creature always found with a smile while sniffing at you eagerly and begging to be played with. It loves unconditionally, but its fragile sense of self can turn aggressive when love is unrequited.",
     "has_higher_form": true,
     "higher_form": {
-      "passive": "ZOOMING — Always goes first at the beginning of battle. First attack in battle hits all enemies.",
+      "passive": "ZOOMING \u2014 Always goes first at the beginning of battle. First attack in battle hits all enemies.",
       "skills": [
         {
           "name": "Pounce",
@@ -1325,7 +1325,7 @@
     "defense": 49,
     "speed": 42,
     "crit": 5,
-    "passive": "The Inertia of Death — Gain increased attack (+40%) each time an ally dies in battle.",
+    "passive": "The Inertia of Death \u2014 Gain increased attack (+40%) each time an ally dies in battle.",
     "skills": [
       {
         "name": "Smack",
@@ -1440,7 +1440,7 @@
     "defense": 59,
     "speed": 39,
     "crit": 5,
-    "passive": "Floor Cleaner — Heal 20% of your maximum HP every turn.",
+    "passive": "Floor Cleaner \u2014 Heal 20% of your maximum HP every turn.",
     "skills": [
       {
         "name": "Hydro Gulp",
@@ -1479,7 +1479,7 @@
     "defense": 42,
     "speed": 45,
     "crit": 5,
-    "passive": "Crisis Attack — Gain increased attack (+40%) when enemies are below 50% health.",
+    "passive": "Crisis Attack \u2014 Gain increased attack (+40%) when enemies are below 50% health.",
     "skills": [
       {
         "name": "Smooth Swipe",
@@ -1519,7 +1519,7 @@
     "defense": 51,
     "speed": 40,
     "crit": 5,
-    "passive": "Dragon Soul — Gain increased attack (+40%) for 2 turns at the start of battle. Defiance's attacks ignore an additional 15% of the enemy's defense.",
+    "passive": "Dragon Soul \u2014 Gain increased attack (+40%) for 2 turns at the start of battle. Defiance's attacks ignore an additional 15% of the enemy's defense.",
     "skills": [
       {
         "name": "Tail Spike",
@@ -1558,7 +1558,7 @@
     "defense": 25,
     "speed": 48,
     "crit": 5,
-    "passive": "Cheering Squad — Increase all allies' attack (+40% for 1 turn) when Merry uses Ding Dong.",
+    "passive": "Cheering Squad \u2014 Increase all allies' attack (+40% for 1 turn) when Merry uses Ding Dong.",
     "skills": [
       {
         "name": "Rejuvenate",
@@ -1599,7 +1599,7 @@
     "defense": 42,
     "speed": 40,
     "crit": 5,
-    "passive": "Sweep — Remove a debuff at the start of each turn.",
+    "passive": "Sweep \u2014 Remove a debuff at the start of each turn.",
     "skills": [
       {
         "name": "Hoof Strike",
@@ -1639,7 +1639,7 @@
     "defense": 57,
     "speed": 44,
     "crit": 5,
-    "passive": "Sepsis Acupuncture — When an enemy heals, gain 10% attack and activate Corrosive Blast.",
+    "passive": "Sepsis Acupuncture \u2014 When an enemy heals, gain 10% attack and activate Corrosive Blast.",
     "skills": [
       {
         "name": "Corrosive Blast",
@@ -1678,7 +1678,7 @@
     "defense": 21,
     "speed": 51,
     "crit": 5,
-    "passive": "Fire Hazard — Abilities that apply burn also apply slow (speed down 25%) for 2 turns.",
+    "passive": "Fire Hazard \u2014 Abilities that apply burn also apply slow (speed down 25%) for 2 turns.",
     "skills": [
       {
         "name": "Peck",
@@ -1718,7 +1718,7 @@
     "defense": 85,
     "speed": 40,
     "crit": 5,
-    "passive": "Thick Skin — Gain 3% defense when hit.",
+    "passive": "Thick Skin \u2014 Gain 3% defense when hit.",
     "skills": [
       {
         "name": "Repurpose",
@@ -1758,7 +1758,7 @@
     "defense": 59,
     "speed": 38,
     "crit": 5,
-    "passive": "Blazing Stare — Reduce enemy attack by 30% for 1 turn when hit.",
+    "passive": "Blazing Stare \u2014 Reduce enemy attack by 30% for 1 turn when hit.",
     "skills": [
       {
         "name": "Flame Gobble",
@@ -1878,7 +1878,7 @@
     "defense": 53,
     "speed": 44,
     "crit": 5,
-    "passive": "Lifeline — Heal the ally with the lowest health each turn.",
+    "passive": "Lifeline \u2014 Heal the ally with the lowest health each turn.",
     "skills": [
       {
         "name": "Neck Slap",
@@ -1918,7 +1918,7 @@
     "defense": 49,
     "speed": 43,
     "crit": 5,
-    "passive": "Undertow — Undertow increases the damage of your other abilities by 50%. This effect stacks up to 5 times.",
+    "passive": "Undertow \u2014 Undertow increases the damage of your other abilities by 50%. This effect stacks up to 5 times.",
     "skills": [
       {
         "name": "Undertow",
@@ -1957,7 +1957,7 @@
     "defense": 61,
     "speed": 36,
     "crit": 5,
-    "passive": "Locked In — After taking damage, gain 25% crit chance for one turn.",
+    "passive": "Locked In \u2014 After taking damage, gain 25% crit chance for one turn.",
     "skills": [
       {
         "name": "Steel Jaw",
@@ -1985,7 +1985,7 @@
     "defense": 29,
     "speed": 46,
     "crit": 5,
-    "passive": "Light Up — Increases an ally's speed by 30% for 1 turn when applying beneficial effects to them.",
+    "passive": "Light Up \u2014 Increases an ally's speed by 30% for 1 turn when applying beneficial effects to them.",
     "skills": [
       {
         "name": "Spark",
@@ -2026,7 +2026,7 @@
     "defense": 40,
     "speed": 42,
     "crit": 5,
-    "passive": "Echo — After using an ability, its effect is repeated at the beginning of your next turn at 70% effectiveness.",
+    "passive": "Echo \u2014 After using an ability, its effect is repeated at the beginning of your next turn at 70% effectiveness.",
     "skills": [
       {
         "name": "Gust",
@@ -2060,7 +2060,7 @@
     "defense": 74,
     "speed": 38,
     "crit": 5,
-    "passive": "Resentment — Scorn casts Brace for Impact at the start of the battle.",
+    "passive": "Resentment \u2014 Scorn casts Brace for Impact at the start of the battle.",
     "skills": [
       {
         "name": "Scathing Slice",
@@ -2099,7 +2099,7 @@
     "defense": 61,
     "speed": 48,
     "crit": 5,
-    "passive": "Trim Little by Little — Deal 3% of enemy's max health as bonus damage on each hit. This effect can crit.",
+    "passive": "Trim Little by Little \u2014 Deal 3% of enemy's max health as bonus damage on each hit. This effect can crit.",
     "skills": [
       {
         "name": "Twin Mandibles",
@@ -2256,7 +2256,7 @@
     "defense": 68,
     "speed": 38,
     "crit": 5,
-    "passive": "Guardian's Instinct — Attacks enemies with Ripclaw at the end of their turn.",
+    "passive": "Guardian's Instinct \u2014 Attacks enemies with Ripclaw at the end of their turn.",
     "skills": [
       {
         "name": "Ripclaw",
@@ -2295,7 +2295,7 @@
     "defense": 55,
     "speed": 49,
     "crit": 5,
-    "passive": "Stellar Rush — Gain increased speed (+30%) and dual action at the start of battle (1 turn).",
+    "passive": "Stellar Rush \u2014 Gain increased speed (+30%) and dual action at the start of battle (1 turn).",
     "skills": [
       {
         "name": "Glimmerbolt",
@@ -2334,7 +2334,7 @@
     "defense": 49,
     "speed": 44,
     "crit": 5,
-    "passive": "Double Down — Rapture's damage doubles every time it uses an ability. This effect resets after the third ability is used.",
+    "passive": "Double Down \u2014 Rapture's damage doubles every time it uses an ability. This effect resets after the third ability is used.",
     "skills": [
       {
         "name": "Belly Roll",
@@ -2373,7 +2373,7 @@
     "defense": 61,
     "speed": 48,
     "crit": 5,
-    "passive": "Ribbons of Restraint — Crimson Tithe and Ribbon Lash apply Attack Down (30%) for 1 turn.",
+    "passive": "Ribbons of Restraint \u2014 Crimson Tithe and Ribbon Lash apply Attack Down (30%) for 1 turn.",
     "skills": [
       {
         "name": "Ribbon Lash",
@@ -2412,7 +2412,7 @@
     "defense": 59,
     "speed": 44,
     "crit": 5,
-    "passive": "Tempered Shell — Gain 3% stamina when hit. Additionally, gain 100% of attack as stamina.",
+    "passive": "Tempered Shell \u2014 Gain 3% stamina when hit. Additionally, gain 100% of attack as stamina.",
     "skills": [
       {
         "name": "Cold Snap",
@@ -2451,7 +2451,7 @@
     "defense": 55,
     "speed": 43,
     "crit": 5,
-    "passive": "Sunk Cost — Activate Ripple at 50% effectiveness whenever an ally or enemy dies.",
+    "passive": "Sunk Cost \u2014 Activate Ripple at 50% effectiveness whenever an ally or enemy dies.",
     "skills": [
       {
         "name": "Ripple",
@@ -3557,7 +3557,7 @@
     "item_slot": "Trinket",
     "stat_effects": "Crit Chance, Defense",
     "image_url": "/items/gua-sha.png",
-    "summary": "Accessory · Critical rate, Defense",
+    "summary": "Accessory \u00b7 Critical rate, Defense",
     "has_higher_form": false
   },
   {
@@ -3577,7 +3577,7 @@
     "item_slot": "Trinket",
     "stat_effects": "Crit Chance, Stamina",
     "image_url": "/items/peppermint-tea.png",
-    "summary": "Accessory · Critical rate, Stamina",
+    "summary": "Accessory \u00b7 Critical rate, Stamina",
     "has_higher_form": false
   },
   {
@@ -3597,7 +3597,7 @@
     "item_slot": "Trinket",
     "stat_effects": "Crit Chance, Speed",
     "image_url": "/items/skinny-vanilla-latte.png",
-    "summary": "Accessory · Critical rate, Speed",
+    "summary": "Accessory \u00b7 Critical rate, Speed",
     "has_higher_form": false
   },
   {
@@ -4405,7 +4405,7 @@
     "defense": null,
     "speed": null,
     "crit": null,
-    "passive": "The first ability you use each turn is treated as an extra action",
+    "passive": "The first ability you use each turn is treated as an extra action.",
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Attack 20, Speed 5",
@@ -4425,7 +4425,7 @@
     "defense": null,
     "speed": null,
     "crit": null,
-    "passive": "Heal all allies for 10% of their max health at the beginning of your turn",
+    "passive": "Heal all allies for 10% of their max health at the beginning of your turn.",
     "skills": [],
     "item_slot": "Neck",
     "stat_effects": "Stamina 20, Speed 5",
@@ -4526,10 +4526,10 @@
     "defense": null,
     "speed": null,
     "crit": null,
-    "passive": "Gain immunity to (purgeable) debuffs; when a debuff is attempted, take 20% reduced damage for 2 turns",
+    "passive": "Gain immunity to debuffs.",
     "skills": [],
     "item_slot": "Neck",
-    "stat_effects": "Speed, Defense",
+    "stat_effects": "Speed 5, Defense 20",
     "image_url": "/items/doge-scarf.png",
     "summary": "Drops from: All Bosses.",
     "has_higher_form": false,
@@ -4608,7 +4608,7 @@
     "defense": null,
     "speed": null,
     "crit": null,
-    "passive": "All ability cooldowns are reduced by 1",
+    "passive": "All ability cooldowns are reduced by 1.",
     "skills": [],
     "item_slot": "Head",
     "stat_effects": "Stamina 20, Speed 5",
