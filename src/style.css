@@ -51,10 +51,10 @@ a{color:var(--gold)}
 .text-btn:hover{color:var(--ink)}
 
 /* --- Sections --- */
-.tier-section{padding:28px max(8vw,28px) 80px}
-.section-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px;gap:20px}
+.tier-section{padding:18px max(8vw,28px) 80px}
+.section-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px;gap:20px}
 .section-heading h2,.contribute h2,.account-panel h2,.new-arrivals h2,.bug-report h2{font-family:var(--font-display);font-weight:400;letter-spacing:0;line-height:1.12}
-.section-heading h2,.contribute h2{font-size:clamp(30px,4.4vw,50px);margin:14px 0}
+.section-heading h2,.contribute h2{font-size:clamp(30px,4.4vw,50px);margin:8px 0 10px}
 .section-heading h2 em,.contribute h2 em{color:var(--gold);font-style:normal}
 .eyebrow{font-size:10px;letter-spacing:.22em;color:var(--gold);font-weight:800}
 .eyebrow::before{content:'◆ ';color:var(--violet)}
@@ -66,7 +66,7 @@ a{color:var(--gold)}
 .muted b{color:var(--ink)}
 
 /* --- Pets / Items / Account switch --- */
-.section-switch{display:flex;gap:12px;margin:0 0 14px}
+.section-switch{display:flex;gap:12px;margin:0 0 10px}
 .section-switch button{flex:1;max-width:340px;background:var(--panel);border:2px solid var(--line);color:var(--ink);padding:14px 22px;text-align:left;cursor:pointer;border-radius:10px}
 .section-switch button span{display:block;font:800 16px var(--font-body);letter-spacing:.05em;text-transform:uppercase}
 .section-switch button small{display:block;font-size:11px;margin-top:5px;color:var(--ink-dim)}
@@ -75,8 +75,8 @@ a{color:var(--gold)}
 .section-switch button.active small{color:#5c4300}
 
 /* --- Class filter buttons --- */
-.class-buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 14px}
-.class-buttons button{border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 8px;font:800 10px var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:999px;white-space:nowrap}
+.class-buttons{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 10px}
+.class-buttons button{border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 7px;font:800 9px var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:999px;white-space:nowrap}
 .class-buttons button:hover{border-color:var(--violet)}
 .class-buttons button.active{background:var(--gold);border-color:var(--gold);color:#1c1300;box-shadow:0 3px 0 var(--gold-deep)}
 
@@ -90,7 +90,6 @@ a{color:var(--gold)}
 .tabs button small{font-size:10px;margin-top:5px;color:var(--ink-faint)}
 
 /* --- Toolbar: search + filters --- */
-.toolbar{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:22px 0;flex-wrap:wrap}
 .searchbox{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:0 12px;height:42px;flex:1;max-width:400px;border-radius:8px}
 .jump-search{margin:28px 0 0}
 .jump-search .searchbox{margin-top:10px}
@@ -105,7 +104,6 @@ a{color:var(--gold)}
 .searchbox input::placeholder{color:var(--ink-faint)}
 .filter-wrap{display:flex;align-items:center;gap:10px;font-size:9px;letter-spacing:.14em;color:var(--ink-faint);font-weight:800}
 .filter-wrap select{border:1px solid var(--line);background:var(--panel);padding:10px;color:var(--ink);font:700 12px var(--font-body);border-radius:8px;max-width:150px}
-.result-count{margin-left:auto;font-size:9px;letter-spacing:.14em;color:var(--ink-faint);font-weight:800}
 
 /* --- Tier board --- */
 .tier-board{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg-2)}
@@ -261,7 +259,7 @@ footer a:hover{color:var(--gold)}
 .collection-btn{border:2px solid var(--gold);background:transparent;color:var(--gold);padding:10px 16px;border-radius:999px;font:800 12px var(--font-body);letter-spacing:.05em;cursor:pointer}
 .collection-btn:hover{background:rgba(255,197,61,.12)}
 .collection-count{display:inline-block;background:var(--gold);color:#1c1300;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:11px;font-weight:800}
-.owned-check{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink-faint);border-radius:999px;padding:4px 8px;font:700 10px var(--font-body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.owned-check{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink-faint);border-radius:999px;padding:4px 7px;font:700 9px var(--font-body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .owned-check input{accent-color:var(--gold);width:12px;height:12px;margin:0;cursor:pointer}
 .owned-check:has(input:checked){border-color:var(--gold);color:var(--gold)}
 .own-toggle{display:block;margin:4px 0 10px;border:2px solid var(--gold);background:transparent;color:var(--gold);padding:9px 16px;border-radius:999px;font:800 12px var(--font-body);cursor:pointer}
@@ -449,13 +447,11 @@ footer a:hover{color:var(--gold)}
 @media(max-width:700px){
   .topbar{height:66px}
   .topbar nav{display:none}
-  .tier-section{padding:40px 14px 60px}
-  .section-heading{align-items:start;gap:15px;flex-direction:column}
+  .tier-section{padding:20px 14px 60px}  .section-heading{align-items:start;gap:15px;flex-direction:column}
   .section-heading h2,.contribute h2{font-size:clamp(28px,8vw,39px)}
   .tabs button{padding:13px 10px;flex:1}
   .tabs button span{font-size:11px}
   .tabs button small{font-size:8px}
-  .toolbar{gap:9px}
   .searchbox{max-width:none;flex-basis:100%}
   .filter-wrap{margin-left:auto}
   .filter-wrap select{max-width:120px}

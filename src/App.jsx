@@ -1869,7 +1869,6 @@ export default function App() {
               </div>
             ) : (
               <div>
-                <div className="eyebrow">VOIDPET DUNGEON · COMMUNITY TIER LIST</div>
                 <h2>Community <em>tier list</em></h2>
                 <p>Every pet and item, ranked by the people actually playing.</p>
               </div>
@@ -2199,16 +2198,16 @@ export default function App() {
           <>
           {section === 'pets' && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
-              {['all', 'tank', 'support', 'healer', 'attacker'].map((c) => (
+              {['tank', 'support', 'healer', 'attacker'].map((c) => (
                 <button
                   key={c}
                   type="button"
                   className={classFilter === c ? 'active' : ''}
                   aria-pressed={classFilter === c}
-                  title={c === 'support' ? 'Support pets' : c === 'healer' ? 'Healer pets' : c === 'attacker' ? 'Fighter pets' : c === 'all' ? 'Show all pets' : 'Tank pets'}
+                  title={c === 'support' ? 'Support pets' : c === 'healer' ? 'Healer pets' : c === 'attacker' ? 'Fighter pets' : 'Tank pets'}
                   onClick={() => setClassFilter(classFilter === c ? 'all' : c)}
                 >
-                  {c === 'all' ? 'All' : CLASS_LABELS[c]}
+                  {CLASS_LABELS[c]}
                 </button>
               ))}
               <label className="owned-check"><input type="checkbox" checked={ownedOnly} onChange={(e) => setOwnedOnly(e.target.checked)} aria-label="Show only pets you own" /> Only mine</label>
@@ -2217,16 +2216,16 @@ export default function App() {
 
           {section === 'items' && (
             <div className="class-buttons" role="group" aria-label="Filter items by equipment slot">
-              {['all', ...itemSlots].map((s) => (
+              {[...itemSlots].map((s) => (
                 <button
                   key={s}
                   type="button"
                   className={slotFilter === s ? 'active' : ''}
                   aria-pressed={slotFilter === s}
-                  title={s === 'all' ? 'Show all items' : `${s} items`}
+                  title={`${s} items`}
                   onClick={() => setSlotFilter(slotFilter === s ? 'all' : s)}
                 >
-                  {s === 'all' ? 'All' : s}
+                  {s}
                 </button>
               ))}
               <label className="owned-check"><input type="checkbox" checked={ownedOnly} onChange={(e) => setOwnedOnly(e.target.checked)} aria-label="Show only items you own" /> Only mine</label>
@@ -2241,13 +2240,9 @@ export default function App() {
             ))}
           </div>
 
-          <div className="toolbar">
-            <span className="result-count">{visible.length} ENTRIES</span>
-          </div>
-
           {loading && <p className="muted">Loading the field guide…</p>}
           {!loading && classView && (
-            <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms{classFilter === 'support' ? ' and Support forms (separate entries ranking each pet\u2019s support function)' : ''}. Tap {CLASS_LABELS[classFilter]} again or All to go back to the rarity tabs.</p>
+            <p className="muted">Showing all {CLASS_LABELS[classFilter]} pets — Legendary, Epic and Rare mixed, plus Higher Forms{classFilter === 'support' ? ' and Support forms (separate entries ranking each pet\u2019s support function)' : ''}. Tap {CLASS_LABELS[classFilter]} again to go back to the rarity tabs.</p>
           )}
           {!loading && ownedOnly && (
             <p className="muted">Showing only what you own — {ownedPetCount} of 60 pets, {ownedItemCount} of 122 items{ownedHfCount ? `, ${ownedHfCount} of 6 Higher Forms` : ''}. <button type="button" className="text-btn inline" onClick={() => setOwnedOnly(false)}>Show everything</button> <button type="button" className="text-btn inline" onClick={goToAccount}>Edit my collection</button></p>
