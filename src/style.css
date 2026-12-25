@@ -304,11 +304,11 @@ footer a:hover{color:var(--gold)}
 .sheet-tile img{width:34px;height:34px;object-fit:contain;background:#17102a;border-radius:4px}
 .sheet-tile .chip-symbol{width:34px;height:34px;display:grid;place-items:center;background:#17102a;border-radius:4px}
 /* Pet icons: light parchment tile so dark pet art reads against the dark theme (items keep the dark tile) */
-.chip-image.pet{background:#f2e6c8;box-shadow:inset 0 0 0 1px rgba(60,40,0,.28)}
+.chip-image.pet{width:56px;height:56px;background:#f2e6c8;box-shadow:inset 0 0 0 1px rgba(60,40,0,.28)}
 .entry-image.pet{background:#f2e6c8}
 .collection-card img.pet{background:#f2e6c8;box-shadow:inset 0 0 0 1px rgba(60,40,0,.28)}
 .sheet-tile img.pet{background:#f2e6c8}
-.chip-symbol.pet{background:#f2e6c8;color:#6d28a8}
+.chip-symbol.pet{width:56px;height:56px;display:grid;place-items:center;font-size:26px;background:#f2e6c8;color:#6d28a8}
 .sheet-tile-name{font-weight:700;white-space:nowrap}
 .sheet-tile-meta{font-size:9px;color:var(--ink-faint);white-space:nowrap}
 .sheet-actions{display:flex;align-items:center;gap:16px;margin-top:22px}

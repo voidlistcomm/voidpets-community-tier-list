@@ -1881,7 +1881,7 @@ export default function App() {
             ) : (
               <div>
                 <h2>Community <em>tier list</em></h2>
-                <p>Tap a pet or item to rank it — the board moves with the community.</p>
+                <p>Community board, by players, for players — click on a pet to rank it.</p>
               </div>
             )}
             {section === 'account' && <div className="live-pill"><i /> YOUR ACCOUNT</div>}
