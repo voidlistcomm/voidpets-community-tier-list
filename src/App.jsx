@@ -2258,23 +2258,6 @@ export default function App() {
           </div>
 
           <div className="toolbar">
-            {ITEM_TABS.includes(tab) && (
-              <>
-                <div className="filter-wrap"><span>COLLECTION</span>
-                  <select value={collectionFilter} onChange={(e) => setCollectionFilter(e.target.value)} aria-label="Filter by collection">
-                    <option value="all">All items</option>
-                    <option value="dungeon">Dungeon equipment</option>
-                    <option value="garden">Garden cosmetics</option>
-                  </select>
-                </div>
-                <div className="filter-wrap"><span>RARITY</span>
-                  <select value={rarityFilter} onChange={(e) => setRarityFilter(e.target.value)} aria-label="Filter by rarity">
-                    <option value="all">All rarities</option>
-                    {itemRarities.map((r) => <option key={r} value={r}>{r}</option>)}
-                  </select>
-                </div>
-              </>
-            )}
             <button type="button" className={ownedOnly ? 'owned-toggle active' : 'owned-toggle'} aria-pressed={ownedOnly}
               onClick={() => setOwnedOnly(!ownedOnly)} title="Show only the pets and items you own">
               {ownedOnly ? '✓ Only mine' : 'Only mine'}
