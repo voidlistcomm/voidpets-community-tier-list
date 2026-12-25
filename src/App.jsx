@@ -1990,7 +1990,6 @@ export default function App() {
             {section === 'account' ? (
               <div>
                 <h2>Your <em>account</em></h2>
-                <p>Your name, your stuff.</p>
               </div>
             ) : section === 'bug' ? null : (
               <div>
@@ -2000,7 +1999,7 @@ export default function App() {
             )}
           </div>
 
-          {section !== 'bug' && (
+          {(section === 'pets' || section === 'items') && (
           <div className="section-switch" role="group" aria-label="Choose pets or items">
             <button
               type="button"
