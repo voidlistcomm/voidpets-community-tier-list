@@ -294,6 +294,7 @@ export default function App() {
   const [section, setSection] = useState('pets')
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [selected, setSelected] = useState(null)
   const [authOpen, setAuthOpen] = useState(false)
   const [email, setEmail] = useState('')
@@ -606,6 +607,15 @@ export default function App() {
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     if (next === 'items') setClassFilter('all')
     // Search text is kept across the switch.
+  }
+  // The Pets / Items buttons always land on the full list, even when
+  // tapped while already on that section: first rarity tab, every
+  // filter back to "all", owned-only off.
+  const goToSectionAll = (next) => {
+    setSection(next)
+    setTab(next === 'pets' ? 'legendary' : 'items-legendary')
+    setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
+    setClassFilter('all'); setOwnedOnly(false); setSearch('')
   }
   // Jump to the Account tab (floor / username / collection live there).
   const goToAccount = () => {
@@ -1255,6 +1265,17 @@ export default function App() {
     setSelected(entry)
     document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
   }
+
+  // What the collapsed Filters toggle shows, so the board can sit higher
+  // without hiding what's active.
+  const filtersSummary = [
+    classFilter !== 'all' ? CLASS_LABELS[classFilter] : null,
+    slotFilter !== 'all' ? slotFilter : null,
+    tierFilter !== 'all' ? `Tier ${tierFilter}` : null,
+    rarityFilter !== 'all' ? rarityFilter : null,
+    collectionFilter !== 'all' ? (collectionFilter === 'dungeon' ? 'Dungeon' : 'Garden') : null,
+    ownedOnly ? 'Only mine' : null,
+  ].filter(Boolean).join(' · ')
   // --- Collection sheet (Dec 23, 2026) ---------------------------------
   // Screenshot/print-friendly view of everything owned, rendered from
   // the same localStorage set. Pets grouped by community tier, items by
@@ -1873,7 +1894,7 @@ export default function App() {
               type="button"
               className={section === 'pets' ? 'active' : ''}
               aria-pressed={section === 'pets'}
-              onClick={() => switchSection('pets')}
+              onClick={() => goToSectionAll('pets')}
             >
               <span>Pets</span>
             </button>
@@ -1881,7 +1902,7 @@ export default function App() {
               type="button"
               className={section === 'items' ? 'active' : ''}
               aria-pressed={section === 'items'}
-              onClick={() => switchSection('items')}
+              onClick={() => goToSectionAll('items')}
             >
               <span>Items</span>
             </button>
@@ -2188,6 +2209,12 @@ export default function App() {
             </div>
           ) : (
           <>
+          <button type="button" className="filters-toggle" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} aria-controls="tier-filters">
+            <span>Filters{filtersSummary ? ` · ${filtersSummary}` : ''}</span>
+            <span aria-hidden="true">{filtersOpen ? '▴' : '▾'}</span>
+          </button>
+          {filtersOpen && (
+          <div id="tier-filters">
           {section === 'pets' && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
               {['all', 'tank', 'support', 'healer', 'attacker'].map((c) => (
@@ -2231,12 +2258,6 @@ export default function App() {
           </div>
 
           <div className="toolbar">
-            <div className="filter-wrap"><span>SHOW</span>
-              <select value={tierFilter} onChange={(e) => setTierFilter(e.target.value)} aria-label="Filter by tier">
-                <option value="all">All tiers</option>
-                {TIERS.map((t) => <option key={t} value={t}>Tier {t}</option>)}
-              </select>
-            </div>
             {ITEM_TABS.includes(tab) && (
               <>
                 <div className="filter-wrap"><span>COLLECTION</span>
@@ -2260,6 +2281,8 @@ export default function App() {
             </button>
             <span className="result-count">{visible.length} ENTRIES</span>
           </div>
+          </div>
+          )}
 
           {loading && <p className="muted">Loading the field guide…</p>}
           {!loading && classView && (
