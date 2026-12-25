@@ -1822,21 +1822,19 @@ export default function App() {
             ) : (
               <div>
                 <div className="eyebrow">VOIDPET DUNGEON · COMMUNITY TIER LIST</div>
-                <h2>The community <em>tier list</em></h2>
-                <p>Every pet and item, ranked by the people actually playing. Vote yours up or down — the board moves with the community.</p>
               </div>
             )}
             <div className="live-pill"><i /> {section === 'account' ? 'YOUR ACCOUNT' : 'COMMUNITY BOARD'}</div>
           </div>
 
-          <div className="section-switch" role="group" aria-label="Choose pets, items or your account">
+          <div className="section-switch" role="group" aria-label="Choose pets or items">
             <button
               type="button"
               className={section === 'pets' ? 'active' : ''}
               aria-pressed={section === 'pets'}
               onClick={() => switchSection('pets')}
             >
-              <span>Pets</span><small>60 species · 6 Higher Forms</small>
+              <span>Pets</span>
             </button>
             <button
               type="button"
@@ -1844,15 +1842,7 @@ export default function App() {
               aria-pressed={section === 'items'}
               onClick={() => switchSection('items')}
             >
-              <span>Items</span><small>122 catalogued items</small>
-            </button>
-            <button
-              type="button"
-              className={section === 'account' ? 'active' : ''}
-              aria-pressed={section === 'account'}
-              onClick={() => switchSection('account')}
-            >
-              <span>Account</span><small>Floor · Username · Collection</small>
+              <span>Items</span>
             </button>
           </div>
 
@@ -2170,6 +2160,24 @@ export default function App() {
             </div>
           )}
 
+          {section === 'items' && (
+            <div className="class-buttons" role="group" aria-label="Filter items by equipment slot">
+              <span>SLOT</span>
+              {['all', ...itemSlots].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={slotFilter === s ? 'active' : ''}
+                  aria-pressed={slotFilter === s}
+                  title={s === 'all' ? 'Show all items' : `${s} items`}
+                  onClick={() => setSlotFilter(slotFilter === s ? 'all' : s)}
+                >
+                  {s === 'all' ? 'All' : s}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="tabs">
             {tabs.map((t) => (
               <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => { setTab(t.id); setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all'); if (ITEM_TABS.includes(t.id)) setClassFilter('all') }}>
@@ -2201,12 +2209,6 @@ export default function App() {
                   <select value={rarityFilter} onChange={(e) => setRarityFilter(e.target.value)} aria-label="Filter by rarity">
                     <option value="all">All rarities</option>
                     {itemRarities.map((r) => <option key={r} value={r}>{r}</option>)}
-                  </select>
-                </div>
-                <div className="filter-wrap"><span>SLOT</span>
-                  <select value={slotFilter} onChange={(e) => setSlotFilter(e.target.value)} aria-label="Filter by equipment slot">
-                    <option value="all">All slots</option>
-                    {itemSlots.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
               </>
