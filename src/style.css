@@ -460,8 +460,9 @@ footer a:hover{color:var(--gold)}
   .filter-wrap select{max-width:120px}
   .tier-row{grid-template-columns:42px 1fr;min-height:90px}
   .tier-label b{font-size:20px}
-  .tier-content{padding:6px;gap:5px}
-  .entry-chip{padding:4px;font-size:10px;gap:5px}
+  .tier-content{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;padding:6px;gap:5px}
+  .tier-content .empty-tier{grid-column:1 / -1}
+  .entry-chip{padding:3px;font-size:10px;gap:5px}
   .entry-chip small{display:none}
   .contribute{margin:0 14px 45px;padding:38px 25px}
   .contribute-stamp{width:80px;height:80px;font-size:8px;flex-shrink:0;margin-left:8px}
