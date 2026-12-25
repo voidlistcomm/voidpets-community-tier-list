@@ -126,6 +126,11 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .entry-chip small{font-size:9px;color:var(--ink-faint);margin-left:3px}
 .entry-chip.owned{border-color:var(--gold);background:#2b2210}
 .owned-mark{color:var(--gold);font-weight:800}
+/* Lean badges on My rankings chips: green + when someone ranked it higher
+   than you, red − when lower. */
+.lean-mark{position:absolute;font-size:9px;font-weight:800;line-height:1;padding:3px 5px;border-radius:999px;color:#14101c;pointer-events:none}
+.lean-up{top:-7px;right:-7px;background:#43c465}
+.lean-down{bottom:-7px;right:-7px;background:#ff5a3c}
 .empty-tier{font-size:12px;color:var(--ink-faint);font-style:italic}
 .board-footnote{font-size:11px;color:var(--ink-faint);margin-top:15px;line-height:1.7}
 

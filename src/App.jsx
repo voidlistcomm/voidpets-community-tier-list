@@ -1260,6 +1260,17 @@ export default function App() {
           passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
           skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
       : [entry]), [entries])
+  // My rankings: every entry I voted on, grouped by my tier for the
+  // personal tier list in the Account tab.
+  const myRankings = useMemo(() => {
+    if (!user) return []
+    return votes
+      .filter((v) => v.user_id === user.id)
+      .map((v) => ({ entry: collectionEntries.find((e) => e.id === v.entry_id), tier: v.tier }))
+      .filter((x) => x.entry)
+      .sort((a, b) => a.entry.name.localeCompare(b.entry.name))
+  }, [votes, user, collectionEntries])
+  const myRankingGroups = TIERS.map((t) => ({ tier: t, list: myRankings.filter((r) => r.tier === t) })).filter((g) => g.list.length)
   // My comments, for the Settings → Comments sub-menu: every field note
   // I wrote, newest first.
   const myComments = useMemo(() => {
@@ -1267,6 +1278,12 @@ export default function App() {
     return descriptions.filter((d) => d.user_id === user.id)
       .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
   }, [descriptions, user])
+  // Likes my comments have received, for the personal stats line.
+  const myCommentLikes = useMemo(() => {
+    if (!user) return 0
+    const myNoteIds = new Set(descriptions.filter((d) => d.user_id === user.id).map((d) => d.id))
+    return commentLikes.filter((l) => myNoteIds.has(l.comment_id)).length
+  }, [descriptions, commentLikes, user])
   const collectionFiltered = collectionEntries.filter((e) =>
     (collectionSection === 'pets' ? e.category === 'pet' : e.category === 'item') &&
     e.name.toLowerCase().includes(collectionSearch.toLowerCase()))
@@ -2060,6 +2077,36 @@ export default function App() {
               <div className="collection-actions">
                 <button type="button" className="collection-btn" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as two images — one for pets, one for items">Collection images ↗</button>
               </div>
+              <div className="eyebrow" style={{ marginTop: 28 }}>YOUR RANKINGS</div>
+              <h2>My <em>rankings</em></h2>
+              {!user && <p className="muted">Sign in to see your rankings.</p>}
+              {user && myRankings.length === 0 && <p className="muted">You haven&apos;t ranked anything yet — tap a pet or item and cast your vote.</p>}
+              {user && myRankings.length > 0 && (
+                <>
+                  <p className="muted">{myRankings.length} ranking{myRankings.length === 1 ? '' : 's'} · {myCommentLikes} like{myCommentLikes === 1 ? '' : 's'} on your comments. A green + means someone ranked it higher than you, a red − means lower.</p>
+                  <div className="tier-board my-rankings-board">
+                    {myRankingGroups.map((g) => (
+                      <div className="tier-row" key={g.tier}>
+                        <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
+                        <div className="tier-content">
+                          {g.list.map(({ entry, tier }) => {
+                            const lean = voteLean(entry.id)
+                            return (
+                              <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
+                                {entry.image_url
+                                  ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                  : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                                {lean.higher > 0 && <span className="lean-mark lean-up" title={`${lean.higher} voted higher than you`}>+{lean.higher}</span>}
+                                {lean.lower > 0 && <span className="lean-mark lean-down" title={`${lean.lower} voted lower than you`}>−{lean.lower}</span>}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
               <button type="button" className="collection-group-toggle settings-toggle" onClick={() => setSettingsOpen((v) => !v)} aria-expanded={settingsOpen}>
                 <span className="detail-heading">SETTINGS</span>
                 <span aria-hidden="true">{settingsOpen ? '▾' : '▸'}</span>
