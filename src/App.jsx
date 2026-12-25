@@ -277,6 +277,9 @@ const shortId = (id) => (id ? `…${String(id).slice(-6)}` : 'anonymous')
 const cleanStatEffects = (s) => typeof s === 'string'
   ? s.replace(/^Stat types:\s*/, '').replace(/\s*\(no numeric values published in sources checked\)\s*$/, '').trim()
   : s
+// "Equipment effects" line for the entry modal: stat names with a +
+// only, never numbers ("Stamina 15, Attack 15" -> "Stamina +, Attack +").
+const statEffectsPlus = (item) => statTypesOf(item).map((k) => `${k} +`).join(', ')
 const fmtDate = (iso) => {
   try { return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) } catch { return '' }
 }
@@ -2623,13 +2626,7 @@ export default function App() {
                 </div>
               </>
             )}
-            {selected.stat_effects && <p className="muted"><b>Equipment effects:</b> {cleanStatEffects(selected.stat_effects)}</p>}
-            {selected.passive && (
-              <>
-                <div className="detail-heading">PASSIVE ABILITY</div>
-                <p className="muted">{selected.passive}</p>
-              </>
-            )}
+            {selected.stat_effects && statEffectsPlus(selected) && <p className="muted"><b>Equipment effects:</b> {statEffectsPlus(selected)}</p>}
             {Array.isArray(selected.skills) && selected.skills.length > 0 && (
               <>
                 <div className="detail-heading">ATTACKS &amp; SKILLS</div>
@@ -2649,10 +2646,6 @@ export default function App() {
                 ))}
               </>
             )}
-            <p className="muted">Community votes: <b>{voteCount(selected.id)}</b> · Community tier: <b>{communityTier(selected.id)}</b>
-              {selectedMyVote && <> · Your vote: <b>{selectedMyVote.tier}</b></>}
-            </p>
-            <div className="modal-rule" />
             {!user && <p className="muted">Sign in to add a field note or vote.</p>}
             <div className="vote-label">CAST YOUR TIER VOTE</div>
             <div className="vote-buttons">
@@ -2728,6 +2721,16 @@ export default function App() {
                 <p className="muted floor-gate-hint">Set your floor first to comment — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>
               </>
             )}
+            <div className="modal-rule" />
+            {selected.passive && (
+              <>
+                <div className="detail-heading">PASSIVE ABILITY</div>
+                <p className="muted">{selected.passive}</p>
+              </>
+            )}
+            <p className="muted">Community votes: <b>{voteCount(selected.id)}</b> · Community tier: <b>{communityTier(selected.id)}</b>
+              {selectedMyVote && <> · Your vote: <b>{selectedMyVote.tier}</b></>}
+            </p>
           </div>
         </div>
       )}
