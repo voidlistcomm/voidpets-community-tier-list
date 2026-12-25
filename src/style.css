@@ -333,6 +333,23 @@ footer a:hover{color:var(--gold)}
 .sheet-actions .text-btn{margin:0}
 .sheet-actions .primary-btn:disabled{opacity:.45;cursor:default}
 .sheet-capture{padding:18px 12px}
+/* Collection receipt: VoidPros-style missing list on paper, in our
+   colours — Bungee brand, typewriter rows, torn zigzag bottom edge
+   (paper-coloured triangles, inlined as a data URI so the capture
+   never needs a separate file). */
+.receipt-capture{padding:18px 12px}
+.receipt{max-width:520px;margin:0 auto;background:#f5f0e1;color:#241c14;font-family:ui-monospace,'Courier New',monospace;padding:28px 26px 24px;text-align:center}
+.receipt-brand{font-family:var(--font-display);font-size:30px;letter-spacing:.04em;color:#241c14}
+.receipt-title{font-size:12px;letter-spacing:.28em;color:#6b5f4a;margin-top:6px}
+.receipt-meta{font-size:12px;color:#6b5f4a;margin-top:8px}
+.receipt-divider{border-top:2px dashed #b0a58c;margin:18px 0}
+.receipt-section{font-size:13px;font-weight:700;letter-spacing:.08em;text-align:left;margin-bottom:10px}
+.receipt-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0;text-align:left}
+.receipt-row span:last-child{color:#6b5f4a}
+.receipt-total{font-weight:700}
+.receipt-total span:last-child{color:#241c14}
+.receipt-foot{font-size:12px;letter-spacing:.14em;color:#6b5f4a;margin-top:18px}
+.receipt-edge{max-width:520px;margin:0 auto;height:12px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAAAYklEQVR4nGP8+uHhfwYaAiZuAXlGmlrAwMDAQCtLuAXkGZmQOdQ2nIEB6gNqW4JsDhM+SUoNx2oBJZZg04fVAnIswaUepwWkWIJPHV4LiLGEkDxBC/AZQowPibIAm2HEBh8A/zEItFdrnngAAAAASUVORK5CYII=) repeat-x;background-size:24px 12px}
 .sheet-images{display:grid;gap:22px}
 .sheet-image{margin:0;display:grid;gap:10px;justify-items:start}
 .sheet-image img{width:100%;border-radius:10px;border:2px solid var(--line)}
