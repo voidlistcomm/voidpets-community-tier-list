@@ -1086,6 +1086,13 @@ export default function App() {
   // a failure in one (e.g. votes denied by RLS) never wipes the other
   // or the roster. loadAll is also re-run after a vote/note write to
   // refresh the community data; entries stay bundled throughout.
+  // One slow or hung query must never leave the page stuck on
+  // "Loading the field guide…": the three community-data queries run
+  // in parallel, each with an 8s timeout, and loading always clears.
+  const timedQuery = (promise, label) => Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + ' timed out')), 8000)),
+  ])
   const loadAll = async () => {
     setLoading(true)
     setLoadError('')
@@ -1095,10 +1102,14 @@ export default function App() {
       setLoading(false)
       return
     }
-    let votesRes, descsRes, likesRes
-    try { votesRes = await supabase.from('entry_votes').select('*') } catch (err) { votesRes = { error: err } }
-    try { descsRes = await supabase.from('entry_descriptions').select('*').order('created_at', { ascending: false }) } catch (err) { descsRes = { error: err } }
-    try { likesRes = await supabase.from('comment_likes').select('*') } catch (err) { likesRes = { error: err } }
+    const [votesSettled, descsSettled, likesSettled] = await Promise.allSettled([
+      timedQuery(supabase.from('entry_votes').select('*'), 'Votes'),
+      timedQuery(supabase.from('entry_descriptions').select('*').order('created_at', { ascending: false }), 'Descriptions'),
+      timedQuery(supabase.from('comment_likes').select('*'), 'Likes'),
+    ])
+    const votesRes = votesSettled.status === 'fulfilled' ? votesSettled.value : { error: votesSettled.reason }
+    const descsRes = descsSettled.status === 'fulfilled' ? descsSettled.value : { error: descsSettled.reason }
+    const likesRes = likesSettled.status === 'fulfilled' ? likesSettled.value : { error: likesSettled.reason }
 
     if (votesRes.error) setLoadError((prev) => prev || 'Votes: ' + (votesRes.error.message || 'could not reach the database'))
     else if (votesRes.data) setVotes(votesRes.data)
