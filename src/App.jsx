@@ -1865,7 +1865,7 @@ export default function App() {
                 <p>Every pet and item, ranked by the people actually playing.</p>
               </div>
             )}
-            <div className="live-pill"><i /> {section === 'account' ? 'YOUR ACCOUNT' : 'COMMUNITY BOARD'}</div>
+            {section === 'account' && <div className="live-pill"><i /> YOUR ACCOUNT</div>}
           </div>
 
           <div className="section-switch" role="group" aria-label="Choose pets or items">
