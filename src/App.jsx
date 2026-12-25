@@ -294,7 +294,6 @@ export default function App() {
   const [section, setSection] = useState('pets')
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
-  const [filtersOpen, setFiltersOpen] = useState(false)
   const [selected, setSelected] = useState(null)
   const [authOpen, setAuthOpen] = useState(false)
   const [email, setEmail] = useState('')
@@ -1265,17 +1264,6 @@ export default function App() {
     setSelected(entry)
     document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
   }
-
-  // What the collapsed Filters toggle shows, so the board can sit higher
-  // without hiding what's active.
-  const filtersSummary = [
-    classFilter !== 'all' ? CLASS_LABELS[classFilter] : null,
-    slotFilter !== 'all' ? slotFilter : null,
-    tierFilter !== 'all' ? `Tier ${tierFilter}` : null,
-    rarityFilter !== 'all' ? rarityFilter : null,
-    collectionFilter !== 'all' ? (collectionFilter === 'dungeon' ? 'Dungeon' : 'Garden') : null,
-    ownedOnly ? 'Only mine' : null,
-  ].filter(Boolean).join(' · ')
   // --- Collection sheet (Dec 23, 2026) ---------------------------------
   // Screenshot/print-friendly view of everything owned, rendered from
   // the same localStorage set. Pets grouped by community tier, items by
@@ -2209,12 +2197,6 @@ export default function App() {
             </div>
           ) : (
           <>
-          <button type="button" className="filters-toggle" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} aria-controls="tier-filters">
-            <span>Filters{filtersSummary ? ` · ${filtersSummary}` : ''}</span>
-            <span aria-hidden="true">{filtersOpen ? '▴' : '▾'}</span>
-          </button>
-          {filtersOpen && (
-          <div id="tier-filters">
           {section === 'pets' && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
               {['all', 'tank', 'support', 'healer', 'attacker'].map((c) => (
@@ -2264,8 +2246,6 @@ export default function App() {
             </button>
             <span className="result-count">{visible.length} ENTRIES</span>
           </div>
-          </div>
-          )}
 
           {loading && <p className="muted">Loading the field guide…</p>}
           {!loading && classView && (

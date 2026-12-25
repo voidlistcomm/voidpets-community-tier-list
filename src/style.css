@@ -76,8 +76,6 @@ a{color:var(--gold)}
 
 /* --- Class filter buttons --- */
 .class-buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 14px}
-.filters-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--panel);border:2px solid var(--line);color:var(--ink);padding:10px 14px;font:800 12px var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:10px;margin:0 0 14px}
-.filters-toggle span:last-child{color:var(--ink-faint)}
 .class-buttons button{border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 8px;font:800 10px var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:999px;white-space:nowrap}
 .class-buttons button:hover{border-color:var(--violet)}
 .class-buttons button.active{background:var(--gold);border-color:var(--gold);color:#1c1300;box-shadow:0 3px 0 var(--gold-deep)}
