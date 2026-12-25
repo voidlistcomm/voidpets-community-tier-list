@@ -1881,7 +1881,7 @@ export default function App() {
             ) : (
               <div>
                 <h2>Community <em>tier list</em></h2>
-                <p>Every pet and item, ranked by the people actually playing.</p>
+                <p>Tap a pet or item to rank it — the board moves with the community.</p>
               </div>
             )}
             {section === 'account' && <div className="live-pill"><i /> YOUR ACCOUNT</div>}
@@ -2278,8 +2278,10 @@ export default function App() {
                       {entry.image_url
                         ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                         : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
-                      <span>{entry.name}</span>
-                      <small>{entry.rarity || communityTier(entry.id)} · {voteCount(entry.id)} votes</small>
+                      {entry.category !== 'pet' && (<>
+                        <span>{entry.name}</span>
+                        <small>{entry.rarity || communityTier(entry.id)} · {voteCount(entry.id)} votes</small>
+                      </>)}
                     </button>
                   )) : <span className="empty-tier">Nothing here yet — your vote could put the first one in.</span>}
                 </div>
@@ -2602,14 +2604,7 @@ export default function App() {
             <h2>{selected.name}</h2>
             <p className="muted">{selected.summary || 'No official entry description has been added yet.'}</p>
             {selected.rarity && <p className="muted">Rarity: <b>{selected.rarity}</b></p>}
-            {/* Support-form entries are ranking entries, not ownable pets —
-                no "I own this" toggle for them. */}
-            {!selected.id.endsWith('-support') && (
-            <button type="button" className={isOwned(selected.id) ? 'own-toggle active' : 'own-toggle'} aria-pressed={isOwned(selected.id)} onClick={() => toggleOwned(selected.id)}>
-              {isOwned(selected.id) ? '✓ I own this' : 'I own this'}
-            </button>
-            )}
-            {hasHigherForm(selected) && selected.category === 'pet' && (
+            {hasHigherForm(selected) && selected.category === 'pet' && !selected.id.endsWith('-higher-form') && (
               <p className="muted">Higher Form available — Uber variant, {HIGHER_FORM_DUST.toLocaleString()} Vivid Dust.</p>
             )}
             <div className="detail-tags">
@@ -2665,6 +2660,13 @@ export default function App() {
                 <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!user || !hasFloor} title={!user ? 'Sign in to vote' : !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
               ))}
             </div>
+            {/* Support-form entries are ranking entries, not ownable pets —
+                no "I own this" toggle for them. */}
+            {!selected.id.endsWith('-support') && (
+            <button type="button" className={isOwned(selected.id) ? 'own-toggle active' : 'own-toggle'} aria-pressed={isOwned(selected.id)} onClick={() => toggleOwned(selected.id)}>
+              {isOwned(selected.id) ? '✓ I own this' : 'I own this'}
+            </button>
+            )}
             {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>}
             {!user && <p className="muted floor-gate-hint">Sign in to vote — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>}
             {entryNotes.length > 0 && (
