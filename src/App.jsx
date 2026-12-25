@@ -294,7 +294,7 @@ export default function App() {
   // within the current section: pets = 'legendary' | 'epic-rare',
   // items = 'items-legendary' | 'items-epic-rare'. The Account tab has
   // no rarity tab — it holds the floor, username and collection controls.
-  const [section, setSection] = useState('pets')
+  const [section, setSection] = useState(() => (typeof window !== 'undefined' && window.location.hash === '#bug' ? 'bug' : 'pets'))
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
@@ -350,6 +350,9 @@ export default function App() {
   const [owned, setOwned] = useState(loadCollection)
   const [ownedOnly, setOwnedOnly] = useState(false)
   const [collectionSearch, setCollectionSearch] = useState('')
+  // Collection rarity groups start collapsed — the list is long; tap a
+  // group header to open it. Searching opens every group with a match.
+  const [openCollectionGroups, setOpenCollectionGroups] = useState(() => new Set())
   const [collectionSection, setCollectionSection] = useState('pets')
   const [sheetOpen, setSheetOpen] = useState(false)
   const toggleOwned = (id) => {
@@ -419,6 +422,9 @@ export default function App() {
   // Saved to my profiles row (username + display_name kept in sync).
   const [myUsername, setMyUsername] = useState('')
   const [usernameInput, setUsernameInput] = useState('')
+  // Username edits are deliberate: the name shows as plain text with a
+  // small Edit link; the input only appears after tapping Edit.
+  const [editingUsername, setEditingUsername] = useState(false)
   const [usernameSaving, setUsernameSaving] = useState(false)
   // Admin — account banning (Dec 19, 2026). isAdmin comes from my own
   // profiles row (is_admin, added by migration
@@ -604,6 +610,7 @@ export default function App() {
   const switchSection = (next) => {
     if (next === section) return
     setSection(next)
+    try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     if (next === 'account') return // Account tab has no rarity tab / filters
     setTab(next === 'pets' ? 'legendary' : 'items-legendary')
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
@@ -615,6 +622,7 @@ export default function App() {
   // filter back to "all", owned-only off.
   const goToSectionAll = (next) => {
     setSection(next)
+    try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     setTab(next === 'pets' ? 'legendary' : 'items-legendary')
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     setClassFilter('all'); setOwnedOnly(false); setSearch('')
@@ -622,6 +630,13 @@ export default function App() {
   // Jump to the Account tab (floor / username / collection live there).
   const goToAccount = () => {
     setSection('account')
+    try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
+    document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
+  }
+  // Open the bug-report page (the form lives there, not on the homepage).
+  const goToBug = () => {
+    setSection('bug')
+    try { window.history.replaceState(null, '', '#bug') } catch {}
     document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
   }
   const ITEM_TABS = ['items-legendary', 'items-epic-rare']
@@ -1147,6 +1162,21 @@ export default function App() {
 
   const voteCount = (entryId) => votes.filter((v) => v.entry_id === entryId).length
   const myVote = (entryId) => votes.find((v) => v.entry_id === entryId && user && v.user_id === user.id)
+  // How the community leans against my vote: how many voted a higher tier
+  // than mine, how many a lower one. Same-tier votes agree — no counter.
+  const voteLean = (entryId) => {
+    const mine = myVote(entryId)
+    if (!mine) return { higher: 0, lower: 0 }
+    const myRank = TIERS.indexOf(mine.tier)
+    let higher = 0, lower = 0
+    for (const v of votes) {
+      if (v.entry_id !== entryId || v.user_id === mine.user_id) continue
+      const r = TIERS.indexOf(v.tier)
+      if (r >= 0 && r < myRank) higher++
+      else if (r > myRank) lower++
+    }
+    return { higher, lower }
+  }
   const communityTier = (entryId) => {
     const list = votes.filter((v) => v.entry_id === entryId)
     if (!list.length) {
@@ -1230,10 +1260,9 @@ export default function App() {
     else if (tab === 'legendary' && !(entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form'))) return false
     else if (tab === 'epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
     if (ownedOnly && !owned.has(entry.id)) return false
-    return entry.name.toLowerCase().includes(search.toLowerCase())
-      && (tierFilter === 'all' || communityTier(entry.id) === tierFilter)
+    return tierFilter === 'all' || communityTier(entry.id) === tierFilter
     })
-  }, [entries, tab, search, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, user, owned, ownedOnly])
+  }, [entries, tab, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, user, owned, ownedOnly])
 
   const tierRows = TIERS.map((t) => ({ tier: t, entries: visible.filter((e) => communityTier(e.id) === t) }))
   // Full roster for the collection picker: base entries plus the 6
@@ -1246,9 +1275,35 @@ export default function App() {
           passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
           skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
       : [entry]), [entries])
+  // My rankings: every entry I voted on, grouped by my tier for the
+  // personal tier list in the Account tab.
+  const myRankings = useMemo(() => {
+    if (!user) return []
+    return votes
+      .filter((v) => v.user_id === user.id)
+      .map((v) => ({ entry: collectionEntries.find((e) => e.id === v.entry_id), tier: v.tier }))
+      .filter((x) => x.entry)
+      .sort((a, b) => a.entry.name.localeCompare(b.entry.name))
+  }, [votes, user, collectionEntries])
+  const myRankingGroups = TIERS.map((t) => ({ tier: t, list: myRankings.filter((r) => r.tier === t) })).filter((g) => g.list.length)
+  // Likes my comments have received, for the personal stats line.
+  const myCommentLikes = useMemo(() => {
+    if (!user) return 0
+    const myNoteIds = new Set(descriptions.filter((d) => d.user_id === user.id).map((d) => d.id))
+    return commentLikes.filter((l) => myNoteIds.has(l.comment_id)).length
+  }, [descriptions, commentLikes, user])
   const collectionFiltered = collectionEntries.filter((e) =>
     (collectionSection === 'pets' ? e.category === 'pet' : e.category === 'item') &&
     e.name.toLowerCase().includes(collectionSearch.toLowerCase()))
+  const isCollectionGroupOpen = (label) => collectionSearch.trim() !== '' || openCollectionGroups.has(label)
+  const toggleCollectionGroup = (label) => {
+    setOpenCollectionGroups((prev) => {
+      const next = new Set(prev)
+      if (next.has(label)) next.delete(label)
+      else next.add(label)
+      return next
+    })
+  }
   const collectionGroups = collectionSection === 'pets'
     ? [{ label: 'Legendary pets', list: collectionFiltered.filter((e) => e.rarity === 'Legendary') },
        { label: 'Higher Forms', list: collectionFiltered.filter((e) => e.rarity === 'Uber') },
@@ -1262,6 +1317,17 @@ export default function App() {
   // Name matches come first, then type matches; tapping a result jumps
   // to that entry: the right section and rarity tab, every filter
   // cleared back to the "all" list, and the entry's detail open on top.
+  // Type-search tier for a pet with a Support form: split the difference
+  // between its base-role tier and its Support tier — e.g. an A-tier
+  // healer that is C-tier as support shows as B. Only when the support
+  // form has votes; otherwise the base tier stands on its own.
+  const jumpTier = (entry) => {
+    if (entry.category !== 'pet' || !hasSupportForm(entry)) return communityTier(entry.id)
+    const supportId = `${entry.id}-support`
+    if (!voteCount(supportId)) return communityTier(entry.id)
+    const avg = (TIERS.indexOf(communityTier(entry.id)) + TIERS.indexOf(communityTier(supportId))) / 2
+    return TIERS[Math.round(avg)]
+  }
   const jumpResults = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return []
@@ -1857,6 +1923,7 @@ export default function App() {
         .sort((a, b) => likeCount(b.id) - likeCount(a.id) || new Date(b.created_at || 0) - new Date(a.created_at || 0))
     : []
   const selectedMyVote = selected ? myVote(selected.id) : null
+  const selectedLean = selected ? voteLean(selected.id) : { higher: 0, lower: 0 }
 
   return (
     <div className="app-shell">
@@ -1865,7 +1932,7 @@ export default function App() {
         <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder">Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>
         <div className="account-area">
           <button className="collection-btn" onClick={goToAccount} title="Your floor, username and collection">
-            Account {ownedTotal > 0 && <span className="collection-count">{ownedTotal}</span>}
+            Account
           </button>
           {!user && (
             <button className="account-btn" onClick={() => setAuthOpen(true)}>
@@ -1880,19 +1947,18 @@ export default function App() {
           <div className="section-heading">
             {section === 'account' ? (
               <div>
-                <div className="eyebrow">MY ACCOUNT</div>
                 <h2>Your <em>account</em></h2>
                 <p>Your floor, your name, your stuff.</p>
               </div>
-            ) : (
+            ) : section === 'bug' ? null : (
               <div>
                 <h2>Community <em>tier list</em></h2>
                 <p>Community board, by players, for players — click on a pet to rank it.</p>
               </div>
             )}
-            {section === 'account' && <div className="live-pill"><i /> YOUR ACCOUNT</div>}
           </div>
 
+          {section !== 'bug' && (
           <div className="section-switch" role="group" aria-label="Choose pets or items">
             <button
               type="button"
@@ -1911,6 +1977,7 @@ export default function App() {
               <span>Items</span>
             </button>
           </div>
+          )}
 
           {section === 'account' ? (
             <div className="account-panel">
@@ -1939,7 +2006,12 @@ export default function App() {
                 </label>
               )}
 
-              {user && (
+              {user && !editingUsername && (
+                <p className="muted">My username: <b>{myUsername || '—'}</b>{' '}
+                  <button type="button" className="text-btn inline" onClick={() => { setUsernameInput(myUsername || ''); setEditingUsername(true) }}>Edit</button>
+                </p>
+              )}
+              {user && editingUsername && (
                 <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters — letters, numbers, spaces, dots, hyphens and underscores.">
                   <span>My username</span>
                   <input
@@ -1947,16 +2019,16 @@ export default function App() {
                     type="text"
                     value={usernameInput}
                     onChange={(e) => setUsernameInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveUsername() } }}
-                    onBlur={() => { if (usernameInput !== myUsername) saveUsername() }}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveUsername(); setEditingUsername(false) } }}
                     placeholder="e.g. Halica_"
                     aria-label="Your username, shown on your comments"
                     maxLength={20}
+                    autoFocus
                   />
-                  <button type="button" className="floor-save" onClick={saveUsername} disabled={usernameSaving || usernameInput === myUsername}>
+                  <button type="button" className="floor-save" onClick={() => { saveUsername(); setEditingUsername(false) }} disabled={usernameSaving || usernameInput === myUsername}>
                     {usernameSaving ? 'Saving…' : 'Save'}
                   </button>
-                  {myUsername && <span className="floor-local-note">shown on your comments</span>}
+                  <button type="button" className="text-btn inline" onClick={() => { setUsernameInput(myUsername || ''); setEditingUsername(false) }}>Cancel</button>
                 </label>
               )}
 
@@ -2181,11 +2253,15 @@ export default function App() {
               {collectionGroups.map((g) => g.list.length > 0 && (
                 <div key={g.label}>
                   <div className="collection-group-head">
-                    <div className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</div>
+                    <button type="button" className="collection-group-toggle" onClick={() => toggleCollectionGroup(g.label)} aria-expanded={isCollectionGroupOpen(g.label)}>
+                      <span className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</span>
+                      <span aria-hidden="true">{isCollectionGroupOpen(g.label) ? '▾' : '▸'}</span>
+                    </button>
                     <button type="button" className="text-btn inline" onClick={() => toggleGroupOwned(g.list)}>
                       {g.list.every((e) => isOwned(e.id)) ? 'Deselect all' : 'Select all'}
                     </button>
                   </div>
+                  {isCollectionGroupOpen(g.label) && (
                   <div className="collection-grid">
                     {g.list.map((e) => (
                       <label key={e.id} className={isOwned(e.id) ? 'collection-card owned' : 'collection-card'}>
@@ -2202,6 +2278,7 @@ export default function App() {
                       </label>
                     ))}
                   </div>
+                  )}
                 </div>
               ))}
               {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
@@ -2210,7 +2287,77 @@ export default function App() {
                 <button type="button" className="collection-btn" onClick={() => setSheetOpen(true)} disabled={!owned.size} title={owned.size ? 'A clean, printable view of everything you own' : 'Tick something you own first'}>Collection sheet ↗</button>
                 <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
               </div>
+              <div className="eyebrow" style={{ marginTop: 28 }}>YOUR RANKINGS</div>
+              <h2>My <em>rankings</em></h2>
+              {!user && <p className="muted">Sign in to see your rankings.</p>}
+              {user && myRankings.length === 0 && <p className="muted">You haven&apos;t ranked anything yet — tap a pet or item and cast your vote.</p>}
+              {user && myRankings.length > 0 && (
+                <>
+                  <p className="muted">{myRankings.length} ranking{myRankings.length === 1 ? '' : 's'} · {myCommentLikes} like{myCommentLikes === 1 ? '' : 's'} on your comments. A green + means someone ranked it higher than you, a red − means lower.</p>
+                  <div className="tier-board my-rankings-board">
+                    {myRankingGroups.map((g) => (
+                      <div className="tier-row" key={g.tier}>
+                        <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
+                        <div className="tier-content">
+                          {g.list.map(({ entry, tier }) => {
+                            const lean = voteLean(entry.id)
+                            return (
+                              <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
+                                {entry.image_url
+                                  ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                  : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                                {lean.higher > 0 && <span className="lean-mark lean-up" title={`${lean.higher} voted higher than you`}>+{lean.higher}</span>}
+                                {lean.lower > 0 && <span className="lean-mark lean-down" title={`${lean.lower} voted lower than you`}>−{lean.lower}</span>}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
+          ) : section === 'bug' ? (
+            <section className="bug-report bug-page" id="report-bug">
+              <button type="button" className="text-btn" onClick={() => goToSectionAll('pets')}>← Back to the tier list</button>
+              <div className="eyebrow">SPOTTED SOMETHING?</div>
+              <h2>Found a <em>bug?</em></h2>
+              <p>Wrong stat, broken image, vote that wouldn&apos;t save — tell us what happened and we&apos;ll fix it.</p>
+              <form onSubmit={submitBugReport}>
+                <div className="bug-row">
+                  <div>
+                    <label htmlFor="bug-name">YOUR NAME (OPTIONAL)</label>
+                    <input id="bug-name" type="text" value={bugName} onChange={(e) => setBugName(e.target.value)} placeholder="Your name" autoComplete="name" />
+                  </div>
+                  <div>
+                    <label htmlFor="bug-email">YOUR EMAIL (OPTIONAL)</label>
+                    <input id="bug-email" type="email" value={bugEmail} onChange={(e) => setBugEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+                  </div>
+                </div>
+                <label htmlFor="bug-page">WHAT PAGE / PET OR ITEM WAS IT ON? (OPTIONAL)</label>
+                <input id="bug-page" type="text" value={bugPage} onChange={(e) => setBugPage(e.target.value)} placeholder="e.g. Lust, Rubber Duck Hat, the tier board" />
+                <label htmlFor="bug-message">WHAT WENT WRONG? *</label>
+                <textarea id="bug-message" value={bugMessage} onChange={(e) => setBugMessage(e.target.value)} placeholder="Describe what happened — what you expected, and what you saw instead." required />
+                <label htmlFor="bug-shots">SCREENSHOTS (OPTIONAL)</label>
+                <input id="bug-shots" type="file" accept="image/*" multiple onChange={addBugFiles} disabled={bugSending} />
+                <p className="bug-shots-hint">Up to {MAX_BUG_SCREENSHOTS} images, {Math.round(MAX_BUG_SCREENSHOT_BYTES / 1024 / 1024)} MB each. A picture of the bug helps a lot.</p>
+                {bugFiles.length > 0 && (
+                  <div className="bug-shots">
+                    {bugFiles.map(({ id, file, preview }) => (
+                      <div className="bug-shot" key={id}>
+                        <img src={preview} alt={file.name} />
+                        <button type="button" className="bug-shot-remove" onClick={() => removeBugFile(id)} aria-label={`Remove ${file.name}`}>×</button>
+                        <span className="bug-shot-name">{file.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {bugShotsUnavailable && <p className="bug-shots-warn">Screenshot uploads aren&apos;t available right now — your report still sends without them.</p>}
+                <button type="submit" className="primary-btn full" disabled={bugSending}>{bugSending ? 'Sending…' : 'Submit bug report'}</button>
+                {bugSent && <p className="bug-done">Thanks — your report was received. We&apos;ll take a look.</p>}
+              </form>
+            </section>
           ) : (
           <>
           {section === 'pets' && (
@@ -2303,7 +2450,7 @@ export default function App() {
                 {jumpResults.map((e) => (
                   <button key={e.id} type="button" onClick={() => jumpToEntry(e)}>
                     <span>{e.name}</span>
-                    <small>{e.category === 'item' ? 'Item' : 'Pet'} · {e.rarity}</small>
+                    <small>{e.category === 'item' ? 'Item' : 'Pet'} · {e.rarity} · Tier {jumpTier(e)}</small>
                   </button>
                 ))}
               </div>
@@ -2546,43 +2693,11 @@ export default function App() {
           </div>
         </section>
 
-        <section className="bug-report" id="report-bug">
+        <section className="bug-report bug-teaser" id="report-bug">
           <div className="eyebrow">SPOTTED SOMETHING?</div>
           <h2>Found a <em>bug?</em></h2>
           <p>Wrong stat, broken image, vote that wouldn&apos;t save — tell us what happened and we&apos;ll fix it.</p>
-          <form onSubmit={submitBugReport}>
-            <div className="bug-row">
-              <div>
-                <label htmlFor="bug-name">YOUR NAME (OPTIONAL)</label>
-                <input id="bug-name" type="text" value={bugName} onChange={(e) => setBugName(e.target.value)} placeholder="Your name" autoComplete="name" />
-              </div>
-              <div>
-                <label htmlFor="bug-email">YOUR EMAIL (OPTIONAL)</label>
-                <input id="bug-email" type="email" value={bugEmail} onChange={(e) => setBugEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
-              </div>
-            </div>
-            <label htmlFor="bug-page">WHAT PAGE / PET OR ITEM WAS IT ON? (OPTIONAL)</label>
-            <input id="bug-page" type="text" value={bugPage} onChange={(e) => setBugPage(e.target.value)} placeholder="e.g. Lust, Rubber Duck Hat, the tier board" />
-            <label htmlFor="bug-message">WHAT WENT WRONG? *</label>
-            <textarea id="bug-message" value={bugMessage} onChange={(e) => setBugMessage(e.target.value)} placeholder="Describe what happened — what you expected, and what you saw instead." required />
-            <label htmlFor="bug-shots">SCREENSHOTS (OPTIONAL)</label>
-            <input id="bug-shots" type="file" accept="image/*" multiple onChange={addBugFiles} disabled={bugSending} />
-            <p className="bug-shots-hint">Up to {MAX_BUG_SCREENSHOTS} images, {Math.round(MAX_BUG_SCREENSHOT_BYTES / 1024 / 1024)} MB each. A picture of the bug helps a lot.</p>
-            {bugFiles.length > 0 && (
-              <div className="bug-shots">
-                {bugFiles.map(({ id, file, preview }) => (
-                  <div className="bug-shot" key={id}>
-                    <img src={preview} alt={file.name} />
-                    <button type="button" className="bug-shot-remove" onClick={() => removeBugFile(id)} aria-label={`Remove ${file.name}`}>×</button>
-                    <span className="bug-shot-name">{file.name}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {bugShotsUnavailable && <p className="bug-shots-warn">Screenshot uploads aren&apos;t available right now — your report still sends without them.</p>}
-            <button type="submit" className="primary-btn full" disabled={bugSending}>{bugSending ? 'Sending…' : 'Submit bug report'}</button>
-            {bugSent && <p className="bug-done">Thanks — your report was received. We&apos;ll take a look.</p>}
-          </form>
+          <button type="button" className="primary-btn" onClick={goToBug}>Report a bug ↗</button>
         </section>
       </main>
 
@@ -2728,7 +2843,7 @@ export default function App() {
               </>
             )}
             <p className="muted">Community votes: <b>{voteCount(selected.id)}</b> · Community tier: <b>{communityTier(selected.id)}</b>
-              {selectedMyVote && <> · Your vote: <b>{selectedMyVote.tier}</b></>}
+              {selectedMyVote && <> · Your vote: <b>{selectedMyVote.tier}</b>{selectedLean.higher > 0 && <> · <b>+{selectedLean.higher}</b> higher</>}{selectedLean.lower > 0 && <> · <b>−{selectedLean.lower}</b> lower</>}</>}
             </p>
           </div>
         </div>
@@ -2814,7 +2929,6 @@ export default function App() {
                             ? <img className="pet" src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                             : <span className="chip-symbol pet">{e.category === 'item' ? '✧' : '✿'}</span>}
                           <span className="sheet-tile-name">{e.name}</span>
-                          <span className="sheet-tile-meta">{e.rarity}</span>
                         </span>
                       ))}
                     </div>
@@ -2832,7 +2946,6 @@ export default function App() {
                             ? <img src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                             : <span className="chip-symbol">✧</span>}
                           <span className="sheet-tile-name">{e.name}</span>
-                          <span className="sheet-tile-meta">{e.rarity}</span>
                         </span>
                       ))}
                     </div>

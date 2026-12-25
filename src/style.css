@@ -113,7 +113,7 @@ a{color:var(--gold)}
 .tier-label b{font:400 30px var(--font-display)}
 .tier-label small{font-size:8px;letter-spacing:.18em;font-weight:800;margin-top:2px}
 .tier-content{display:flex;align-content:center;align-items:center;gap:9px;flex-wrap:wrap;padding:14px;background:var(--bg-2)}
-.entry-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--raised);padding:8px 11px;color:var(--ink);font:700 11px var(--font-body);cursor:pointer;border-radius:9px;transition:.15s;text-align:left}
+.entry-chip{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--raised);padding:8px 11px;color:var(--ink);font:700 11px var(--font-body);cursor:pointer;border-radius:9px;transition:.15s;text-align:left}
 .entry-chip:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .chip-symbol{font-size:15px;color:var(--violet)}
 .chip-image{width:34px;height:34px;object-fit:contain;background:#17102a;border-radius:6px;flex-shrink:0}
@@ -121,6 +121,11 @@ a{color:var(--gold)}
 .entry-chip small{font-size:9px;color:var(--ink-faint);margin-left:3px}
 .entry-chip.owned{border-color:var(--gold);background:#2b2210}
 .owned-mark{color:var(--gold);font-weight:800}
+/* Lean badges on My rankings chips: green + when someone ranked it higher
+   than you, red − when lower. */
+.lean-mark{position:absolute;font-size:9px;font-weight:800;line-height:1;padding:3px 5px;border-radius:999px;color:#14101c;pointer-events:none}
+.lean-up{top:-7px;right:-7px;background:#43c465}
+.lean-down{bottom:-7px;right:-7px;background:#ff5a3c}
 .empty-tier{font-size:12px;color:var(--ink-faint);font-style:italic}
 .board-footnote{font-size:11px;color:var(--ink-faint);margin-top:15px;line-height:1.7}
 
@@ -143,6 +148,7 @@ a{color:var(--gold)}
 
 /* --- Bug report --- */
 .bug-report{margin:0 5vw 75px;padding:58px 8%;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.bug-page .text-btn{margin-bottom:18px}
 .bug-report h2{font-size:clamp(30px,4.4vw,48px);margin:14px 0}
 .bug-report p{max-width:520px;color:var(--ink-dim);line-height:1.7;font-size:14px}
 .bug-report form{max-width:560px;margin-top:24px}
@@ -268,6 +274,8 @@ footer a:hover{color:var(--gold)}
 .collection-search{max-width:none;margin:14px 0 6px}
 .collection-switch button{max-width:none}
 .collection-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.collection-group-toggle{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:1;min-width:0;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:left}
+.collection-group-toggle .detail-heading{flex:1;min-width:0}
 .collection-group-head .detail-heading{flex:1;min-width:0}
 .collection-group-head .text-btn{margin:0;flex-shrink:0;white-space:nowrap}
 .collection-list{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}
@@ -450,7 +458,7 @@ footer a:hover{color:var(--gold)}
 @media(max-width:700px){
   .topbar{height:66px}
   .topbar nav{display:none}
-  .tier-section{padding:20px 14px 60px}  .section-heading{align-items:start;gap:15px;flex-direction:column}
+  .tier-section{padding:20px 10px 60px}  .section-heading{align-items:start;gap:15px;flex-direction:column}
   .section-heading h2,.contribute h2{font-size:clamp(28px,8vw,39px)}
   .tabs button{padding:13px 10px;flex:1}
   .tabs button span{font-size:11px}
@@ -458,11 +466,11 @@ footer a:hover{color:var(--gold)}
   .searchbox{max-width:none;flex-basis:100%}
   .filter-wrap{margin-left:auto}
   .filter-wrap select{max-width:120px}
-  .tier-row{grid-template-columns:42px 1fr;min-height:90px}
-  .tier-label b{font-size:20px}
-  .tier-content{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;padding:6px;gap:5px}
+  .tier-row{grid-template-columns:38px 1fr;min-height:90px}
+  .tier-label b{font-size:18px}
+  .tier-content{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;padding:5px;gap:4px}
   .tier-content .empty-tier{grid-column:1 / -1}
-  .entry-chip{padding:3px;font-size:10px;gap:5px}
+  .entry-chip{padding:2px;font-size:10px;gap:5px}
   .entry-chip small{display:none}
   .contribute{margin:0 14px 45px;padding:38px 25px}
   .contribute-stamp{width:80px;height:80px;font-size:8px;flex-shrink:0;margin-left:8px}
@@ -475,6 +483,10 @@ footer a:hover{color:var(--gold)}
   footer{gap:12px;flex-wrap:wrap}
   footer>span:nth-child(2){order:3;width:100%}
   .modal{padding:30px 24px}
+  /* Collection sheet as a full screen on phones — no nested scroll, so the
+     whole sheet reads as one page you can screenshot or scroll-capture. */
+  .sheet-overlay{padding:0}
+  .sheet-modal{max-height:none;overflow:visible;padding:24px 16px;border-radius:0}
   .overlay{padding:12px 8px}
   .floor-control{padding:5px 6px 5px 10px;font-size:11px}
   .floor-control input{width:48px;font-size:14px}
