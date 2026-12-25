@@ -30,6 +30,8 @@ a{color:var(--gold)}
 /* --- Top bar --- */
 .topbar{height:72px;padding:0 max(5vw,24px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(18,14,26,.92)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--font-display);font-size:15px;letter-spacing:.02em}
+button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.brand-back{font-size:13px}
 .brand-mark{font-size:26px;color:var(--gold)}
 .brand small{display:block;font-family:var(--font-body);font-size:9px;letter-spacing:.34em;font-weight:800;color:var(--ink-dim);margin-top:3px}
 .topbar nav{display:flex;gap:34px}
@@ -276,6 +278,10 @@ footer a:hover{color:var(--gold)}
 .collection-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .collection-group-toggle{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:1;min-width:0;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:left}
 .collection-group-toggle .detail-heading{flex:1;min-width:0}
+/* Settings sub-menu (Account tab): stacked password fields. */
+.settings-field{display:block;margin:10px 0}
+.settings-field span{display:block;font-size:9px;letter-spacing:.16em;color:var(--ink-dim);font-weight:800;margin:0 0 6px}
+.settings-field input{width:100%;border:1px solid var(--line);background:var(--bg-2);padding:12px;font:600 13px var(--font-body);color:var(--ink);outline-color:var(--violet);border-radius:8px}
 .collection-group-head .detail-heading{flex:1;min-width:0}
 .collection-group-head .text-btn{margin:0;flex-shrink:0;white-space:nowrap}
 .collection-list{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}
@@ -307,7 +313,7 @@ footer a:hover{color:var(--gold)}
 .sheet-group{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
 .sheet-tier-label{flex-shrink:0;width:34px;height:34px;display:grid;place-items:center;color:#14101c;font:400 15px var(--font-display);border-radius:6px}
 .sheet-slot-label{flex-shrink:0;width:64px;padding:9px 0;font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--ink-dim);text-align:right}
-.sheet-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;flex:1}
+.sheet-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;flex:1;width:100%}
 .sheet-tile{display:grid;place-items:center;border:1px solid var(--line);background:var(--raised);padding:4px;border-radius:8px}
 .sheet-tile img{width:44px;height:44px;object-fit:contain;background:#17102a;border-radius:4px}
 .sheet-tile .chip-symbol{width:44px;height:44px;display:grid;place-items:center;background:#17102a;border-radius:4px}

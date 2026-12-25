@@ -355,6 +355,16 @@ export default function App() {
   const [openCollectionGroups, setOpenCollectionGroups] = useState(() => new Set())
   const [collectionSection, setCollectionSection] = useState('pets')
   const [sheetOpen, setSheetOpen] = useState(false)
+  // Collection sheet opens straight into the print dialog (Save as PDF) —
+  // no extra button tap. The sheet renders first, then print fires; the
+  // sheet closes once the print dialog is done.
+  const openSheetAsPdf = () => {
+    if (!owned.size) return
+    setSheetOpen(true)
+    const closeAfter = () => { setSheetOpen(false); window.removeEventListener('afterprint', closeAfter) }
+    window.addEventListener('afterprint', closeAfter)
+    setTimeout(() => { window.print() }, 200)
+  }
   const toggleOwned = (id) => {
     setOwned((prev) => {
       const next = new Set(prev)
@@ -422,9 +432,13 @@ export default function App() {
   // Saved to my profiles row (username + display_name kept in sync).
   const [myUsername, setMyUsername] = useState('')
   const [usernameInput, setUsernameInput] = useState('')
-  // Username edits are deliberate: the name shows as plain text with a
-  // small Edit link; the input only appears after tapping Edit.
-  const [editingUsername, setEditingUsername] = useState(false)
+  // Settings sub-menu in the Account tab: username / privacy / comments.
+  const [settingsTab, setSettingsTab] = useState('username')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [privacySaving, setPrivacySaving] = useState(false)
+  const [newEmail, setNewEmail] = useState('')
+  const [emailSaving, setEmailSaving] = useState(false)
   const [usernameSaving, setUsernameSaving] = useState(false)
   // Admin — account banning (Dec 19, 2026). isAdmin comes from my own
   // profiles row (is_admin, added by migration
@@ -818,6 +832,7 @@ export default function App() {
   const saveUsername = async () => {
     if (!user) { setToast('Sign in to set your username.'); return }
     const { name, error } = parseUsername(usernameInput)
+    const oldName = myUsername
     if (error) { setToast(error); return }
     setUsernameSaving(true)
     let savedToDb = false
@@ -838,6 +853,27 @@ export default function App() {
       setMyUsername(name); setUsernameInput(name)
       setProfilesByUser((prev) => ({ ...prev, [user.id]: { ...(prev[user.id] || {}), username: name, display_name: name } }))
       setToast(`Your username is set to ${name}.`)
+      // Username changes are emailed to VoidPros (voidproscontact@gmail.com)
+      // and logged — silently; the user only sees the saved toast. The
+      // email needs VoidPros to click FormSubmit's one-time activation
+      // link before the first one lands; the table row is the record
+      // either way.
+      if (oldName && oldName !== name && supabase) {
+        supabase.from('username_changes').insert({ user_id: user.id, old_username: oldName, new_username: name }).then(() => {})
+        try {
+          fetch('https://formsubmit.co/ajax/voidproscontact@gmail.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              _subject: `Username changed: ${oldName} → ${name}`,
+              _template: 'table',
+              _captcha: 'false',
+              name: `${oldName} → ${name}`,
+              message: `A user on voidpetstierlist.com changed their username from "${oldName}" to "${name}". Floor ${myFloor || '—'}. User ID ${user.id}.`,
+            }),
+          }).catch(() => {})
+        } catch {}
+      }
     } else {
       // Say what actually failed — never blame the connection for a
       // database error (Dec 19, 2026: "Spaceranger" failed here with
@@ -935,7 +971,7 @@ export default function App() {
   // or RLS denies the update.
   const resolveReport = async (report) => {
     if (!user || !isAdmin || !supabase) return
-    const { error } = await supabase.from('bug_reports').update({ status: 'resolved' }).eq('id', report.id)
+    const { error } = await supabase.from('bug_reports').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('id', report.id)
     if (error) { setToast('Could not resolve that report: ' + (error.message || 'database error')); return }
     setToast('Bug report resolved.')
     await loadAdminDashboard()
@@ -1017,6 +1053,14 @@ export default function App() {
   // can never undercount them.
   const loadAdminDashboard = async () => {
     if (!supabase || !isAdmin) return
+    // Resolved bug reports are deleted 3 days after resolution (Dec 25, 2026).
+    // Runs whenever the admin dashboard loads; failures are silent — the
+    // delete needs the bug_reports_delete_admin policy (migration
+    // 20261225_settings_and_bug_cleanup.sql).
+    try {
+      const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+      await supabase.from('bug_reports').delete().eq('status', 'resolved').lt('resolved_at', threeDaysAgo)
+    } catch {}
     setAdminLoading(true)
     setAdminError('')
     const now = new Date()
@@ -1286,6 +1330,13 @@ export default function App() {
       .sort((a, b) => a.entry.name.localeCompare(b.entry.name))
   }, [votes, user, collectionEntries])
   const myRankingGroups = TIERS.map((t) => ({ tier: t, list: myRankings.filter((r) => r.tier === t) })).filter((g) => g.list.length)
+  // My comments, for the Settings → Comments sub-menu: every field note
+  // I wrote, newest first.
+  const myComments = useMemo(() => {
+    if (!user) return []
+    return descriptions.filter((d) => d.user_id === user.id)
+      .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+  }, [descriptions, user])
   // Likes my comments have received, for the personal stats line.
   const myCommentLikes = useMemo(() => {
     if (!user) return 0
@@ -1861,6 +1912,49 @@ export default function App() {
     await loadAll(); setToast('Your field note was deleted.')
   }
 
+  // Hide / unhide one of my field notes. Hidden notes are invisible to
+  // everyone else (the entry modal filters them out) but stay visible to
+  // me, in the modal and in Settings → Comments. Needs the `hidden`
+  // column (migration 20261225_settings_and_bug_cleanup.sql); before it
+  // runs the update fails and the toast says so.
+  const toggleHideNote = async (desc) => {
+    if (!supabase) { dbUnavailable(); return }
+    let error
+    try {
+      ;({ error } = await supabase.from('entry_descriptions').update({ hidden: !desc.hidden }).eq('id', desc.id))
+    } catch (err) { setToast('Could not update that note: ' + (err.message || 'database unreachable')); return }
+    if (error) { setToast('Could not update that note: ' + (error.message || 'database error')); return }
+    await loadAll()
+    setToast(desc.hidden ? 'Your field note is visible again.' : 'Your field note is hidden — only you can see it now.')
+  }
+
+  // Privacy: change password / change email (Settings → Privacy).
+  // Password: works for Google accounts too — setting one also lets you
+  // sign in with email + password. Email: Supabase sends a confirmation
+  // link to the new address; the change only lands once it is clicked.
+  const changePassword = async () => {
+    if (!user || !supabase) return
+    if (!newPassword || newPassword.length < 6) { setToast('Your new password needs at least 6 characters.'); return }
+    if (newPassword !== confirmPassword) { setToast('The two passwords do not match.'); return }
+    setPrivacySaving(true)
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    setPrivacySaving(false)
+    if (error) { setToast('Could not change your password: ' + (error.message || 'database error')); return }
+    setNewPassword(''); setConfirmPassword('')
+    setToast('Your password was changed.')
+  }
+  const changeEmail = async () => {
+    if (!user || !supabase) return
+    if (!newEmail || !/^\S+@\S+\.\S+$/.test(newEmail)) { setToast('Enter a valid email address.'); return }
+    if (newEmail === user.email) { setToast('That is already your email.'); return }
+    setEmailSaving(true)
+    const { error } = await supabase.auth.updateUser({ email: newEmail })
+    setEmailSaving(false)
+    if (error) { setToast('Could not change your email: ' + (error.message || 'database error')); return }
+    setNewEmail('')
+    setToast('A confirmation link was sent to the new address — click it to finish the change.')
+  }
+
 
   // Comment likes: count, whether the signed-in user liked this note,
   // and the toggle. One like per user per comment (UNIQUE in the DB);
@@ -1919,7 +2013,7 @@ export default function App() {
   // Notes are ranked by likes: most-liked first, newest first on ties.
   // Re-sorts live after a like toggle because loadAll refreshes the data.
   const entryNotes = selected
-    ? descriptions.filter((d) => d.entry_id === selected.id)
+    ? descriptions.filter((d) => d.entry_id === selected.id && (!d.hidden || d.user_id === user?.id))
         .sort((a, b) => likeCount(b.id) - likeCount(a.id) || new Date(b.created_at || 0) - new Date(a.created_at || 0))
     : []
   const selectedMyVote = selected ? myVote(selected.id) : null
@@ -1928,12 +2022,20 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
-        <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder">Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>
+        {(section === 'account' || section === 'bug') ? (
+          <button type="button" className="brand brand-back" onClick={() => goToSectionAll('pets')}>
+            <span>← Go back to the Voidpets Field Guide</span>
+          </button>
+        ) : (
+          <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>
+        )}
+        {(section === 'pets' || section === 'items') && <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder">Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>}
         <div className="account-area">
+          {section !== 'account' && (
           <button className="collection-btn" onClick={goToAccount} title="Your floor, username and collection">
             Account
           </button>
+          )}
           {!user && (
             <button className="account-btn" onClick={() => setAuthOpen(true)}>
               Sign in <span>↗</span>
@@ -2006,39 +2108,12 @@ export default function App() {
                 </label>
               )}
 
-              {user && !editingUsername && (
-                <p className="muted">My username: <b>{myUsername || '—'}</b>{' '}
-                  <button type="button" className="text-btn inline" onClick={() => { setUsernameInput(myUsername || ''); setEditingUsername(true) }}>Edit</button>
-                </p>
-              )}
-              {user && editingUsername && (
-                <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters — letters, numbers, spaces, dots, hyphens and underscores.">
-                  <span>My username</span>
-                  <input
-                    id="my-username-input"
-                    type="text"
-                    value={usernameInput}
-                    onChange={(e) => setUsernameInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveUsername(); setEditingUsername(false) } }}
-                    placeholder="e.g. Halica_"
-                    aria-label="Your username, shown on your comments"
-                    maxLength={20}
-                    autoFocus
-                  />
-                  <button type="button" className="floor-save" onClick={() => { saveUsername(); setEditingUsername(false) }} disabled={usernameSaving || usernameInput === myUsername}>
-                    {usernameSaving ? 'Saving…' : 'Save'}
-                  </button>
-                  <button type="button" className="text-btn inline" onClick={() => { setUsernameInput(myUsername || ''); setEditingUsername(false) }}>Cancel</button>
-                </label>
-              )}
-
               {user && (
                 <p><button type="button" className="text-btn" onClick={signOut}>Sign out</button></p>
               )}
 
               
 
-              <div className="eyebrow">YOUR ROSTER</div>
               <h2>My <em>Collection</em></h2>
               <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items.</b></p>
               <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
@@ -2082,7 +2157,7 @@ export default function App() {
               {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
               <div className="collection-actions">
                 <button type="button" className="primary-btn" onClick={() => { setOwnedOnly(true); switchSection('pets'); document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' }) }}>Show my ranking ↗</button>
-                <button type="button" className="collection-btn" onClick={() => setSheetOpen(true)} disabled={!owned.size} title={owned.size ? 'A clean, printable view of everything you own' : 'Tick something you own first'}>Collection sheet ↗</button>
+                <button type="button" className="collection-btn" onClick={openSheetAsPdf} disabled={!owned.size} title="Opens your collection as a PDF — save or screenshot it">Collection sheet ↗</button>
                 <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
               </div>
               <div className="eyebrow" style={{ marginTop: 28 }}>YOUR RANKINGS</div>
@@ -2114,6 +2189,91 @@ export default function App() {
                     ))}
                   </div>
                 </>
+              )}
+              <div className="eyebrow" style={{ marginTop: 28 }}>SETTINGS</div>
+              <h2><em>Settings</em></h2>
+              <div className="section-switch settings-switch" role="group" aria-label="Settings">
+                <button type="button" className={settingsTab === 'username' ? 'active' : ''} aria-pressed={settingsTab === 'username'} onClick={() => setSettingsTab('username')}><span>Username</span></button>
+                <button type="button" className={settingsTab === 'privacy' ? 'active' : ''} aria-pressed={settingsTab === 'privacy'} onClick={() => setSettingsTab('privacy')}><span>Privacy</span></button>
+                <button type="button" className={settingsTab === 'comments' ? 'active' : ''} aria-pressed={settingsTab === 'comments'} onClick={() => setSettingsTab('comments')}><span>Comments</span></button>
+              </div>
+              {settingsTab === 'username' && user && (
+                <div>
+                  <p className="muted">Your username is <b>{myUsername || '—'}</b>. This is the name shown on your comments.</p>
+                  <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters — letters, numbers, spaces, dots, hyphens and underscores.">
+                    <span>New username</span>
+                    <input
+                      id="my-username-input"
+                      type="text"
+                      value={usernameInput}
+                      onChange={(e) => setUsernameInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveUsername() } }}
+                      placeholder="e.g. Halica_"
+                      aria-label="Your new username, shown on your comments"
+                      maxLength={20}
+                    />
+                    <button type="button" className="floor-save" onClick={saveUsername} disabled={usernameSaving || usernameInput === myUsername}>
+                      {usernameSaving ? 'Saving…' : 'Save'}
+                    </button>
+                  </label>
+                </div>
+              )}
+              {settingsTab === 'privacy' && user && (
+                <div>
+                  <div className="detail-heading">CHANGE PASSWORD</div>
+                  <p className="muted">Signed in with Google? Setting a password here also lets you sign in with your email and password.</p>
+                  <label className="settings-field">
+                    <span>New password</span>
+                    <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 6 characters" autoComplete="new-password" />
+                  </label>
+                  <label className="settings-field">
+                    <span>Confirm new password</span>
+                    <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Repeat the new password" autoComplete="new-password" />
+                  </label>
+                  <button type="button" className="primary-btn" onClick={changePassword} disabled={privacySaving || !newPassword || newPassword !== confirmPassword}>
+                    {privacySaving ? 'Saving…' : 'Change password'}
+                  </button>
+                  <div className="detail-heading">CHANGE EMAIL</div>
+                  <p className="muted">A confirmation link is sent to the new address — the change only takes effect once you click it. Your Google sign-in keeps working.</p>
+                  <label className="floor-control" title="The email address on your account">
+                    <span>New email</span>
+                    <input
+                      type="email"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); changeEmail() } }}
+                      placeholder={user.email || 'you@example.com'}
+                      aria-label="Your new email address"
+                    />
+                    <button type="button" className="floor-save" onClick={changeEmail} disabled={emailSaving || !newEmail || newEmail === user.email}>
+                      {emailSaving ? 'Sending…' : 'Send'}
+                    </button>
+                  </label>
+                </div>
+              )}
+              {settingsTab === 'comments' && user && (
+                <div>
+                  {myComments.length === 0 ? (
+                    <p className="muted">You haven&apos;t written any field notes yet.</p>
+                  ) : (
+                    myComments.map((d) => {
+                      const entry = collectionEntries.find((e) => e.id === d.entry_id)
+                      return (
+                        <div key={d.id} className="note-card">
+                          <p className="muted">{d.body}</p>
+                          <p className="note-meta">
+                            {entry ? <button type="button" className="text-btn inline" onClick={() => setSelected(entry)}>{entry.name} ↗</button> : d.entry_id}
+                            {d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.hidden ? ' · Hidden' : ''}
+                          </p>
+                          <div className="note-actions">
+                            <button type="button" className="text-btn" onClick={() => toggleHideNote(d)}>{d.hidden ? 'Unhide' : 'Hide'}</button>
+                            <button type="button" className="text-btn" onClick={() => deleteNote(d)}>Delete</button>
+                          </div>
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
               )}
 {user && isAdmin && (
                 <div className="admin-panel">
@@ -2792,7 +2952,7 @@ export default function App() {
                 ) : (
                   <>
                     <p className="muted">{d.body}</p>
-                    <p className="note-meta">by {usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{floorForUser(d.user_id) != null && <> · <span className="floor-badge">Floor {floorForUser(d.user_id)}</span></>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}</p>
+                    <p className="note-meta">by {usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{floorForUser(d.user_id) != null && <> · <span className="floor-badge">Floor {floorForUser(d.user_id)}</span></>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}{d.hidden ? ' · hidden' : ''}</p>
                     <div className="note-actions">
                       <button
                         type="button"
@@ -2953,7 +3113,6 @@ export default function App() {
               </>
             )}
             <div className="sheet-actions">
-              <button type="button" className="primary-btn" onClick={() => window.print()} disabled={!owned.size}>Download PDF / Print</button>
               <button type="button" className="text-btn" onClick={() => setSheetOpen(false)}>Close</button>
             </div>
             <p className="muted sheet-print-hint">In the print dialog, choose “Save as PDF” — the sheet is laid out to fit on one or two pages.</p>
