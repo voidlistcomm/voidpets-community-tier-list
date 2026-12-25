@@ -1383,8 +1383,11 @@ export default function App() {
   const sheetItemSlots = ['Head', 'Neck', 'Trinket'].map((slot) => ({ slot, list: sheetOwnedItems.filter((e) => e.item_slot === slot).sort((a, b) => (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9) || a.name.localeCompare(b.name)) })).filter((g) => g.list.length)
   const sheetDate = new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' })
   // Receipt: everything still missing, rarest first, then A–Z.
+  // collectionEntries counts the 6 Higher Forms as their own entries,
+  // so the pet total is 66 (60 + 6), matching VoidPros' 52/66 style.
   const missingPets = collectionEntries.filter((e) => e.category === 'pet' && !owned.has(e.id)).sort((a, b) => (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9) || a.name.localeCompare(b.name))
   const missingItems = collectionEntries.filter((e) => e.category === 'item' && !owned.has(e.id)).sort((a, b) => (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9) || a.name.localeCompare(b.name))
+  const ownedCollectionPetCount = collectionEntries.filter((e) => e.category === 'pet' && owned.has(e.id)).length
   // --- Team Builder (Dec 19, 2026) -----------------------------------
   // Team = up to 4 pets (Voidpet Dungeon teams cap at 4), each with up
   // to 4 equipped items (Head / Neck / Trinket 1 / Trinket 2). Stored on this device
@@ -3112,7 +3115,7 @@ export default function App() {
                       <div className="receipt-row" key={e.id}><span>{e.name}</span><span>{e.rarity.toUpperCase()}</span></div>
                     ))}
                     <div className="receipt-divider" />
-                    <div className="receipt-row receipt-total"><span>TOTAL PETS</span><span>{ownedPetCount}/60</span></div>
+                    <div className="receipt-row receipt-total"><span>TOTAL PETS</span><span>{ownedCollectionPetCount}/66</span></div>
                     <div className="receipt-row receipt-total"><span>TOTAL ITEMS</span><span>{ownedItemCount}/122</span></div>
                     <div className="receipt-foot">voidpetstierlist.com</div>
                   </div>
