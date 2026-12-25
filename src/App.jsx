@@ -2077,7 +2077,6 @@ export default function App() {
               <div className="collection-actions">
                 <button type="button" className="collection-btn" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as two images — one for pets, one for items">Collection images ↗</button>
               </div>
-              <div className="eyebrow" style={{ marginTop: 28 }}>YOUR RANKINGS</div>
               <h2>My <em>rankings</em></h2>
               {!user && <p className="muted">Sign in to see your rankings.</p>}
               {user && myRankings.length === 0 && <p className="muted">You haven&apos;t ranked anything yet — tap a pet or item and cast your vote.</p>}
