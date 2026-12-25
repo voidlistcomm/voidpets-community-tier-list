@@ -80,7 +80,6 @@ function loadGisScript() {
 // ---------------------------------------------------------------------------
 
 const HIGHER_FORM_SLUGS = ['lust', 'greed', 'down-bad', 'sloth', 'estrangement', 'pride']
-const HIGHER_FORM_DUST = 16000
 // Base tiers for the 6 Uber Higher Forms, from the user's HF tier-list
 // screenshot 35820_31_emf6.png (SSS maps to SS; the site has SS-D tiers).
 // NOTE: these differ from the base pets' base_tier — e.g. base Lust is unranked
@@ -1209,8 +1208,7 @@ export default function App() {
           if (entry.category !== 'pet' || entry.id.endsWith('-higher-form')) return [entry]
           const out = [entry]
           if (hasHigherForm(entry)) {
-            out.push({ ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', base_tier: HF_BASE_TIER[entry.id] || entry.base_tier || 'B', summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
-              // Higher Form art: cropped from the user's tier-list screenshot (35820_29_rtb7.png),
+            out.push({ ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber', base_tier: HF_BASE_TIER[entry.id] || entry.base_tier || 'B',               // Higher Form art: cropped from the user's tier-list screenshot (35820_29_rtb7.png),
               // self-hosted at /items/hf-<slug>.png — NOT the base Stage V art.
               image_url: entry.higher_form_image_url || `/items/hf-${entry.id}.png`,
               // Higher Form shows its own kit, not the base kit (see HF_KITS above).
@@ -1249,8 +1247,7 @@ export default function App() {
   const collectionEntries = useMemo(() => entries.flatMap((entry) =>
     entry.category === 'pet' && hasHigherForm(entry) && !entry.id.endsWith('-higher-form')
       ? [entry, { ...entry, id: `${entry.id}-higher-form`, name: `HigherForm ${entry.name}`, rarity: 'Uber',
-          summary: `Higher Form of ${entry.name} — Uber variant, costs 16,000 Vivid Dust.`,
-          image_url: entry.higher_form_image_url || `/items/hf-${entry.id}.png`,
+                    image_url: entry.higher_form_image_url || `/items/hf-${entry.id}.png`,
           passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
           skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
       : [entry]), [entries])
@@ -2807,9 +2804,14 @@ export default function App() {
               {selected.role && <span>{selected.role}</span>}
               {selected.item_slot && <span>{selected.item_slot}</span>}
             </div>
-            <p className="muted">{selected.summary || 'No official entry description has been added yet.'}</p>
-            {hasHigherForm(selected) && selected.category === 'pet' && !selected.id.endsWith('-higher-form') && (
-              <p className="muted">Higher Form available — Uber variant, {HIGHER_FORM_DUST.toLocaleString()} Vivid Dust.</p>
+            {selected.category !== 'pet' && (
+              <p className="muted">{selected.summary || 'No official entry description has been added yet.'}</p>
+            )}
+            {selected.passive && (
+              <>
+                <div className="detail-heading">PASSIVE ABILITY</div>
+                <p className="muted">{selected.passive}</p>
+              </>
             )}
             {selected.category === 'pet' && (selected.stamina != null || selected.attack != null) && (
               <>
@@ -2908,12 +2910,6 @@ export default function App() {
               </>
             )}
             <div className="modal-rule" />
-            {selected.passive && (
-              <>
-                <div className="detail-heading">PASSIVE ABILITY</div>
-                <p className="muted">{selected.passive}</p>
-              </>
-            )}
             <p className="muted">Community votes: <b>{voteCount(selected.id)}</b> · Community tier: <b>{communityTier(selected.id)}</b>
               {selectedMyVote && <> · Your vote: <b>{selectedMyVote.tier}</b>{selectedLean.higher > 0 && <> · <b>+{selectedLean.higher}</b> higher</>}{selectedLean.lower > 0 && <> · <b>−{selectedLean.lower}</b> lower</>}</>}
             </p>
