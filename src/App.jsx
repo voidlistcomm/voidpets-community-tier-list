@@ -21,7 +21,7 @@ const TEAM_BUILDER_ENABLED = false
 // modal; its credential (a Google ID token) is exchanged with Supabase
 // via signInWithIdToken, which links the same Google account to the
 // same Supabase user as the old redirect flow did — existing accounts,
-// floors, votes and admin status are untouched. The site's origins must
+// votes and admin status are untouched. The site's origins must
 // be listed as authorised JavaScript origins on this OAuth client
 // (Google Cloud Console > "Voidpets Field Guide" > Credentials), or
 // the button will not render.
@@ -73,7 +73,7 @@ function loadGisScript() {
 // present) while the cleanup SQL (04/05/06) was never run. To change an
 // entry, edit catalogue.json and redeploy; do not edit the DB.
 // Supabase is used ONLY for community data: entry_votes,
-// entry_descriptions, comment_likes, profiles (floor), and Auth. Those are read from it when available
+// entry_descriptions, comment_likes, profiles, and Auth. Those are read from it when available
 // and, when writes fail, the app says so instead of crashing or
 // silently dropping the vote/note.
 // ---------------------------------------------------------------------------
@@ -293,7 +293,7 @@ export default function App() {
   // Top-level Pets / Items / Account switch. `tab` is the rarity sub-tab
   // within the current section: pets = 'legendary' | 'epic-rare',
   // items = 'items-legendary' | 'items-epic-rare'. The Account tab has
-  // no rarity tab — it holds the floor, username and collection controls.
+  // no rarity tab — it holds the username and collection controls.
   const [section, setSection] = useState(() => (typeof window !== 'undefined' && window.location.hash === '#bug' ? 'bug' : 'pets'))
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
@@ -411,21 +411,11 @@ export default function App() {
   const [editingDesc, setEditingDesc] = useState(null)
   const [editingText, setEditingText] = useState('')
   const [reporting, setReporting] = useState({})
-  // Profile floor (Voidpet Dungeon floor the signed-in user is on,
-  // 1 and up, no upper limit, blank = not set). Stored in Supabase `profiles` when that
-  // table has a `floor` column; falls back to localStorage on this device when it
-  // does not (SQL not run yet), so the control never breaks the app.
   // LIVE TABLE (verified Dec 18, 2026): public.profiles is keyed by `id`
   // (= auth.users id), NOT `user_id` — columns id, username, display_name,
-  // avatar_url, floor_layout, created_at, updated_at. All queries below
-  // therefore use `id`, and the floor column is added by migration
-  // 20261218_add_floor_column_to_profiles.sql.
-  const [myFloor, setMyFloor] = useState('')
-  const [floorInput, setFloorInput] = useState('')
-  const [floorSaving, setFloorSaving] = useState(false)
-  const [floorSource, setFloorSource] = useState('') // 'db' | 'local' | ''
+  // avatar_url, created_at, updated_at. All queries below use `id`.
   // Profiles of comment authors, keyed by auth user id:
-  // { [userId]: { floor, username, display_name } }. Loaded in one
+  // { [userId]: { username, display_name } }. Loaded in one
   // batched query over the authors of the notes in view.
   const [profilesByUser, setProfilesByUser] = useState({})
   // My username (shown on my comments instead of "contributor ..xxxxxx").
@@ -643,7 +633,7 @@ export default function App() {
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     setClassFilter('all'); setOwnedOnly(false); setSearch('')
   }
-  // Jump to the Account tab (floor / username / collection live there).
+  // Jump to the Account tab (username / collection live there).
   const goToAccount = () => {
     setSection('account')
     try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
@@ -706,23 +696,9 @@ export default function App() {
   }, [authOpen])
 
 
-  // --- Profile floor -------------------------------------------------
-  const FLOOR_STORAGE_KEY = 'voidpets-my-floor'
-  const parseFloor = (v) => {
-    if (v === '' || v == null) return null
-    const n = Number(v)
-    return Number.isInteger(n) && n >= 1 ? n : null
-  }
+  // --- My profile --------------------------------------------------
   // Profile of a given author: their row if loaded, otherwise null.
   const profileForUser = (userId) => (userId ? profilesByUser[userId] || null : null)
-  // Floor to show for a given author: their profile row if loaded,
-  // otherwise (for the signed-in user) the floor held locally.
-  const floorForUser = (userId) => {
-    const p = profileForUser(userId)
-    if (p && parseFloor(p.floor) != null) return parseFloor(p.floor)
-    if (user && userId === user.id && parseFloor(myFloor) != null) return parseFloor(myFloor)
-    return null
-  }
   // Username to show for a given author: display_name (or username)
   // from their profile row when set, otherwise null (caller falls back
   // to "contributor ..xxxxxx"). For the signed-in user, the local
@@ -733,47 +709,20 @@ export default function App() {
     if (user && userId === user.id && myUsername) return myUsername
     return null
   }
-  // Gate: voting and commenting require a floor (in addition to sign-in).
-  // hasFloor is derived from myFloor, which is loaded from the DB or
-  // localStorage on sign-in, so a returning user with a saved floor is
-  // never wrongly gated.
-  const hasFloor = parseFloor(myFloor) != null
-  const focusFloorInput = () => {
-    // The floor input lives in the Account tab — switch there first,
-    // then focus it once it has rendered.
-    setSection('account')
-    setToast('Set your floor in the Account tab first — then you can vote and comment.')
-    setTimeout(() => {
-      const el = document.getElementById('my-floor-input')
-      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }) }
-    }, 120)
-  }
-  const loadMyFloor = async (u) => {
-    if (!u) { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); setIsAdmin(false); return }
-    // Local copy first so the control shows something immediately.
-    let local = null
-    try { local = window.localStorage.getItem(FLOOR_STORAGE_KEY) } catch {}
-    if (parseFloor(local) != null) { setMyFloor(local); setFloorInput(local); setFloorSource('local') }
+  const loadMyProfile = async (u) => {
+    if (!u) { setMyUsername(''); setUsernameInput(''); setIsAdmin(false); return }
     if (!supabase) return
     try {
-      const { data, error } = await supabase.from('profiles').select('floor,username,display_name').eq('id', u.id).maybeSingle()
-      if (error) return // floor column / table missing, or RLS: stay on the local copy
+      const { data, error } = await supabase.from('profiles').select('username,display_name').eq('id', u.id).maybeSingle()
+      if (error) return // table missing, or RLS: stay on the local copy
       if (data && (data.display_name || data.username)) {
         setMyUsername(data.display_name || data.username); setUsernameInput(data.display_name || data.username)
       }
-      if (data && parseFloor(data.floor) != null) {
-        setMyFloor(String(data.floor)); setFloorInput(String(data.floor)); setFloorSource('db')
-        try { window.localStorage.setItem(FLOOR_STORAGE_KEY, String(data.floor)) } catch {}
-      } else if (parseFloor(local) != null) {
-        // Floor was set locally before the floor column existed: push it up.
-        await supabase.from('profiles').upsert({ id: u.id, floor: parseFloor(local), updated_at: new Date().toISOString() })
-        setFloorSource('db')
-      }
     } catch { /* keep the local copy */ }
     // Admin flag: a separate guarded query, so a missing is_admin
-    // column (ban migration not run yet) can never break floor /
-    // username loading above — the admin panel just stays hidden
-    // until the migration runs.
+    // column (ban migration not run yet) can never break username
+    // loading above — the admin panel just stays hidden until the
+    // migration runs.
     if (supabase) {
       try {
         const { data: adm } = await supabase.from('profiles').select('is_admin').eq('id', u.id).maybeSingle()
@@ -781,37 +730,6 @@ export default function App() {
       } catch { setIsAdmin(false) }
     }
   }
-  const saveFloor = async () => {
-    if (!user) { setToast('Sign in to set your floor.'); return }
-    const n = parseFloor(floorInput)
-    if (floorInput !== '' && n == null) { setToast('Floor must be a whole number of 1 or higher.'); return }
-    setFloorSaving(true)
-    setMyFloor(n == null ? '' : String(n))
-    try { window.localStorage.setItem(FLOOR_STORAGE_KEY, n == null ? '' : String(n)) } catch {}
-    if (n == null) { try { window.localStorage.removeItem(FLOOR_STORAGE_KEY) } catch {} }
-    let savedToDb = false
-    let saveError = ''
-    if (supabase) {
-      try {
-        // Clearing a floor must NOT delete the profiles row: the row
-        // also holds the username, so set floor to NULL instead.
-        const { error } = n == null
-          ? await supabase.from('profiles').upsert({ id: user.id, floor: null, updated_at: new Date().toISOString() })
-          : await supabase.from('profiles').upsert({ id: user.id, floor: n, updated_at: new Date().toISOString() })
-        savedToDb = !error
-        if (error) saveError = error.message || String(error.code || 'database error')
-      } catch (err) { saveError = (err && err.message) || 'could not reach the database' }
-    } else saveError = 'database is not connected'
-    setFloorSource(savedToDb ? 'db' : (n == null ? '' : 'local'))
-    setFloorSaving(false)
-    // Say what actually failed — the old "floor column is not set up
-    // yet" blamed the schema for what was really a missing write
-    // grant (see the username save above).
-    setToast(n == null
-      ? (savedToDb ? 'Your floor was cleared.' : `Your floor was cleared on this device only — could not clear it on your account: ${saveError}`)
-      : savedToDb ? `Your floor is set to ${n}.` : `Floor ${n} saved on this device only — could not save it to your account: ${saveError}`)
-  }
-
   // --- My username ---------------------------------------------------
   // Shown on the author's comments instead of "contributor ..xxxxxx".
   // 3-20 chars after trimming; letters, numbers, spaces, dots, hyphens
@@ -871,7 +789,7 @@ export default function App() {
               _template: 'table',
               _captcha: 'false',
               name: `${oldName} → ${name}`,
-              message: `A user on voidpetstierlist.com changed their username from "${oldName}" to "${name}". Floor ${myFloor || '—'}. User ID ${user.id}.`,
+              message: `A user on voidpetstierlist.com changed their username from "${oldName}" to "${name}". User ID ${user.id}.`,
             }),
           }).catch(() => {})
         } catch {}
@@ -1083,7 +1001,7 @@ export default function App() {
       likesRes, likesCount, reportsRes, openCount,
       viewsAllCount, views7Count, viewsTodayCount, sessionsRes,
     ] = await Promise.all([
-      q('accounts', supabase.from('profiles').select('id,username,display_name,floor,is_admin,created_at').order('created_at', { ascending: false }).limit(500)),
+      q('accounts', supabase.from('profiles').select('id,username,display_name,is_admin,created_at').order('created_at', { ascending: false }).limit(500)),
       q('accounts', supabase.from('profiles').select('*', { count: 'exact', head: true })),
       q('votes', supabase.from('entry_votes').select('id,entry_id,user_id,tier,created_at').order('created_at', { ascending: false }).limit(200)),
       q('votes', supabase.from('entry_votes').select('*', { count: 'exact', head: true })),
@@ -1186,8 +1104,8 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
-  useEffect(() => { if (user) loadMyFloor(user); else { setMyFloor(''); setFloorInput(''); setFloorSource(''); setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
-  // Load profiles (floor + username) for the authors of the notes
+  useEffect(() => { if (user) loadMyProfile(user); else { setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
+  // Load profiles (username) for the authors of the notes
   // currently in view, in one batched query. Profiles rows are keyed
   // by `id` (= auth user id). If the query fails (e.g. the anon role
   // has no SELECT grant on public.profiles yet) this fails silently
@@ -1197,10 +1115,10 @@ export default function App() {
     const ids = [...new Set(descriptions.map((d) => d.user_id).filter(Boolean))]
     if (!supabase || !ids.length) { if (!ids.length) setProfilesByUser({}); return }
     let cancelled = false
-    supabase.from('profiles').select('id,username,display_name,floor').in('id', ids).then(({ data, error }) => {
+    supabase.from('profiles').select('id,username,display_name').in('id', ids).then(({ data, error }) => {
       if (cancelled || error || !data) return
       const map = {}
-      data.forEach((row) => { map[row.id] = { floor: parseFloor(row.floor), username: row.username || null, display_name: row.display_name || null } })
+      data.forEach((row) => { map[row.id] = { username: row.username || null, display_name: row.display_name || null } })
       setProfilesByUser(map)
     }).catch(() => {})
     return () => { cancelled = true }
@@ -1857,7 +1775,6 @@ export default function App() {
 
   const castVote = async (entryId, tier) => {
     if (!user) { setToast('Sign in to cast a community vote.'); setAuthOpen(true); return }
-    if (!hasFloor) { focusFloorInput(); return }
     if (!supabase) { dbUnavailable(); return }
     // Ignore rapid repeat taps on the tier buttons: the first save is
     // still in flight, so a second tap would fire a second insert.
@@ -1881,7 +1798,6 @@ export default function App() {
 
   const publishNote = async () => {
     if (!user) { setAuthOpen(true); return }
-    if (!hasFloor) { focusFloorInput(); return }
     if (!descText.trim() || !selected) return
     if (!supabase) { dbUnavailable(); return }
     let error
@@ -1893,7 +1809,6 @@ export default function App() {
   }
 
   const saveEditedNote = async (desc) => {
-    if (!hasFloor) { focusFloorInput(); return }
     if (!editingText.trim()) return
     if (!supabase) { dbUnavailable(); return }
     let error
@@ -1960,13 +1875,12 @@ export default function App() {
 
   // Comment likes: count, whether the signed-in user liked this note,
   // and the toggle. One like per user per comment (UNIQUE in the DB);
-  // tapping again removes it. Same gate as voting/commenting: sign-in
-  // + a floor set. Re-loads after the write so the sort order updates.
+  // tapping again removes it. Same gate as voting/commenting: sign-in.
+  // Re-loads after the write so the sort order updates.
   const likeCount = (commentId) => commentLikes.filter((l) => l.comment_id === commentId).length
   const likedByMe = (commentId) => !!(user && commentLikes.some((l) => l.comment_id === commentId && l.user_id === user.id))
   const toggleLike = async (desc) => {
     if (!user) { setToast('Sign in to like a field note.'); setAuthOpen(true); return }
-    if (!hasFloor) { focusFloorInput(); return }
     if (!supabase) { dbUnavailable(); return }
     if (!likesAvailable) { setToast('Comment likes are not set up yet — the comment_likes table has not been created in the database.'); return }
     if (liking[desc.id]) return
@@ -2034,7 +1948,7 @@ export default function App() {
         {(section === 'pets' || section === 'items') && <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder">Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>}
         <div className="account-area">
           {section !== 'account' && (
-          <button className="collection-btn" onClick={goToAccount} title="Your floor, username and collection">
+          <button className="collection-btn" onClick={goToAccount} title="Your username and collection">
             Account
           </button>
           )}
@@ -2052,7 +1966,7 @@ export default function App() {
             {section === 'account' ? (
               <div>
                 <h2>Your <em>account</em></h2>
-                <p>Your floor, your name, your stuff.</p>
+                <p>Your name, your stuff.</p>
               </div>
             ) : section === 'bug' ? null : (
               <div>
@@ -2086,28 +2000,9 @@ export default function App() {
           {section === 'account' ? (
             <div className="account-panel">
               {!user && (
-                <p className="muted">Sign in to set your floor and username — voting and commenting need both. Your collection below is saved on this device and works without signing in.{' '}
+                <p className="muted">Sign in to set your username — voting and commenting need a sign-in. Your collection below is saved on this device and works without signing in.{' '}
                   <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>Sign in ↗</button>
                 </p>
-              )}
-
-              {user && (
-                <label className={`floor-control${user && !hasFloor ? ' floor-needed' : ''}`} title="What floor are you on in Voidpet Dungeon? Set it to vote and comment.">
-                  <span>My floor</span>
-                  <input
-                    id="my-floor-input"
-                    type="number" min="1" inputMode="numeric"
-                    value={floorInput}
-                    onChange={(e) => setFloorInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveFloor() } }}
-                    onBlur={() => { if (floorInput !== myFloor) saveFloor() }}
-                    placeholder="—" aria-label="Your current floor in Voidpet Dungeon"
-                  />
-                  <button type="button" className="floor-save" onClick={saveFloor} disabled={floorSaving || floorInput === myFloor}>
-                    {floorSaving ? 'Saving…' : 'Save'}
-                  </button>
-                  {user && !hasFloor && <span className="floor-needed-note">Set to vote &amp; comment</span>}
-                </label>
               )}
 
               {user && (
@@ -2132,9 +2027,11 @@ export default function App() {
                       <span className="detail-heading">{g.label.toUpperCase()} · {g.list.filter((e) => isOwned(e.id)).length} / {g.list.length} OWNED</span>
                       <span aria-hidden="true">{isCollectionGroupOpen(g.label) ? '▴' : '▾'}</span>
                     </button>
-                    <button type="button" className="primary-btn small" onClick={() => { toggleGroupOwned(g.list); setOpenCollectionGroups((prev) => new Set(prev).add(g.label)) }}>
+                    {isCollectionGroupOpen(g.label) && (
+                    <button type="button" className="primary-btn small" onClick={() => toggleGroupOwned(g.list)}>
                       {g.list.every((e) => isOwned(e.id)) ? 'Deselect all ▾' : 'Select all ▾'}
                     </button>
+                    )}
                   </div>
                   {isCollectionGroupOpen(g.label) && (
                   <div className="collection-grid">
@@ -2362,7 +2259,7 @@ export default function App() {
                   {adminAccounts.length > 0 && (
                     <div className="admin-table-wrap">
                       <table className="admin-table">
-                        <thead><tr><th>Username</th><th>Floor</th><th>Joined</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                        <thead><tr><th>Username</th><th>Joined</th><th>Role</th><th>Status</th><th></th></tr></thead>
                         <tbody>
                           {adminAccounts.map((a) => {
                             const banned = bannedUsers.find((b) => b.user_id === a.id)
@@ -2371,7 +2268,6 @@ export default function App() {
                             return (
                               <tr key={a.id} className={`${banned ? 'admin-row-banned' : ''} ${isOpen ? 'admin-row-selected' : ''} admin-row-clickable`} onClick={() => loadUserDetail(a)} title={`View ${display}’s activity`}>
                                 <td><button type="button" className="text-btn inline admin-user-link" onClick={(e) => { e.stopPropagation(); loadUserDetail(a) }}><b>{display}</b></button>{a.id === user.id ? ' (you)' : ''}</td>
-                                <td>{a.floor != null ? a.floor : '—'}</td>
                                 <td>{a.created_at ? fmtDate(a.created_at) : '—'}</td>
                                 <td>{a.is_admin ? 'Admin' : '—'}</td>
                                 <td>{banned ? 'Banned' : '—'}</td>
@@ -2393,7 +2289,6 @@ export default function App() {
                             {adminSelectedUser.display_name && adminSelectedUser.username
                               ? <>{adminSelectedUser.display_name} (@{adminSelectedUser.username})</>
                               : (adminSelectedUser.display_name || adminSelectedUser.username || `user ${String(adminSelectedUser.id).slice(0, 8)}`)}
-                            {adminSelectedUser.floor != null ? <> · Floor {adminSelectedUser.floor}</> : ''}
                             {adminSelectedUser.created_at ? <> · Joined {fmtDate(adminSelectedUser.created_at)}</> : ''}
                             {adminSelectedUser.is_admin ? ' · Admin' : ''}
                             {bannedUsers.find((b) => b.user_id === adminSelectedUser.id) ? ' · Banned' : ''}
@@ -2936,7 +2831,7 @@ export default function App() {
             <div className="vote-label">CAST YOUR TIER VOTE</div>
             <div className="vote-buttons">
               {TIERS.map((t) => (
-                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!user || !hasFloor} title={!user ? 'Sign in to vote' : !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
+                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!user} title={!user ? 'Sign in to vote' : `Vote ${t} tier`}>{t}</button>
               ))}
             </div>
             {/* Support-form entries are ranking entries, not ownable pets —
@@ -2946,8 +2841,7 @@ export default function App() {
               {isOwned(selected.id) ? '✓ I own this' : 'I own this'}
             </button>
             )}
-            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>}
-            {!user && <p className="muted floor-gate-hint">Sign in to vote — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>}
+            {!user && <p className="muted">Sign in to vote — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>}
             {entryNotes.length > 0 && (
               <>
                 <div className="field-label">COMMUNITY DESCRIPTIONS</div>
@@ -2964,15 +2858,15 @@ export default function App() {
                 ) : (
                   <>
                     <p className="muted">{d.body}</p>
-                    <p className="note-meta">by {usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{floorForUser(d.user_id) != null && <> · <span className="floor-badge">Floor {floorForUser(d.user_id)}</span></>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}{d.hidden ? ' · hidden' : ''}</p>
+                    <p className="note-meta">by {usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}{d.hidden ? ' · hidden' : ''}</p>
                     <div className="note-actions">
                       <button
                         type="button"
                         className={`like-btn${likedByMe(d.id) ? ' liked' : ''}`}
                         onClick={() => toggleLike(d)}
-                        disabled={(!!user && !hasFloor) || !likesAvailable || !!liking[d.id]}
+                        disabled={!likesAvailable || !!liking[d.id]}
                         aria-pressed={likedByMe(d.id)}
-                        title={!likesAvailable ? 'Comment likes are not set up yet' : user && !hasFloor ? 'Set your floor first to like' : !user ? 'Sign in to like this note' : likedByMe(d.id) ? 'Unlike this note' : 'Like this note'}
+                        title={!likesAvailable ? 'Comment likes are not set up yet' : !user ? 'Sign in to like this note' : likedByMe(d.id) ? 'Unlike this note' : 'Like this note'}
                       >
                         {likedByMe(d.id) ? '♥' : '♡'} {likeCount(d.id)}
                       </button>
@@ -2992,19 +2886,11 @@ export default function App() {
                 ))}
               </>
             )}
-            {user && hasFloor && (
+            {user && (
               <>
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
                 <textarea id="description" value={descText} onChange={(e) => setDescText(e.target.value)} placeholder="Share what you know about this pet or item..." />
                 <button className="primary-btn full" onClick={publishNote}>Publish field note ↗</button>
-              </>
-            )}
-            {user && !hasFloor && (
-              <>
-                <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
-                <textarea id="description" value={descText} onChange={(e) => setDescText(e.target.value)} placeholder="Share what you know about this pet or item..." disabled />
-                <button className="primary-btn full" onClick={focusFloorInput} disabled>Publish field note ↗</button>
-                <p className="muted floor-gate-hint">Set your floor first to comment — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>
               </>
             )}
             <div className="modal-rule" />
@@ -3084,7 +2970,7 @@ export default function App() {
             <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
             <h2>Collection <em>sheet</em></h2>
             <p className="muted sheet-sub">
-              {myUsername ? `${myUsername} · ` : ''}{myFloor ? `Floor ${myFloor} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items
+              {myUsername ? `${myUsername} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items
             </p>
             {!owned.size ? (
               <p className="muted">Nothing ticked yet. Go to My Collection in the Account tab, tick what you own, then come back here for a clean sheet to screenshot or print.</p>
