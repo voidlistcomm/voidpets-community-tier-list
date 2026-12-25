@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import html2canvas from 'html2canvas'
 import { supabase } from './lib/supabase'
 import { recommendItemsForPet, statTypesOf } from './lib/recommend'
 import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap } from './lib/team-swap'
@@ -355,15 +356,35 @@ export default function App() {
   const [openCollectionGroups, setOpenCollectionGroups] = useState(() => new Set())
   const [collectionSection, setCollectionSection] = useState('pets')
   const [sheetOpen, setSheetOpen] = useState(false)
-  // Collection sheet opens straight into the print dialog (Save as PDF) —
-  // no extra button tap. The sheet renders first, then print fires; the
-  // sheet closes once the print dialog is done.
-  const openSheetAsPdf = () => {
+  // Collection images: the sheet renders as two pictures — one for pets,
+  // one for items — made with html2canvas from the sheet itself, so what
+  // you see is what the image holds. No print dialog, no PDF.
+  const sheetPetsRef = useRef(null)
+  const sheetItemsRef = useRef(null)
+  const [sheetImages, setSheetImages] = useState(null) // { pets, items } data URLs | null
+  const [sheetMaking, setSheetMaking] = useState(false)
+  const openSheetAsImages = async () => {
     if (!owned.size) return
+    setSheetImages(null)
     setSheetOpen(true)
-    const closeAfter = () => { setSheetOpen(false); window.removeEventListener('afterprint', closeAfter) }
-    window.addEventListener('afterprint', closeAfter)
-    setTimeout(() => { window.print() }, 200)
+    setSheetMaking(true)
+    // Let the sheet render (icons included) before capturing it.
+    await new Promise((r) => setTimeout(r, 450))
+    try {
+      const [petsCanvas, itemsCanvas] = await Promise.all([
+        sheetPetsRef.current ? html2canvas(sheetPetsRef.current, { backgroundColor: '#120e1a', scale: 2 }) : null,
+        sheetItemsRef.current ? html2canvas(sheetItemsRef.current, { backgroundColor: '#120e1a', scale: 2 }) : null,
+      ])
+      setSheetImages({
+        pets: petsCanvas ? petsCanvas.toDataURL('image/png') : null,
+        items: itemsCanvas ? itemsCanvas.toDataURL('image/png') : null,
+      })
+    } catch (err) {
+      console.error('collection images failed', err)
+      setToast('Could not make the images — try again.')
+    } finally {
+      setSheetMaking(false)
+    }
   }
   const toggleOwned = (id) => {
     setOwned((prev) => {
@@ -1239,17 +1260,6 @@ export default function App() {
           passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
           skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
       : [entry]), [entries])
-  // My rankings: every entry I voted on, grouped by my tier for the
-  // personal tier list in the Account tab.
-  const myRankings = useMemo(() => {
-    if (!user) return []
-    return votes
-      .filter((v) => v.user_id === user.id)
-      .map((v) => ({ entry: collectionEntries.find((e) => e.id === v.entry_id), tier: v.tier }))
-      .filter((x) => x.entry)
-      .sort((a, b) => a.entry.name.localeCompare(b.entry.name))
-  }, [votes, user, collectionEntries])
-  const myRankingGroups = TIERS.map((t) => ({ tier: t, list: myRankings.filter((r) => r.tier === t) })).filter((g) => g.list.length)
   // My comments, for the Settings → Comments sub-menu: every field note
   // I wrote, newest first.
   const myComments = useMemo(() => {
@@ -1257,12 +1267,6 @@ export default function App() {
     return descriptions.filter((d) => d.user_id === user.id)
       .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
   }, [descriptions, user])
-  // Likes my comments have received, for the personal stats line.
-  const myCommentLikes = useMemo(() => {
-    if (!user) return 0
-    const myNoteIds = new Set(descriptions.filter((d) => d.user_id === user.id).map((d) => d.id))
-    return commentLikes.filter((l) => myNoteIds.has(l.comment_id)).length
-  }, [descriptions, commentLikes, user])
   const collectionFiltered = collectionEntries.filter((e) =>
     (collectionSection === 'pets' ? e.category === 'pet' : e.category === 'item') &&
     e.name.toLowerCase().includes(collectionSearch.toLowerCase()))
@@ -2051,40 +2055,8 @@ export default function App() {
               ))}
               {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
               <div className="collection-actions">
-                <button type="button" className="primary-btn" onClick={() => { setOwnedOnly(true); switchSection('pets'); document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' }) }}>Show my ranking ↗</button>
-                <button type="button" className="collection-btn" onClick={openSheetAsPdf} disabled={!owned.size} title="Opens your collection as a PDF — save or screenshot it">Collection sheet ↗</button>
-                <button type="button" className="text-btn" onClick={() => { setOwned(new Set()); try { window.localStorage.removeItem(COLLECTION_STORAGE_KEY) } catch {} }}>Clear all</button>
+                <button type="button" className="collection-btn" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as two images — one for pets, one for items">Collection images ↗</button>
               </div>
-              <div className="eyebrow" style={{ marginTop: 28 }}>YOUR RANKINGS</div>
-              <h2>My <em>rankings</em></h2>
-              {!user && <p className="muted">Sign in to see your rankings.</p>}
-              {user && myRankings.length === 0 && <p className="muted">You haven&apos;t ranked anything yet — tap a pet or item and cast your vote.</p>}
-              {user && myRankings.length > 0 && (
-                <>
-                  <p className="muted">{myRankings.length} ranking{myRankings.length === 1 ? '' : 's'} · {myCommentLikes} like{myCommentLikes === 1 ? '' : 's'} on your comments. A green + means someone ranked it higher than you, a red − means lower.</p>
-                  <div className="tier-board my-rankings-board">
-                    {myRankingGroups.map((g) => (
-                      <div className="tier-row" key={g.tier}>
-                        <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
-                        <div className="tier-content">
-                          {g.list.map(({ entry, tier }) => {
-                            const lean = voteLean(entry.id)
-                            return (
-                              <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
-                                {entry.image_url
-                                  ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                                  : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
-                                {lean.higher > 0 && <span className="lean-mark lean-up" title={`${lean.higher} voted higher than you`}>+{lean.higher}</span>}
-                                {lean.lower > 0 && <span className="lean-mark lean-down" title={`${lean.lower} voted lower than you`}>−{lean.lower}</span>}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
               <button type="button" className="collection-group-toggle settings-toggle" onClick={() => setSettingsOpen((v) => !v)} aria-expanded={settingsOpen}>
                 <span className="detail-heading">SETTINGS</span>
                 <span aria-hidden="true">{settingsOpen ? '▾' : '▸'}</span>
@@ -2962,18 +2934,37 @@ export default function App() {
 
       {sheetOpen && (
         <div className="overlay sheet-overlay" onClick={() => setSheetOpen(false)}>
-          <div className="modal sheet-modal collection-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="My collection sheet">
+          <div className="modal sheet-modal collection-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="My collection images">
             <button type="button" className="close sheet-close" onClick={() => setSheetOpen(false)}>×</button>
             <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
-            <h2>Collection <em>sheet</em></h2>
-            <p className="muted sheet-sub">
-              {myUsername ? `${myUsername} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items
-            </p>
-            {!owned.size ? (
-              <p className="muted">Nothing ticked yet. Go to My Collection in the Account tab, tick what you own, then come back here for a clean sheet to screenshot or print.</p>
+            <h2>Collection <em>images</em></h2>
+            {sheetImages ? (
+              <div className="sheet-images">
+                {sheetImages.pets && (
+                  <figure className="sheet-image">
+                    <div className="detail-heading">PETS</div>
+                    <img src={sheetImages.pets} alt="My pets collection" />
+                    <a className="primary-btn small" href={sheetImages.pets} download="voidpets-collection-pets.png">Save pets image ↓</a>
+                  </figure>
+                )}
+                {sheetImages.items && (
+                  <figure className="sheet-image">
+                    <div className="detail-heading">ITEMS</div>
+                    <img src={sheetImages.items} alt="My items collection" />
+                    <a className="primary-btn small" href={sheetImages.items} download="voidpets-collection-items.png">Save items image ↓</a>
+                  </figure>
+                )}
+                {!sheetImages.pets && !sheetImages.items && <p className="muted">Nothing to show — tick what you own in My Collection first.</p>}
+              </div>
             ) : (
               <>
-                <div className="detail-heading">PETS · {ownedPetCount} OWNED</div>
+                {sheetMaking && <p className="muted">Making your images…</p>}
+                <div ref={sheetPetsRef} className="sheet-capture">
+                  <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
+                  <p className="muted sheet-sub">
+                    {myUsername ? `${myUsername} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items
+                  </p>
+                  <div className="detail-heading">PETS · {ownedPetCount} OWNED</div>
                 {sheetPetTiers.map((g) => (
                   <div className="sheet-group" key={g.tier}>
                     <div className="sheet-tier-label" style={{ background: TIER_COLORS[g.tier] }}>{g.tier}</div>
@@ -2981,7 +2972,7 @@ export default function App() {
                       {g.list.map((e) => (
                         <span key={e.id} className="sheet-tile" title={`${e.name} · ${e.rarity} · Tier ${communityTier(e.id)}`}>
                           {e.image_url
-                            ? <img className="pet" src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                            ? <img className="pet" src={e.image_url} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                             : <span className="chip-symbol pet">{e.category === 'item' ? '✧' : '✿'}</span>}
                         </span>
                       ))}
@@ -2989,7 +2980,13 @@ export default function App() {
                   </div>
                 ))}
                 {!sheetPetTiers.length && <p className="muted">No pets owned yet.</p>}
-                <div className="detail-heading">ITEMS · {ownedItemCount} OWNED</div>
+                </div>
+                <div ref={sheetItemsRef} className="sheet-capture">
+                  <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
+                  <p className="muted sheet-sub">
+                    {myUsername ? `${myUsername} · ` : ''}{sheetDate} — {ownedItemCount} of 122 items
+                  </p>
+                  <div className="detail-heading">ITEMS · {ownedItemCount} OWNED</div>
                 {sheetItemSlots.map((g) => (
                   <div className="sheet-group" key={g.slot}>
                     <div className="sheet-slot-label">{g.slot.toUpperCase()}</div>
@@ -2997,7 +2994,7 @@ export default function App() {
                       {g.list.map((e) => (
                         <span key={e.id} className="sheet-tile" title={`${e.name} · ${e.rarity} · ${e.item_slot}`}>
                           {e.image_url
-                            ? <img src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                            ? <img src={e.image_url} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                             : <span className="chip-symbol">✧</span>}
                         </span>
                       ))}
@@ -3005,12 +3002,12 @@ export default function App() {
                   </div>
                 ))}
                 {!sheetItemSlots.length && <p className="muted">No items owned yet.</p>}
+                </div>
               </>
             )}
             <div className="sheet-actions">
               <button type="button" className="text-btn" onClick={() => setSheetOpen(false)}>Close</button>
             </div>
-            <p className="muted sheet-print-hint">In the print dialog, choose “Save as PDF” — the sheet is laid out to fit on one or two pages.</p>
           </div>
         </div>
       )}

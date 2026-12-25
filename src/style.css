@@ -55,7 +55,7 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .text-btn:hover{color:var(--ink)}
 
 /* --- Sections --- */
-.tier-section{padding:18px max(8vw,28px) 80px}
+.tier-section{padding:18px max(8vw,28px) 24px}
 .section-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px;gap:20px}
 .section-heading h2,.contribute h2,.account-panel h2,.new-arrivals h2,.bug-report h2{font-family:var(--font-display);font-weight:400;letter-spacing:0;line-height:1.12}
 .section-heading h2,.contribute h2{font-size:clamp(30px,4.4vw,50px);margin:8px 0 10px}
@@ -125,16 +125,11 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .entry-chip small{font-size:9px;color:var(--ink-faint);margin-left:3px}
 .entry-chip.owned{border-color:var(--gold);background:#2b2210}
 .owned-mark{color:var(--gold);font-weight:800}
-/* Lean badges on My rankings chips: green + when someone ranked it higher
-   than you, red − when lower. */
-.lean-mark{position:absolute;font-size:9px;font-weight:800;line-height:1;padding:3px 5px;border-radius:999px;color:#14101c;pointer-events:none}
-.lean-up{top:-7px;right:-7px;background:#43c465}
-.lean-down{bottom:-7px;right:-7px;background:#ff5a3c}
 .empty-tier{font-size:12px;color:var(--ink-faint);font-style:italic}
 .board-footnote{font-size:11px;color:var(--ink-faint);margin-top:15px;line-height:1.7}
 
 /* --- Contribute / about --- */
-.contribute{margin:0 5vw 75px;padding:58px 8%;background:linear-gradient(135deg,#2b1b4d,#1d1233);color:var(--ink);display:flex;align-items:center;justify-content:space-between;position:relative;border:1px solid #4a3480;border-radius:18px}
+.contribute{margin:0 5vw 20px;padding:58px 8%;background:linear-gradient(135deg,#2b1b4d,#1d1233);color:var(--ink);display:flex;align-items:center;justify-content:space-between;position:relative;border:1px solid #4a3480;border-radius:18px}
 .contribute .eyebrow{color:var(--gold)}
 .contribute h2{font-size:clamp(30px,4.4vw,49px)}
 .contribute h2 em{color:var(--gold)}
@@ -143,7 +138,7 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .contribute-stamp span{font-size:25px;margin-top:7px}
 
 /* --- New Arrivals --- */
-.new-arrivals{margin:0 5vw 75px;padding:58px 8%;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.new-arrivals{margin:0 5vw 20px;padding:58px 8%;background:var(--panel);border:1px solid var(--line);border-radius:18px}
 .new-arrivals h2{font-size:clamp(30px,4.4vw,48px);margin:14px 0}
 .new-arrivals p{max-width:520px;color:var(--ink-dim);line-height:1.7;font-size:14px}
 .arrivals-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -151,7 +146,7 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .arrival-badge{position:absolute;top:6px;left:8px;background:var(--red);color:#fff;font-size:8px;font-weight:800;letter-spacing:.12em;padding:3px 8px;border-radius:999px}
 
 /* --- Bug report --- */
-.bug-report{margin:0 5vw 75px;padding:58px 8%;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.bug-report{margin:0 5vw 20px;padding:58px 8%;background:var(--panel);border:1px solid var(--line);border-radius:18px}
 .bug-page .text-btn{margin-bottom:18px}
 .bug-report h2{font-size:clamp(30px,4.4vw,48px);margin:14px 0}
 .bug-report p{max-width:520px;color:var(--ink-dim);line-height:1.7;font-size:14px}
@@ -330,6 +325,10 @@ footer a:hover{color:var(--gold)}
 .sheet-actions{display:flex;align-items:center;gap:16px;margin-top:22px}
 .sheet-actions .text-btn{margin:0}
 .sheet-actions .primary-btn:disabled{opacity:.45;cursor:default}
+.sheet-capture{padding:18px 12px}
+.sheet-images{display:grid;gap:22px}
+.sheet-image{margin:0;display:grid;gap:10px;justify-items:start}
+.sheet-image img{width:100%;border-radius:10px;border:2px solid var(--line)}
 .sheet-print-hint{margin-top:10px}
 
 /* --- Admin --- */
@@ -463,7 +462,7 @@ footer a:hover{color:var(--gold)}
 @media(max-width:700px){
   .topbar{height:66px}
   .topbar nav{display:none}
-  .tier-section{padding:20px 10px 60px}  .section-heading{align-items:start;gap:15px;flex-direction:column}
+  .tier-section{padding:20px 10px 20px}  .section-heading{align-items:start;gap:15px;flex-direction:column}
   .section-heading h2,.contribute h2{font-size:clamp(28px,8vw,39px)}
   .tabs button{padding:13px 10px;flex:1}
   .tabs button span{font-size:11px}
@@ -477,12 +476,12 @@ footer a:hover{color:var(--gold)}
   .tier-content .empty-tier{grid-column:1 / -1}
   .entry-chip{padding:2px;font-size:10px;gap:5px}
   .entry-chip small{display:none}
-  .contribute{margin:0 14px 45px;padding:38px 25px}
+  .contribute{margin:0 14px 16px;padding:38px 25px}
   .contribute-stamp{width:80px;height:80px;font-size:8px;flex-shrink:0;margin-left:8px}
   .contribute-stamp span{font-size:17px}
-  .new-arrivals{margin:0 14px 45px;padding:38px 25px}
+  .new-arrivals{margin:0 14px 16px;padding:38px 25px}
   .new-arrivals h2{font-size:clamp(28px,8vw,39px)}
-  .bug-report{margin:0 14px 45px;padding:38px 25px}
+  .bug-report{margin:0 14px 16px;padding:38px 25px}
   .bug-report h2{font-size:clamp(28px,8vw,39px)}
   .bug-report .bug-row{grid-template-columns:1fr}
   footer{gap:12px;flex-wrap:wrap}
