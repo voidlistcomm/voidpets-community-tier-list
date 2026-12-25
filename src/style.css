@@ -90,7 +90,7 @@ a{color:var(--gold)}
 .tabs button small{font-size:10px;margin-top:5px;color:var(--ink-faint)}
 
 /* --- Toolbar: search + filters --- */
-.toolbar{display:flex;align-items:center;gap:14px;padding:22px 0;flex-wrap:wrap}
+.toolbar{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:22px 0;flex-wrap:wrap}
 .searchbox{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:0 12px;height:42px;flex:1;max-width:400px;border-radius:8px}
 .jump-search{margin:28px 0 0}
 .jump-search .searchbox{margin-top:10px}
@@ -261,8 +261,9 @@ footer a:hover{color:var(--gold)}
 .collection-btn{border:2px solid var(--gold);background:transparent;color:var(--gold);padding:10px 16px;border-radius:999px;font:800 12px var(--font-body);letter-spacing:.05em;cursor:pointer}
 .collection-btn:hover{background:rgba(255,197,61,.12)}
 .collection-count{display:inline-block;background:var(--gold);color:#1c1300;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:11px;font-weight:800}
-.owned-toggle{border:2px solid var(--gold);background:transparent;color:var(--gold);padding:9px 14px;border-radius:999px;font:800 11px var(--font-body);letter-spacing:.05em;cursor:pointer;white-space:nowrap}
-.owned-toggle.active{background:var(--gold);color:#1c1300;box-shadow:0 2px 0 var(--gold-deep)}
+.owned-check{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink-faint);border-radius:999px;padding:4px 8px;font:700 10px var(--font-body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.owned-check input{accent-color:var(--gold);width:12px;height:12px;margin:0;cursor:pointer}
+.owned-check:has(input:checked){border-color:var(--gold);color:var(--gold)}
 .own-toggle{display:block;margin:4px 0 10px;border:2px solid var(--gold);background:transparent;color:var(--gold);padding:9px 16px;border-radius:999px;font:800 12px var(--font-body);cursor:pointer}
 .own-toggle.active{background:var(--gold);color:#1c1300}
 .collection-modal{width:min(100%,640px)}
@@ -481,7 +482,6 @@ footer a:hover{color:var(--gold)}
   .tier-section .floor-control{padding:10px 12px;gap:8px}
   .tier-section .floor-control input{width:64px}
   .collection-btn{padding:9px 12px;font-size:11px}
-  .owned-toggle{flex-basis:100%}
   .collection-row small{display:none}
   .gear-pick-row{flex-wrap:wrap}
   .gear-pick-row .stat-badges{margin-left:0;flex-basis:100%}

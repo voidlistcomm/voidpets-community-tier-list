@@ -2211,6 +2211,7 @@ export default function App() {
                   {c === 'all' ? 'All' : CLASS_LABELS[c]}
                 </button>
               ))}
+              <label className="owned-check"><input type="checkbox" checked={ownedOnly} onChange={(e) => setOwnedOnly(e.target.checked)} aria-label="Show only pets you own" /> Only mine</label>
             </div>
           )}
 
@@ -2228,6 +2229,7 @@ export default function App() {
                   {s === 'all' ? 'All' : s}
                 </button>
               ))}
+              <label className="owned-check"><input type="checkbox" checked={ownedOnly} onChange={(e) => setOwnedOnly(e.target.checked)} aria-label="Show only items you own" /> Only mine</label>
             </div>
           )}
 
@@ -2240,10 +2242,6 @@ export default function App() {
           </div>
 
           <div className="toolbar">
-            <button type="button" className={ownedOnly ? 'owned-toggle active' : 'owned-toggle'} aria-pressed={ownedOnly}
-              onClick={() => setOwnedOnly(!ownedOnly)} title="Show only the pets and items you own">
-              {ownedOnly ? '✓ Only mine' : 'Only mine'}
-            </button>
             <span className="result-count">{visible.length} ENTRIES</span>
           </div>
 
