@@ -41,52 +41,8 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .account-area{display:flex;align-items:center;gap:12px}
 
 /* --- Buttons --- */
-.account-btn,.primary-btn,.light-btn{border:0;background:linear-gradient(180deg,var(--gold) 0%,#f74b96 60%,#d6336c 100%);color:#1c1300;padding:13px 19px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer;text-decoration:none;box-shadow:0 3px 0 var(--gold-deep),inset 0 1px 0 rgba(255,255,255,.35)}
-.primary-btn.small{padding:8px 12px}
-
-/* Slanted two-tone buttons (Dec 25, 2026): every button follows the
-   reference — a parallelogram with a white icon chip on the left and
-   the coloured body on the right. The chip only renders when the
-   button carries a data-icon glyph (or a data-icon-img picture);
-   without one the button is just slanted. clip-path cuts borders and
-   box-shadows, so outline buttons (.collection-btn, .own-toggle) go
-   solid here, and the depth comes from a drop-shadow filter that
-   follows the slanted shape. Buttons never wrap (Dec 25, 2026: "Sign
-   in" and "Sign out" wrapped to two lines and looked broken). */
-.account-btn,.primary-btn,.light-btn,.collection-btn,.own-toggle,.ban-btn,.floor-save,
-.section-switch button,.class-buttons button,.like-btn,.owned-check,.collection-group-toggle{
-  position:relative;
-  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));
-  white-space:nowrap;
-}
-.class-buttons button,.like-btn,.owned-check,.collection-group-toggle{clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
-.account-btn[data-icon]::before,.primary-btn[data-icon]::before,.light-btn[data-icon]::before,
-.collection-btn[data-icon]::before,.own-toggle[data-icon]::before,.ban-btn[data-icon]::before,
-.floor-save[data-icon]::before,.section-switch button[data-icon]::before{
-  content:attr(data-icon);
-  position:absolute;left:0;top:0;bottom:0;width:36px;
-  display:grid;place-items:center;
-  background:#fff;color:#1c1300;font-size:15px;font-weight:800;
-  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
-}
-.account-btn[data-icon],.primary-btn[data-icon],.light-btn[data-icon],
-.collection-btn[data-icon],.own-toggle[data-icon],.ban-btn[data-icon],
-.floor-save[data-icon],.section-switch button[data-icon]{padding-left:48px}
-.collection-btn{background:linear-gradient(180deg,var(--gold) 0%,#f74b96 60%,#d6336c 100%);color:#1c1300}
-.own-toggle{background:var(--panel);color:var(--gold)}
-/* Picture chips for the Pets/Items switch: a small outline of Sadge
-   on Pets, a small outline of the Cake Hat on Items. */
-.section-switch button[data-icon-img]::before{
-  content:'';
-  position:absolute;left:0;top:0;bottom:0;width:36px;
-  background:#fff;
-  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
-  background-size:26px 26px;background-position:center;background-repeat:no-repeat;
-}
-.section-switch button[data-icon-img]{padding-left:48px}
-.section-switch button[data-icon-img="sadge"]::before{background-image:url(/items/sadge-outline.png)}
-.section-switch button[data-icon-img="cake-hat"]::before{background-image:url(/items/cake-hat-outline.png)}
+.account-btn,.primary-btn,.light-btn{border:0;background:linear-gradient(180deg,var(--gold) 0%,#f74b96 60%,#d6336c 100%);color:#1c1300;padding:10px 14px;border-radius:8px;font:800 11px var(--font-body);cursor:pointer;text-decoration:none;box-shadow:0 3px 0 var(--gold-deep),inset 0 1px 0 rgba(255,255,255,.35)}
+.primary-btn.small{padding:6px 10px}
 .account-btn:hover,.primary-btn:hover,.light-btn:hover{filter:brightness(1.08)}
 .account-btn:active,.primary-btn:active,.light-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold-deep)}
 .account-btn span,.primary-btn span,.light-btn span{margin-left:12px}
@@ -115,7 +71,7 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 
 /* --- Pets / Items / Account switch --- */
 .section-switch{display:flex;gap:12px;margin:0 0 10px}
-.section-switch button{flex:1;max-width:340px;background:var(--panel);border:2px solid var(--line);color:var(--ink);padding:14px 22px;text-align:left;cursor:pointer;border-radius:10px}
+.section-switch button{flex:1;max-width:340px;background:var(--panel);border:0;color:var(--ink);padding:10px 16px;text-align:left;cursor:pointer;border-radius:8px}
 .section-switch button span{display:block;font:800 16px var(--font-body);letter-spacing:.05em;text-transform:uppercase}
 .section-switch button small{display:block;font-size:11px;margin-top:5px;color:var(--ink-dim)}
 .section-switch button:hover{border-color:var(--violet)}
@@ -124,7 +80,7 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 
 /* --- Class filter buttons --- */
 .class-buttons{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 10px}
-.class-buttons button{border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 7px;font:800 9px var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:8px;white-space:nowrap}
+.class-buttons button{border:0;background:var(--panel);color:var(--ink);padding:4px 7px;font:800 9px var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:8px;white-space:nowrap}
 .class-buttons button:hover{border-color:var(--violet)}
 .class-buttons button.active{background:var(--gold);border-color:var(--gold);color:#1c1300;box-shadow:0 3px 0 var(--gold-deep)}
 
@@ -263,7 +219,7 @@ footer a:hover{color:var(--gold)}
 .note-meta{font-size:11px;color:var(--ink-faint)}
 .note-actions{display:flex;gap:4px;flex-wrap:wrap}
 .note-actions .text-btn{margin:0}
-.like-btn{border:1px solid var(--line);background:var(--bg-2);color:var(--gold);font:800 11px var(--font-body);padding:6px 10px;border-radius:8px;cursor:pointer;margin:0}
+.like-btn{border:0;background:var(--bg-2);color:var(--gold);font:800 11px var(--font-body);padding:5px 8px;border-radius:8px;cursor:pointer;margin:0}
 .like-btn:hover:not(:disabled){border-color:var(--gold)}
 .like-btn.liked{background:var(--gold);border-color:var(--gold);color:#1c1300}
 .like-btn:disabled{opacity:.45;cursor:not-allowed}
@@ -280,7 +236,7 @@ footer a:hover{color:var(--gold)}
 .google-btn-wrap>div{margin:0 auto}
 .google-status{margin-top:10px;text-align:center}
 .google-error{margin-top:10px;text-align:center;color:#ff8f7a}
-.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--ink);border:1px solid var(--ink);color:#fff0f5;padding:13px 19px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer;margin-top:16px}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--ink);border:0;color:#fff0f5;padding:10px 14px;border-radius:8px;font:800 11px var(--font-body);cursor:pointer;margin-top:16px}
 .google-btn:hover{filter:brightness(.94)}
 .google-btn svg{flex-shrink:0}
 .auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0 0;color:var(--ink-faint);font-size:9px;letter-spacing:.18em;font-weight:800}
@@ -292,7 +248,7 @@ footer a:hover{color:var(--gold)}
 .floor-control input{width:64px;border:2px solid #1c1300;background:#fff;padding:8px 7px;font:800 15px var(--font-body);color:#1c1300;outline-color:var(--violet);border-radius:6px;text-align:center}
 .floor-control input::-webkit-outer-spin-button,.floor-control input::-webkit-inner-spin-button{-webkit-appearance:none}
 .floor-control input{-moz-appearance:textfield;appearance:textfield}
-.floor-save{border:2px solid #1c1300;background:#2a2140;color:#fff;padding:9px 14px;font:800 12px var(--font-body);cursor:pointer;border-radius:8px;letter-spacing:.05em}
+.floor-save{border:0;background:#2a2140;color:#fff;padding:8px 12px;font:800 11px var(--font-body);cursor:pointer;border-radius:8px;letter-spacing:.05em}
 .floor-save:disabled{opacity:.45;cursor:default}
 .floor-local-note{font-size:9px;color:#5c4300;letter-spacing:.05em;font-weight:700}
 .username-control input{width:150px;text-align:left}
@@ -305,14 +261,14 @@ footer a:hover{color:var(--gold)}
 .account-panel .floor-control{margin-bottom:14px}
 
 /* --- My Collection --- */
-.collection-btn{background:linear-gradient(180deg,var(--gold) 0%,#f74b96 60%,#d6336c 100%);color:#1c1300;padding:10px 16px;border-radius:8px;font:800 12px var(--font-body);letter-spacing:.05em;cursor:pointer}
+.collection-btn{background:linear-gradient(180deg,var(--gold) 0%,#f74b96 60%,#d6336c 100%);color:#1c1300;padding:8px 12px;border-radius:8px;font:800 11px var(--font-body);letter-spacing:.05em;cursor:pointer}
 .collection-btn small{display:block;font-size:10px;font-weight:400;color:var(--ink-dim);letter-spacing:0;text-transform:none;margin-top:2px}
 .collection-btn:hover{background:rgba(255,197,61,.12)}
 .collection-count{display:inline-block;background:var(--gold);color:#1c1300;border-radius:8px;padding:1px 8px;margin-left:6px;font-size:11px;font-weight:800}
 .owned-check{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink-faint);border-radius:8px;padding:4px 7px;font:700 9px var(--font-body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .owned-check input{accent-color:var(--gold);width:12px;height:12px;margin:0;cursor:pointer}
 .owned-check:has(input:checked){border-color:var(--gold);color:var(--gold)}
-.own-toggle{display:block;margin:4px 0 10px;background:var(--panel);color:var(--gold);padding:9px 16px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer}
+.own-toggle{display:block;margin:4px 0 10px;background:var(--panel);color:var(--gold);padding:8px 12px;border-radius:8px;font:800 11px var(--font-body);cursor:pointer}
 .own-toggle.active{background:var(--gold);color:#1c1300}
 .collection-modal{width:min(100%,640px)}
 .collection-search{max-width:none;margin:14px 0 6px}
@@ -387,7 +343,7 @@ footer a:hover{color:var(--gold)}
 .ban-form input{border:1px solid var(--line);background:var(--bg-2);padding:10px 12px;font:600 12px var(--font-body);color:var(--ink);outline-color:var(--violet);border-radius:8px}
 .ban-user-input{width:170px}
 .ban-reason-input{flex:1;min-width:160px}
-.ban-btn{border:0;background:var(--red);color:#fff;padding:10px 18px;font:800 12px var(--font-body);cursor:pointer;border-radius:8px}
+.ban-btn{border:0;background:var(--red);color:#fff;padding:8px 14px;font:800 11px var(--font-body);cursor:pointer;border-radius:8px}
 .ban-btn:disabled{opacity:.45;cursor:default}
 .ban-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #4a2028;font-size:12px;color:var(--ink)}
 .ban-row .ban-name{font-weight:700}
@@ -546,7 +502,7 @@ footer a:hover{color:var(--gold)}
   .username-control input{flex:1 1 160px;min-width:0;width:auto}
   .tier-section .floor-control{padding:10px 12px;gap:8px}
   .tier-section .floor-control input{width:64px}
-  .collection-btn{padding:9px 12px;font-size:11px}
+  .collection-btn{padding:7px 10px;font-size:11px}
   .collection-row small{display:none}
   .gear-pick-row{flex-wrap:wrap}
   .gear-pick-row .stat-badges{margin-left:0;flex-basis:100%}
