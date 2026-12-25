@@ -2486,12 +2486,11 @@ export default function App() {
 
         <section className="contribute" id="about">
           <div>
-            <div className="eyebrow">FIELD NOTES</div>
-            <h2>Got a <em>take?</em></h2>
-            <p>If a skill works different in-game than the guide says, or a pet punches way above its tier, write it down. This guide is only as good as the players writing it.</p>
-            <button className="light-btn" onClick={() => user ? document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' }) : setAuthOpen(true)}>{user ? 'Cast your vote' : 'Join the community'} <span>↗</span></button>
+            <div className="eyebrow">PLAYER-MADE SOLUTIONS</div>
+            <h2>Stuck on a <em>floor?</em></h2>
+            <p>Builds that beat the floor or boss you're stuck on, made by players who already cleared it — matched to the pets and items you own.</p>
+            <a className="light-btn" href="https://voidpros.com/" target="_blank" rel="noopener noreferrer">Find a build on VoidPros <span>↗</span></a>
           </div>
-          <div className="contribute-stamp">OPEN<br />FIELD<br />NOTES<span>✳</span></div>
         </section>
 
         <section className="new-arrivals" id="new-arrivals">
