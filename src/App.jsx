@@ -2023,8 +2023,8 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         {(section === 'account' || section === 'bug') ? (
-          <button type="button" className="brand brand-back" onClick={() => goToSectionAll('pets')}>
-            <span>← Go back to the Voidpets Field Guide</span>
+          <button type="button" className="brand" onClick={() => goToSectionAll('pets')} title="Go back to the Voidpets Field Guide">
+            <span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span>
           </button>
         ) : (
           <a className="brand" href="#"><span className="brand-mark">✳</span><span>VOIDPETS <small>FIELD GUIDE</small></span></a>

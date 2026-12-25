@@ -31,7 +31,6 @@ a{color:var(--gold)}
 .topbar{height:72px;padding:0 max(5vw,24px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(18,14,26,.92)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--font-display);font-size:15px;letter-spacing:.02em}
 button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
-.brand-back{font-size:13px}
 .brand-mark{font-size:26px;color:var(--gold)}
 .brand small{display:block;font-family:var(--font-body);font-size:9px;letter-spacing:.34em;font-weight:800;color:var(--ink-dim);margin-top:3px}
 .topbar nav{display:flex;gap:34px}
