@@ -43,6 +43,34 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 /* --- Buttons --- */
 .account-btn,.primary-btn,.light-btn{border:0;background:linear-gradient(180deg,var(--gold) 0%,#e8a91c 60%,#c98f12 100%);color:#1c1300;padding:13px 19px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer;text-decoration:none;box-shadow:0 3px 0 var(--gold-deep),inset 0 1px 0 rgba(255,255,255,.35)}
 .primary-btn.small{padding:8px 12px}
+/* Slanted two-tone buttons (Dec 25, 2026): every button follows the
+   reference — a parallelogram with a white icon chip on the left and
+   the coloured body on the right. The chip only renders when the
+   button carries a data-icon glyph; without one the button is just
+   slanted. clip-path cuts borders and box-shadows, so outline buttons
+   (.collection-btn, .own-toggle) go solid here, and the depth comes
+   from a drop-shadow filter that follows the slanted shape. */
+.account-btn,.primary-btn,.light-btn,.collection-btn,.own-toggle,.ban-btn,.floor-save,
+.section-switch button,.class-buttons button,.like-btn,.owned-check,.collection-group-toggle{
+  position:relative;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));
+}
+.class-buttons button,.like-btn,.owned-check,.collection-group-toggle{clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.account-btn[data-icon]::before,.primary-btn[data-icon]::before,.light-btn[data-icon]::before,
+.collection-btn[data-icon]::before,.own-toggle[data-icon]::before,.ban-btn[data-icon]::before,
+.floor-save[data-icon]::before,.section-switch button[data-icon]::before{
+  content:attr(data-icon);
+  position:absolute;left:0;top:0;bottom:0;width:36px;
+  display:grid;place-items:center;
+  background:#fff;color:#1c1300;font-size:15px;font-weight:800;
+  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);
+}
+.account-btn[data-icon],.primary-btn[data-icon],.light-btn[data-icon],
+.collection-btn[data-icon],.own-toggle[data-icon],.ban-btn[data-icon],
+.floor-save[data-icon],.section-switch button[data-icon]{padding-left:48px}
+.collection-btn{background:linear-gradient(180deg,var(--gold) 0%,#e8a91c 60%,#c98f12 100%);color:#1c1300}
+.own-toggle{background:var(--panel);color:var(--gold)}
 .account-btn:hover,.primary-btn:hover,.light-btn:hover{filter:brightness(1.08)}
 .account-btn:active,.primary-btn:active,.light-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold-deep)}
 .account-btn span,.primary-btn span,.light-btn span{margin-left:12px}
@@ -129,8 +157,8 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 /* Lean badges on My rankings chips: green + when someone ranked it higher
    than you, red − when lower. */
 .lean-mark{position:absolute;font-size:9px;font-weight:800;line-height:1;padding:3px 5px;border-radius:8px;color:#14101c;pointer-events:none}
-.lean-up{top:-7px;right:-7px;background:#43c465}
-.lean-down{bottom:-7px;right:-7px;background:#ff5a3c}
+.lean-up{top:3px;right:3px;background:#43c465}
+.lean-down{bottom:3px;right:3px;background:#ff5a3c}
 .empty-tier{font-size:12px;color:var(--ink-faint);font-style:italic}
 .board-footnote{font-size:11px;color:var(--ink-faint);margin-top:15px;line-height:1.7}
 
@@ -261,14 +289,14 @@ footer a:hover{color:var(--gold)}
 .account-panel .floor-control{margin-bottom:14px}
 
 /* --- My Collection --- */
-.collection-btn{border:2px solid var(--gold);background:transparent;color:var(--gold);padding:10px 16px;border-radius:8px;font:800 12px var(--font-body);letter-spacing:.05em;cursor:pointer}
+.collection-btn{background:linear-gradient(180deg,var(--gold) 0%,#e8a91c 60%,#c98f12 100%);color:#1c1300;padding:10px 16px;border-radius:8px;font:800 12px var(--font-body);letter-spacing:.05em;cursor:pointer}
 .collection-btn small{display:block;font-size:10px;font-weight:400;color:var(--ink-dim);letter-spacing:0;text-transform:none;margin-top:2px}
 .collection-btn:hover{background:rgba(255,197,61,.12)}
 .collection-count{display:inline-block;background:var(--gold);color:#1c1300;border-radius:8px;padding:1px 8px;margin-left:6px;font-size:11px;font-weight:800}
 .owned-check{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink-faint);border-radius:8px;padding:4px 7px;font:700 9px var(--font-body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .owned-check input{accent-color:var(--gold);width:12px;height:12px;margin:0;cursor:pointer}
 .owned-check:has(input:checked){border-color:var(--gold);color:var(--gold)}
-.own-toggle{display:block;margin:4px 0 10px;border:2px solid var(--gold);background:transparent;color:var(--gold);padding:9px 16px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer}
+.own-toggle{display:block;margin:4px 0 10px;background:var(--panel);color:var(--gold);padding:9px 16px;border-radius:8px;font:800 12px var(--font-body);cursor:pointer}
 .own-toggle.active{background:var(--gold);color:#1c1300}
 .collection-modal{width:min(100%,640px)}
 .collection-search{max-width:none;margin:14px 0 6px}
