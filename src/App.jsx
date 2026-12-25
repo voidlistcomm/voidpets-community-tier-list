@@ -1310,6 +1310,9 @@ export default function App() {
     const byElement = collectionEntries.filter((e) => !byName.includes(e) && (e.element || '').toLowerCase().includes(q))
     return [...byName, ...byElement].slice(0, 20)
   }, [search, collectionEntries])
+  // A type search (fire, earth, water, wood, metal) shows every pet of
+  // that type at once — no scrolling inside the results list.
+  const isTypeQuery = ['fire', 'earth', 'water', 'wood', 'metal'].includes(search.trim().toLowerCase())
   const jumpToEntry = (entry) => {
     const nextSection = entry.category === 'item' ? 'items' : 'pets'
     const nextTab = entry.category === 'item'
@@ -2478,7 +2481,7 @@ export default function App() {
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search all pets and items..." aria-label="Search all pets and items" />
             </label>
             {jumpResults.length > 0 && (
-              <div className="jump-results" role="listbox" aria-label="Matching pets and items">
+              <div className={isTypeQuery ? 'jump-results jump-results-all' : 'jump-results'} role="listbox" aria-label="Matching pets and items">
                 {jumpResults.map((e) => (
                   <button key={e.id} type="button" onClick={() => jumpToEntry(e)}>
                     <span>{e.name}</span>

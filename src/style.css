@@ -99,6 +99,7 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .jump-search .searchbox{margin-top:10px}
 .jump-search .muted{margin:10px 0 0}
 .jump-results{margin-top:8px;border:2px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden;max-width:560px;max-height:320px;overflow-y:auto}
+.jump-results-all{max-height:none;overflow-y:visible}
 .jump-results button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;color:var(--ink);font:600 13px var(--font-body);cursor:pointer}
 .jump-results button:last-child{border-bottom:0}
 .jump-results button:hover{background:var(--raised)}
@@ -267,7 +268,7 @@ footer a:hover{color:var(--gold)}
 .collection-search{max-width:none;margin:14px 0 6px}
 .collection-switch button{max-width:none}
 .collection-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.collection-group-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-width:0;background:var(--gold);border:2px solid #1c1300;color:#1c1300;border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;box-shadow:0 2px 0 #1c1300}
+.collection-group-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-width:0;background:linear-gradient(180deg,var(--gold) 0%,#e8a91c 60%,#c98f12 100%);border:2px solid #1c1300;color:#1c1300;border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;box-shadow:0 2px 0 #1c1300,inset 0 1px 0 rgba(255,255,255,.35)}
 .collection-group-toggle:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1300}
 .collection-group-toggle .detail-heading{flex:1;min-width:0;color:#1c1300}
 /* Settings sub-menu (Account tab): stacked password fields. */
