@@ -28,7 +28,7 @@ body{
 a{color:var(--gold)}
 
 /* --- Top bar --- */
-.topbar{height:72px;padding:0 max(5vw,24px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(18,14,26,.92)}
+.topbar{height:72px;padding:0 max(5vw,24px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(255,240,245,.92)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--font-display);font-size:15px;letter-spacing:.02em}
 button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .brand-back{border:2px solid var(--gold);border-radius:12px;padding:8px 12px}
