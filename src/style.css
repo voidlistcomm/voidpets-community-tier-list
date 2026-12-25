@@ -309,6 +309,9 @@ footer a:hover{color:var(--gold)}
 .collection-card img.pet{background:#f2e6c8;box-shadow:inset 0 0 0 1px rgba(60,40,0,.28)}
 .sheet-tile img.pet{background:#f2e6c8}
 .chip-symbol.pet{width:63px;height:63px;display:grid;place-items:center;font-size:29px;background:#f2e6c8;color:#6d28a8}
+/* Board chips are image-only (pets and items alike) at the same size */
+.tier-content .chip-image{width:63px;height:63px}
+.tier-content .chip-symbol{width:63px;height:63px;display:grid;place-items:center;font-size:29px}
 .sheet-tile-name{font-weight:700;white-space:nowrap}
 .sheet-tile-meta{font-size:9px;color:var(--ink-faint);white-space:nowrap}
 .sheet-actions{display:flex;align-items:center;gap:16px;margin-top:22px}

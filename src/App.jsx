@@ -2281,10 +2281,6 @@ export default function App() {
                       {entry.image_url
                         ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                         : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
-                      {entry.category !== 'pet' && (<>
-                        <span>{entry.name}</span>
-                        <small>{entry.rarity || communityTier(entry.id)} · {voteCount(entry.id)} votes</small>
-                      </>)}
                     </button>
                   )) : <span className="empty-tier">Nothing here yet — your vote could put the first one in.</span>}
                 </div>
