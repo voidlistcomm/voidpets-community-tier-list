@@ -356,32 +356,39 @@ export default function App() {
   const [openCollectionGroups, setOpenCollectionGroups] = useState(() => new Set())
   const [collectionSection, setCollectionSection] = useState('pets')
   const [sheetOpen, setSheetOpen] = useState(false)
-  // Collection images: the sheet renders as two pictures — one for pets,
-  // one for items — made with html2canvas from the sheet itself, so what
+  // Collection image: the sheet renders as one picture — pets and items
+  // together — made with html2canvas from the sheet itself, so what
   // you see is what the image holds. No print dialog, no PDF.
-  const sheetPetsRef = useRef(null)
-  const sheetItemsRef = useRef(null)
-  const [sheetImages, setSheetImages] = useState(null) // { pets, items } data URLs | null
+  const sheetRef = useRef(null)
+  const [sheetImage, setSheetImage] = useState(null) // data URL | null
   const [sheetMaking, setSheetMaking] = useState(false)
   const openSheetAsImages = async () => {
     if (!owned.size) return
-    setSheetImages(null)
+    setSheetImage(null)
     setSheetOpen(true)
     setSheetMaking(true)
-    // Let the sheet render (icons included) before capturing it.
-    await new Promise((r) => setTimeout(r, 450))
+    // Let the sheet render, then wait until every icon has actually
+    // loaded — a fixed delay is not enough (Dec 25, 2026: the pets
+    // capture ran while most icons were still loading, so the image
+    // came out as blank parchment tiles). Poll every 100ms, give up
+    // after 8s so a missing file can never hang the sheet.
+    await new Promise((r) => setTimeout(r, 300))
+    const el = sheetRef.current
+    if (el) {
+      const deadline = Date.now() + 8000
+      for (;;) {
+        const imgs = [...el.querySelectorAll('img')]
+        if (imgs.every((img) => img.complete)) break
+        if (Date.now() > deadline) break
+        await new Promise((r) => setTimeout(r, 100))
+      }
+    }
     try {
-      const [petsCanvas, itemsCanvas] = await Promise.all([
-        sheetPetsRef.current ? html2canvas(sheetPetsRef.current, { backgroundColor: '#120e1a', scale: 2 }) : null,
-        sheetItemsRef.current ? html2canvas(sheetItemsRef.current, { backgroundColor: '#120e1a', scale: 2 }) : null,
-      ])
-      setSheetImages({
-        pets: petsCanvas ? petsCanvas.toDataURL('image/png') : null,
-        items: itemsCanvas ? itemsCanvas.toDataURL('image/png') : null,
-      })
+      const canvas = sheetRef.current ? await html2canvas(sheetRef.current, { backgroundColor: '#120e1a', scale: 2 }) : null
+      setSheetImage(canvas ? canvas.toDataURL('image/png') : null)
     } catch (err) {
-      console.error('collection images failed', err)
-      setToast('Could not make the images — try again.')
+      console.error('collection image failed', err)
+      setToast('Could not make the image — try again.')
     } finally {
       setSheetMaking(false)
     }
@@ -2075,7 +2082,7 @@ export default function App() {
               ))}
               {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
               <div className="collection-actions">
-                <button type="button" className="collection-btn" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as two images — one for pets, one for items">Collection images ↗</button>
+                <button type="button" className="collection-btn" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as one image — pets and items together">Collection image ↗</button>
               </div>
               <h2>My <em>rankings</em></h2>
               {!user && <p className="muted">Sign in to see your rankings.</p>}
@@ -2983,32 +2990,21 @@ export default function App() {
 
       {sheetOpen && (
         <div className="overlay sheet-overlay" onClick={() => setSheetOpen(false)}>
-          <div className="modal sheet-modal collection-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="My collection images">
+          <div className="modal sheet-modal collection-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="My collection image">
             <button type="button" className="close sheet-close" onClick={() => setSheetOpen(false)}>×</button>
             <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
-            <h2>Collection <em>images</em></h2>
-            {sheetImages ? (
+            <h2>Collection <em>image</em></h2>
+            {sheetImage ? (
               <div className="sheet-images">
-                {sheetImages.pets && (
-                  <figure className="sheet-image">
-                    <div className="detail-heading">PETS</div>
-                    <img src={sheetImages.pets} alt="My pets collection" />
-                    <a className="primary-btn small" href={sheetImages.pets} download="voidpets-collection-pets.png">Save pets image ↓</a>
-                  </figure>
-                )}
-                {sheetImages.items && (
-                  <figure className="sheet-image">
-                    <div className="detail-heading">ITEMS</div>
-                    <img src={sheetImages.items} alt="My items collection" />
-                    <a className="primary-btn small" href={sheetImages.items} download="voidpets-collection-items.png">Save items image ↓</a>
-                  </figure>
-                )}
-                {!sheetImages.pets && !sheetImages.items && <p className="muted">Nothing to show — tick what you own in My Collection first.</p>}
+                <figure className="sheet-image">
+                  <img src={sheetImage} alt="My collection" />
+                  <a className="primary-btn small" href={sheetImage} download="voidpets-collection.png">Save collection image ↓</a>
+                </figure>
               </div>
             ) : (
               <>
-                {sheetMaking && <p className="muted">Making your images…</p>}
-                <div ref={sheetPetsRef} className="sheet-capture">
+                {sheetMaking && <p className="muted">Making your image…</p>}
+                <div ref={sheetRef} className="sheet-capture">
                   <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
                   <p className="muted sheet-sub">
                     {myUsername ? `${myUsername} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items
@@ -3029,13 +3025,7 @@ export default function App() {
                   </div>
                 ))}
                 {!sheetPetTiers.length && <p className="muted">No pets owned yet.</p>}
-                </div>
-                <div ref={sheetItemsRef} className="sheet-capture">
-                  <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
-                  <p className="muted sheet-sub">
-                    {myUsername ? `${myUsername} · ` : ''}{sheetDate} — {ownedItemCount} of 122 items
-                  </p>
-                  <div className="detail-heading">ITEMS · {ownedItemCount} OWNED</div>
+                  <div className="detail-heading" style={{ marginTop: 18 }}>ITEMS · {ownedItemCount} OWNED</div>
                 {sheetItemSlots.map((g) => (
                   <div className="sheet-group" key={g.slot}>
                     <div className="sheet-slot-label">{g.slot.toUpperCase()}</div>
