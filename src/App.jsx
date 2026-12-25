@@ -1257,14 +1257,17 @@ export default function App() {
        { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
 
   // Jump search (bottom of the tier list): searches the whole catalogue
-  // — every pet and item, whatever tab or filter is showing — and
-  // tapping a result jumps to that entry: the right section and rarity
-  // tab, every filter cleared back to the "all" list, and the entry's
-  // detail open on top of it.
+  // — every pet and item, whatever tab or filter is showing — by name
+  // or by pet type (element): typing "earth" lists every Earth pet.
+  // Name matches come first, then type matches; tapping a result jumps
+  // to that entry: the right section and rarity tab, every filter
+  // cleared back to the "all" list, and the entry's detail open on top.
   const jumpResults = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return []
-    return collectionEntries.filter((e) => e.name.toLowerCase().includes(q)).slice(0, 8)
+    const byName = collectionEntries.filter((e) => e.name.toLowerCase().includes(q))
+    const byElement = collectionEntries.filter((e) => !byName.includes(e) && (e.element || '').toLowerCase().includes(q))
+    return [...byName, ...byElement].slice(0, 20)
   }, [search, collectionEntries])
   const jumpToEntry = (entry) => {
     const nextSection = entry.category === 'item' ? 'items' : 'pets'
@@ -2305,7 +2308,7 @@ export default function App() {
                 ))}
               </div>
             )}
-            <p className="muted">Searches every pet and item — tap a result to jump to it.</p>
+            <p className="muted">Searches every pet and item by name — or by type, like earth.</p>
           </div>
           </>
           )}
