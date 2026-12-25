@@ -393,29 +393,6 @@ export default function App() {
       setSheetMaking(false)
     }
   }
-  // Collection receipt (Dec 25, 2026): VoidPros-style receipt of
-  // everything still missing — pets and items, rarities right-aligned,
-  // totals at the bottom, torn zigzag edge. Same capture pattern as
-  // the collection image (html2canvas → one PNG to save).
-  const [receiptOpen, setReceiptOpen] = useState(false)
-  const receiptRef = useRef(null)
-  const [receiptImage, setReceiptImage] = useState(null)
-  const [receiptMaking, setReceiptMaking] = useState(false)
-  const openReceipt = async () => {
-    setReceiptImage(null)
-    setReceiptOpen(true)
-    setReceiptMaking(true)
-    await new Promise((r) => setTimeout(r, 300))
-    try {
-      const canvas = receiptRef.current ? await html2canvas(receiptRef.current, { backgroundColor: '#120e1a', scale: 2 }) : null
-      setReceiptImage(canvas ? canvas.toDataURL('image/png') : null)
-    } catch (err) {
-      console.error('collection receipt failed', err)
-      setToast('Could not make the receipt — try again.')
-    } finally {
-      setReceiptMaking(false)
-    }
-  }
   const toggleOwned = (id) => {
     setOwned((prev) => {
       const next = new Set(prev)
@@ -1382,12 +1359,6 @@ export default function App() {
   const sheetPetTiers = TIERS.map((t) => ({ tier: t, list: sheetOwnedPets.filter((e) => communityTier(e.id) === t).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.list.length)
   const sheetItemSlots = ['Head', 'Neck', 'Trinket'].map((slot) => ({ slot, list: sheetOwnedItems.filter((e) => e.item_slot === slot).sort((a, b) => (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9) || a.name.localeCompare(b.name)) })).filter((g) => g.list.length)
   const sheetDate = new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' })
-  // Receipt: everything still missing, rarest first, then A–Z.
-  // collectionEntries counts the 6 Higher Forms as their own entries,
-  // so the pet total is 66 (60 + 6), matching VoidPros' 52/66 style.
-  const missingPets = collectionEntries.filter((e) => e.category === 'pet' && !owned.has(e.id)).sort((a, b) => (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9) || a.name.localeCompare(b.name))
-  const missingItems = collectionEntries.filter((e) => e.category === 'item' && !owned.has(e.id)).sort((a, b) => (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9) || a.name.localeCompare(b.name))
-  const ownedCollectionPetCount = collectionEntries.filter((e) => e.category === 'pet' && owned.has(e.id)).length
   // --- Team Builder (Dec 19, 2026) -----------------------------------
   // Team = up to 4 pets (Voidpet Dungeon teams cap at 4), each with up
   // to 4 equipped items (Head / Neck / Trinket 1 / Trinket 2). Stored on this device
@@ -2114,7 +2085,6 @@ export default function App() {
               {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
               <div className="collection-actions">
                 <button type="button" className="collection-btn" data-icon="▦" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as one image — pets and items together">Collection image ↗</button>
-                <button type="button" className="collection-btn" data-icon="≡" onClick={openReceipt} title="A receipt of everything you're still missing">Collection receipt ↗</button>
               </div>
               <h2>My <em>rankings</em></h2>
               {!user && <p className="muted">Sign in to see your rankings.</p>}
@@ -3083,54 +3053,6 @@ export default function App() {
         </div>
       )}
 
-      {receiptOpen && (
-        <div className="overlay sheet-overlay" onClick={() => setReceiptOpen(false)}>
-          <div className="modal sheet-modal collection-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="My collection receipt">
-            <button type="button" className="close sheet-close" onClick={() => setReceiptOpen(false)}>×</button>
-            <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
-            <h2>Collection <em>receipt</em></h2>
-            {receiptImage ? (
-              <div className="sheet-images">
-                <figure className="sheet-image">
-                  <img src={receiptImage} alt="My collection receipt" />
-                  <a className="primary-btn small" data-icon="↓" href={receiptImage} download="voidpets-collection-receipt.png">Save receipt image ↓</a>
-                </figure>
-              </div>
-            ) : (
-              <>
-                {receiptMaking && <p className="muted">Making your receipt…</p>}
-                <div ref={receiptRef} className="receipt-capture">
-                  <div className="receipt">
-                    <div className="receipt-brand">VOIDPETS</div>
-                    <div className="receipt-title">COLLECTION RECEIPT</div>
-                    <div className="receipt-meta">{myUsername ? `@${myUsername} · ` : ''}{sheetDate}</div>
-                    <div className="receipt-divider" />
-                    <div className="receipt-section">PETS MISSING · {missingPets.length}</div>
-                    {missingPets.length === 0 && <div className="receipt-row"><span>All pets owned!</span><span /></div>}
-                    {missingPets.map((e) => (
-                      <div className="receipt-row" key={e.id}><span>{e.name}</span><span>{e.rarity.toUpperCase()}</span></div>
-                    ))}
-                    <div className="receipt-divider" />
-                    <div className="receipt-section">ITEMS MISSING · {missingItems.length}</div>
-                    {missingItems.length === 0 && <div className="receipt-row"><span>All items owned!</span><span /></div>}
-                    {missingItems.map((e) => (
-                      <div className="receipt-row" key={e.id}><span>{e.name}</span><span>{e.rarity.toUpperCase()}</span></div>
-                    ))}
-                    <div className="receipt-divider" />
-                    <div className="receipt-row receipt-total"><span>TOTAL PETS</span><span>{ownedCollectionPetCount}/66</span></div>
-                    <div className="receipt-row receipt-total"><span>TOTAL ITEMS</span><span>{ownedItemCount}/122</span></div>
-                    <div className="receipt-foot">voidpetstierlist.com</div>
-                  </div>
-                  <div className="receipt-edge" />
-                </div>
-              </>
-            )}
-            <div className="sheet-actions">
-              <button type="button" className="text-btn" onClick={() => setReceiptOpen(false)}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
