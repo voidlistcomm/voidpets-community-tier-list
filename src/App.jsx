@@ -304,6 +304,11 @@ export default function App() {
   // guards against double-submitting the same credential.
   const googleBtnRef = useRef(null)
   const googleBusyRef = useRef(false)
+  // voteBusyRef guards against double-tapping a tier button: the first
+  // save is still in flight and the local vote list does not show it
+  // yet, so a second tap would try a second insert and trip the
+  // one-vote-per-user unique constraint.
+  const voteBusyRef = useRef(false)
   const [googleError, setGoogleError] = useState('')
   const [googleBusy, setGoogleBusy] = useState(false)
   const [toast, setToast] = useState('')
@@ -1672,16 +1677,24 @@ export default function App() {
     if (!user) { setToast('Sign in to cast a community vote.'); setAuthOpen(true); return }
     if (!hasFloor) { focusFloorInput(); return }
     if (!supabase) { dbUnavailable(); return }
-    const existing = votes.find((v) => v.entry_id === entryId && v.user_id === user.id)
-    let res
+    // Ignore rapid repeat taps on the tier buttons: the first save is
+    // still in flight, so a second tap would fire a second insert.
+    if (voteBusyRef.current) return
+    voteBusyRef.current = true
     try {
-      res = existing
-        ? await supabase.from('entry_votes').update({ tier }).eq('id', existing.id)
-        : await supabase.from('entry_votes').insert({ entry_id: entryId, user_id: user.id, tier })
-    } catch (err) { setToast('Could not save your vote: ' + (err.message || 'database unreachable')); return }
-    if (res.error) { setToast('Could not save your vote: ' + res.error.message); return }
-    await loadAll()
-    setToast('Your community vote has been saved.')
+      // Upsert on (entry_id, user_id): a repeat tap for the same entry
+      // updates the vote instead of tripping the one-vote-per-user
+      // unique constraint with a raw database error.
+      const { error } = await supabase.from('entry_votes').upsert({ entry_id: entryId, user_id: user.id, tier }, { onConflict: 'entry_id,user_id' })
+      if (error) throw error
+      await loadAll()
+      setToast('Your community vote has been saved.')
+    } catch (err) {
+      console.error('castVote failed', err)
+      setToast('Could not save your vote — please try again.')
+    } finally {
+      voteBusyRef.current = false
+    }
   }
 
   const publishNote = async () => {
@@ -2443,7 +2456,7 @@ export default function App() {
             <div className="eyebrow">FIELD NOTES</div>
             <h2>Got a <em>take?</em></h2>
             <p>If a skill works different in-game than the guide says, or a pet punches way above its tier, write it down. This guide is only as good as the players writing it.</p>
-            <button className="light-btn" onClick={() => setAuthOpen(true)}>Join the community <span>↗</span></button>
+            <button className="light-btn" onClick={() => user ? document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' }) : setAuthOpen(true)}>{user ? 'Cast your vote' : 'Join the community'} <span>↗</span></button>
           </div>
           <div className="contribute-stamp">OPEN<br />FIELD<br />NOTES<span>✳</span></div>
         </section>
@@ -2636,6 +2649,15 @@ export default function App() {
                 ))}
               </>
             )}
+            {!user && <p className="muted">Sign in to add a field note or vote.</p>}
+            <div className="vote-label">CAST YOUR TIER VOTE</div>
+            <div className="vote-buttons">
+              {TIERS.map((t) => (
+                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!user || !hasFloor} title={!user ? 'Sign in to vote' : !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
+              ))}
+            </div>
+            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>}
+            {!user && <p className="muted floor-gate-hint">Sign in to vote — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>}
             {user && hasFloor && (
               <>
                 <label className="field-label" htmlFor="description">ADD A FIELD NOTE</label>
@@ -2651,15 +2673,6 @@ export default function App() {
                 <p className="muted floor-gate-hint">Set your floor first to comment — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>
               </>
             )}
-            {!user && <p className="muted">Sign in to add a field note or vote.</p>}
-            <div className="vote-label">CAST YOUR TIER VOTE</div>
-            <div className="vote-buttons">
-              {TIERS.map((t) => (
-                <button key={t} style={{ background: TIER_COLORS[t], outline: selectedMyVote?.tier === t ? '3px solid #26372d' : 'none', outlineOffset: 1 }} onClick={() => castVote(selected.id, t)} disabled={!user || !hasFloor} title={!user ? 'Sign in to vote' : !hasFloor ? 'Set your floor first to vote' : `Vote ${t} tier`}>{t}</button>
-              ))}
-            </div>
-            {user && !hasFloor && <p className="muted floor-gate-hint">Set your floor first to vote — <button type="button" className="text-btn inline" onClick={focusFloorInput}>set it in the Account tab</button></p>}
-            {!user && <p className="muted floor-gate-hint">Sign in to vote — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>}
           </div>
         </div>
       )}
