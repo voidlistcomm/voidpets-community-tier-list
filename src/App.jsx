@@ -648,12 +648,14 @@ export default function App() {
   // Only the current section's rarity tabs are shown; the Pets / Items
   // switch (below) is what moves between the two lists.
   const tabs = section === 'pets' ? PET_TABS : ITEM_TABS_LIST
+  // Sub 1K list: only the Epic & Rare tab exists — no Legendary tab.
+  const boardTabs = listsView === 'sub1k' ? tabs.filter((t) => t.id === 'epic-rare' || t.id === 'items-epic-rare') : tabs
   const switchSection = (next) => {
     if (next === section) return
     setSection(next)
     try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     if (next === 'account') return // Account tab has no rarity tab / filters
-    setTab(next === 'pets' ? 'legendary' : 'items-legendary')
+    setTab(next === 'pets' ? (listsView === 'sub1k' ? 'epic-rare' : 'legendary') : (listsView === 'sub1k' ? 'items-epic-rare' : 'items-legendary'))
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     if (next === 'items') setClassFilter('all')
     // Search text is kept across the switch.
@@ -1298,6 +1300,9 @@ export default function App() {
         })
       : entries
     return expanded.filter((entry) => {
+    // Sub 1K list (Dec 26, 2026): epics and rares only — legendaries,
+    // Ubers and Higher Forms never show, whatever tab or filter is on.
+    if (listsView === 'sub1k' && (entry.rarity === 'Legendary' || entry.rarity === 'Uber' || entry.id.endsWith('-higher-form'))) return false
     if (ITEM_TABS.includes(tab)) {
       if (entry.category !== 'item') return false
       if (tab === 'items-legendary' && !['Legendary', 'Uber'].includes(entry.rarity)) return false
@@ -1319,7 +1324,7 @@ export default function App() {
     })
   }, [entries, tab, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, sub1kVotes, listsView, user, owned, ownedOnly])
 
-  const tierRows = TIERS.map((t) => ({ tier: t, entries: visible.filter((e) => communityTier(e.id) === t) }))
+  const tierRows = TIERS.map((t) => ({ tier: t, entries: visible.filter((e) => boardTier(e.id) === t) }))
   // Full roster for the collection picker: base entries plus the 6
   // Higher Form entries (same synthetic ids as the tier board uses).
   const collectionEntries = useMemo(() => entries.flatMap((entry) =>
@@ -1446,7 +1451,7 @@ export default function App() {
       ? (['Legendary', 'Uber'].includes(entry.rarity) ? 'items-legendary' : 'items-epic-rare')
       : (entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form') ? 'legendary' : 'epic-rare')
     setSection(nextSection)
-    setTab(nextTab)
+    setTab(listsView === 'sub1k' ? (entry.category === 'item' ? 'items-epic-rare' : 'epic-rare') : nextTab)
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     setClassFilter('all'); setOwnedOnly(false); setSearch('')
     setSelected(entry)
@@ -1910,6 +1915,14 @@ export default function App() {
   const castVote = async (entryId, tier) => {
     if (!user) { setToast('Sign in to cast a community vote.'); setAuthOpen(true); return }
     if (!supabase) { dbUnavailable(); return }
+    if (boardMode === 'sub1k') {
+      const baseId = entryId.replace(/-higher-form$/, '').replace(/-support$/, '')
+      const base = entries.find((e) => e.id === baseId)
+      if (entryId.endsWith('-higher-form') || (base && ['Legendary', 'Uber'].includes(base.rarity))) {
+        setToast('Legendaries aren’t on the Sub 1K list — epics and rares only.')
+        return
+      }
+    }
     // Ignore rapid repeat taps on the tier buttons: the first save is
     // still in flight, so a second tap would fire a second insert.
     if (voteBusyRef.current) return
@@ -2195,6 +2208,7 @@ export default function App() {
   const openLists = (view) => {
     setSelectedList(null)
     setListsView(view)
+    if (view === 'sub1k') setTab(section === 'items' ? 'items-epic-rare' : 'epic-rare')
     if (view !== 'sub1k') loadLists()
     try { window.scrollTo({ top: 0, behavior: 'smooth' }) } catch {}
   }
@@ -2848,7 +2862,7 @@ export default function App() {
           <>{listsView && listsView !== 'sub1k' ? renderListsPage() : (<>
           {listsView === 'sub1k' && (
             <div className="sub1k-banner">
-              <b>SUB 1K LIST</b> — a separate board. Votes here don&apos;t touch the main list or your rankings. Notes are shared with the main list.
+              <b>SUB 1K LIST</b> — epics and rares only. A separate board: votes here don&apos;t touch the main list or your rankings. Notes are shared with the main list.
               <button type="button" className="text-btn inline" onClick={backToBoard}>Back to the main list</button>
             </div>
           )}
@@ -2899,7 +2913,7 @@ export default function App() {
           )}
 
           <div className="tabs">
-            {tabs.map((t) => (
+            {boardTabs.map((t) => (
               <button key={t.id} className={tab === t.id && !classView ? 'active' : ''} onClick={() => { setTab(t.id); setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all'); setClassFilter('all') }}>
                 <span>{t.label}</span>
               </button>
