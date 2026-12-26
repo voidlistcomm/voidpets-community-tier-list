@@ -178,7 +178,15 @@ CREATE POLICY "page_views_no_moderator" ON public.page_views
 REVOKE INSERT, UPDATE ON public.profiles FROM authenticated;
 GRANT INSERT (id, username, display_name, floor, avatar_url, floor_layout, created_at, updated_at)
   ON public.profiles TO authenticated;
-GRANT UPDATE (username, display_name, floor, avatar_url, floor_layout, updated_at)
+-- id IS in the UPDATE list on purpose: PostgREST's upsert SETs every
+-- payload column on conflict, including "id" itself, so an upsert on
+-- an existing row fails with 42501 "permission denied for table
+-- profiles" without UPDATE(id) (found Dec 26, 2026: the username save
+-- broke right after this migration). It is safe: the RLS UPDATE
+-- policies still require WITH CHECK (auth.uid() = id), so a user can
+-- only ever "update" id to their own id — a no-op. is_admin and
+-- is_moderator stay ungranted.
+GRANT UPDATE (id, username, display_name, floor, avatar_url, floor_layout, updated_at)
   ON public.profiles TO authenticated;
 
 -- 8. Promote / demote a moderator (admin-only RPC) ------------------------
