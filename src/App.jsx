@@ -408,6 +408,22 @@ export default function App() {
   const ownedHfCount = HIGHER_FORM_SLUGS.filter((slug) => owned.has(`${slug}-higher-form`)).length
   const ownedTotal = owned.size
   const [votes, setVotes] = useState([])
+  // Community lists + Sub 1K board (Dec 26, 2026). listsView: null (main
+  // board) | 'new' | 'top' | 'floor' (published-list feeds) | 'sub1k'
+  // (main board with sub1k_votes as its vote source).
+  const [sub1kVotes, setSub1kVotes] = useState([])
+  const [listsView, setListsView] = useState(null)
+  const [userLists, setUserLists] = useState([])
+  const [listLikes, setListLikes] = useState([])
+  const [listComments, setListComments] = useState([])
+  const [listProfiles, setListProfiles] = useState({}) // userId -> { username, display_name, floor }
+  const [listsLoading, setListsLoading] = useState(false)
+  const [listsLoaded, setListsLoaded] = useState(false)
+  const [selectedList, setSelectedList] = useState(null) // user_lists row in detail view
+  const [listCommentText, setListCommentText] = useState('')
+  const [myListPublished, setMyListPublished] = useState(false)
+  const [listBusy, setListBusy] = useState(false)
+  const listCardTimerRef = useRef(null)
   const [descriptions, setDescriptions] = useState([])
   // Comment likes: one row per (comment, user) in public.comment_likes.
   // likesAvailable is false until that migration has been run — the Like
@@ -647,6 +663,7 @@ export default function App() {
   // tapped while already on that section: first rarity tab, every
   // filter back to "all", owned-only off.
   const goToSectionAll = (next) => {
+    setListsView(null); setSelectedList(null)
     setSection(next)
     try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     setTab(next === 'pets' ? 'legendary' : 'items-legendary')
@@ -1148,10 +1165,11 @@ export default function App() {
       setLoading(false)
       return
     }
-    const [votesSettled, descsSettled, likesSettled] = await Promise.allSettled([
+    const [votesSettled, descsSettled, likesSettled, sub1kSettled] = await Promise.allSettled([
       timedQuery(supabase.from('entry_votes').select('*'), 'Votes'),
       timedQuery(supabase.from('entry_descriptions').select('*').order('created_at', { ascending: false }), 'Descriptions'),
       timedQuery(supabase.from('comment_likes').select('*'), 'Likes'),
+      timedQuery(supabase.from('sub1k_votes').select('*'), 'Sub1K votes'),
     ])
     const votesRes = votesSettled.status === 'fulfilled' ? votesSettled.value : { error: votesSettled.reason }
     const descsRes = descsSettled.status === 'fulfilled' ? descsSettled.value : { error: descsSettled.reason }
@@ -1165,6 +1183,9 @@ export default function App() {
     // disable the buttons; notes keep their newest-first order.
     if (likesRes.error) { setLikesAvailable(false); setCommentLikes([]) }
     else if (likesRes.data) { setLikesAvailable(true); setCommentLikes(likesRes.data) }
+    // Sub 1K votes failing (table not created yet) is not fatal: the
+    // Sub 1K board just shows the base tiers until the table exists.
+    if (sub1kSettled.status === 'fulfilled' && !sub1kSettled.value.error && sub1kSettled.value.data) setSub1kVotes(sub1kSettled.value.data)
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
@@ -1188,16 +1209,21 @@ export default function App() {
     return () => { cancelled = true }
   }, [descriptions])
 
-  const voteCount = (entryId) => votes.filter((v) => v.entry_id === entryId).length
-  const myVote = (entryId) => votes.find((v) => v.entry_id === entryId && user && v.user_id === user.id)
+  // Which votes the board runs on: the main list, or the Sub 1K list
+  // when that view is open. My Rankings and the Collection sheet always
+  // use the main `votes` — pass them explicitly at those call sites.
+  const boardMode = listsView === 'sub1k' ? 'sub1k' : 'main'
+  const boardVotes = boardMode === 'sub1k' ? sub1kVotes : votes
+  const voteCount = (entryId, vs = boardVotes) => vs.filter((v) => v.entry_id === entryId).length
+  const myVote = (entryId, vs = boardVotes) => vs.find((v) => v.entry_id === entryId && user && v.user_id === user.id)
   // How the community leans against my vote: how many voted a higher tier
   // than mine, how many a lower one. Same-tier votes agree — no counter.
-  const voteLean = (entryId) => {
-    const mine = myVote(entryId)
+  const voteLean = (entryId, vs = boardVotes) => {
+    const mine = myVote(entryId, vs)
     if (!mine) return { higher: 0, lower: 0 }
     const myRank = TIERS.indexOf(mine.tier)
     let higher = 0, lower = 0
-    for (const v of votes) {
+    for (const v of vs) {
       if (v.entry_id !== entryId || v.user_id === mine.user_id) continue
       const r = TIERS.indexOf(v.tier)
       if (r >= 0 && r < myRank) higher++
@@ -1205,8 +1231,8 @@ export default function App() {
     }
     return { higher, lower }
   }
-  const communityTier = (entryId) => {
-    const list = votes.filter((v) => v.entry_id === entryId)
+  const communityTier = (entryId, vs = votes) => {
+    const list = vs.filter((v) => v.entry_id === entryId)
     if (!list.length) {
       // No community votes yet: fall back to the base tier from the user's
       // tier-list screenshots (catalogue.json `base_tier`, SS-D only), else B.
@@ -1221,6 +1247,9 @@ export default function App() {
     ranked.sort((a, b) => b.count - a.count || TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier))
     return ranked[0].tier
   }
+  // Board tier: communityTier over the board's current vote source
+  // (main list, or the Sub 1K votes on the Sub 1K board).
+  const boardTier = (entryId) => communityTier(entryId, boardVotes)
   const hasHigherForm = (entry) =>
     entry.has_higher_form === true || HIGHER_FORM_SLUGS.includes(entry.id)
 
@@ -1287,9 +1316,9 @@ export default function App() {
     else if (tab === 'legendary' && !(entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form'))) return false
     else if (tab === 'epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
     if (ownedOnly && !owned.has(entry.id)) return false
-    return tierFilter === 'all' || communityTier(entry.id) === tierFilter
+    return tierFilter === 'all' || boardTier(entry.id) === tierFilter
     })
-  }, [entries, tab, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, user, owned, ownedOnly])
+  }, [entries, tab, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, sub1kVotes, listsView, user, owned, ownedOnly])
 
   const tierRows = TIERS.map((t) => ({ tier: t, entries: visible.filter((e) => communityTier(e.id) === t) }))
   // Full roster for the collection picker: base entries plus the 6
@@ -1355,10 +1384,10 @@ export default function App() {
   // healer that is C-tier as support shows as B. Only when the support
   // form has votes; otherwise the base tier stands on its own.
   const jumpTier = (entry) => {
-    if (entry.category !== 'pet' || !hasSupportForm(entry)) return communityTier(entry.id)
+    if (entry.category !== 'pet' || !hasSupportForm(entry)) return boardTier(entry.id)
     const supportId = `${entry.id}-support`
-    if (!voteCount(supportId)) return communityTier(entry.id)
-    const avg = (TIERS.indexOf(communityTier(entry.id)) + TIERS.indexOf(communityTier(supportId))) / 2
+    if (!voteCount(supportId)) return boardTier(entry.id)
+    const avg = (TIERS.indexOf(boardTier(entry.id)) + TIERS.indexOf(boardTier(supportId))) / 2
     return TIERS[Math.round(avg)]
   }
   const jumpResults = useMemo(() => {
@@ -1849,10 +1878,11 @@ export default function App() {
       // Upsert on (entry_id, user_id): a repeat tap for the same entry
       // updates the vote instead of tripping the one-vote-per-user
       // unique constraint with a raw database error.
-      const { error } = await supabase.from('entry_votes').upsert({ entry_id: entryId, user_id: user.id, tier }, { onConflict: 'entry_id,user_id' })
+      const voteTable = boardMode === 'sub1k' ? 'sub1k_votes' : 'entry_votes'
+      const { error } = await supabase.from(voteTable).upsert({ entry_id: entryId, user_id: user.id, tier }, { onConflict: 'entry_id,user_id' })
       if (error) throw error
       await loadAll()
-      setToast('Your community vote has been saved.')
+      setToast(boardMode === 'sub1k' ? 'Your Sub 1K vote has been saved.' : 'Your community vote has been saved.')
     } catch (err) {
       console.error('castVote failed', err)
       setToast('Could not save your vote — please try again.')
@@ -2000,6 +2030,246 @@ export default function App() {
   const selectedMyVote = selected ? myVote(selected.id) : null
   const selectedLean = selected ? voteLean(selected.id) : { higher: 0, lower: 0 }
 
+  // --- Community lists (Dec 26, 2026) --------------------------------
+  // A published list is a live view of its author's main-board votes
+  // (entry_votes); publishing just creates the user_lists row. Likes and
+  // comments live in list_likes / list_comments. The Sub 1K board is the
+  // main board with sub1k_votes as its vote source (see boardVotes).
+  const loadLists = async () => {
+    if (!supabase) return
+    setListsLoading(true)
+    try {
+      const [listsRes, likesRes, commentsRes] = await Promise.allSettled([
+        supabase.from('user_lists').select('*').order('created_at', { ascending: false }),
+        supabase.from('list_likes').select('*'),
+        supabase.from('list_comments').select('*').order('created_at', { ascending: true }),
+      ])
+      const lists = listsRes.status === 'fulfilled' && !listsRes.value.error ? listsRes.value.data || [] : []
+      const likes = likesRes.status === 'fulfilled' && !likesRes.value.error ? likesRes.value.data || [] : []
+      const comments = commentsRes.status === 'fulfilled' && !commentsRes.value.error ? commentsRes.value.data || [] : []
+      setUserLists(lists); setListLikes(likes); setListComments(comments)
+      const ids = [...new Set(lists.map((l) => l.user_id))]
+      if (ids.length) {
+        const { data: profs } = await supabase.from('profiles').select('id,username,display_name,floor').in('id', ids)
+        const map = {}
+        ;(profs || []).forEach((pr) => { map[pr.id] = { username: pr.username || null, display_name: pr.display_name || null, floor: pr.floor ?? null } })
+        setListProfiles(map)
+      }
+      setListsLoaded(true)
+    } catch { /* feed shows its empty state */ }
+    setListsLoading(false)
+  }
+  const loadMyList = async () => {
+    if (!supabase || !user) { setMyListPublished(false); return }
+    try {
+      const { data } = await supabase.from('user_lists').select('id').eq('user_id', user.id).maybeSingle()
+      setMyListPublished(!!data)
+    } catch { setMyListPublished(false) }
+  }
+  const publishList = async () => {
+    if (!user || !myRankings.length) return
+    if (!supabase) { dbUnavailable(); return }
+    setListBusy(true)
+    const { error } = await supabase.from('user_lists').upsert({ user_id: user.id, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    setListBusy(false)
+    if (error) { setToast('Could not publish your list — try again.'); return }
+    setMyListPublished(true)
+    setToast('Your list is published — it shows on the New lists page.')
+    loadLists()
+  }
+  const unpublishList = async () => {
+    if (!user || !supabase) return
+    setListBusy(true)
+    const { error } = await supabase.from('user_lists').delete().eq('user_id', user.id)
+    setListBusy(false)
+    if (error) { setToast('Could not unpublish — try again.'); return }
+    setMyListPublished(false)
+    setSelectedList(null)
+    setToast('Your list is unpublished.')
+    loadLists()
+  }
+  const toggleListLike = async (listId) => {
+    if (!user) { setToast('Sign in to like a list.'); setAuthOpen(true); return }
+    if (!supabase) { dbUnavailable(); return }
+    const mine = listLikes.find((l) => l.list_id === listId && l.user_id === user.id)
+    if (mine) {
+      setListLikes((prev) => prev.filter((l) => l.id !== mine.id))
+      const { error } = await supabase.from('list_likes').delete().eq('id', mine.id)
+      if (error) { setListLikes((prev) => [...prev, mine]); setToast('Could not remove the like — try again.') }
+    } else {
+      const row = { id: `tmp-${Date.now()}`, list_id: listId, user_id: user.id, created_at: new Date().toISOString() }
+      setListLikes((prev) => [...prev, row])
+      const { data, error } = await supabase.from('list_likes').insert({ list_id: listId, user_id: user.id }).select('id').single()
+      if (error || !data) { setListLikes((prev) => prev.filter((l) => l.id !== row.id)); setToast('Could not like the list — try again.') }
+      else setListLikes((prev) => prev.map((l) => (l.id === row.id ? { ...l, id: data.id } : l)))
+    }
+  }
+  const postListComment = async (listId) => {
+    if (!user) { setAuthOpen(true); return }
+    if (!listCommentText.trim() || !supabase) return
+    const { data, error } = await supabase.from('list_comments').insert({ list_id: listId, user_id: user.id, body: listCommentText.trim() }).select('*').single()
+    if (error || !data) { setToast('Could not post the comment — try again.'); return }
+    setListComments((prev) => [...prev, data])
+    setListCommentText('')
+  }
+  const listMeta = (l) => {
+    const pr = listProfiles[l.user_id]
+    return {
+      name: pr ? (pr.display_name || pr.username) : null,
+      floor: pr ? pr.floor : null,
+      likes: listLikes.filter((x) => x.list_id === l.id).length,
+      comments: listComments.filter((x) => x.list_id === l.id).length,
+      likedByMe: user ? listLikes.some((x) => x.list_id === l.id && x.user_id === user.id) : false,
+    }
+  }
+  const listRankings = (l) => {
+    if (!l) return []
+    return votes.filter((v) => v.user_id === l.user_id)
+      .map((v) => ({ entry: collectionEntries.find((e) => e.id === v.entry_id), tier: v.tier }))
+      .filter((x) => x.entry)
+      .sort((a, b) => a.entry.name.localeCompare(b.entry.name))
+  }
+  const listRankingGroups = (l) => TIERS.map((t) => ({ tier: t, list: listRankings(l).filter((r) => r.tier === t) })).filter((g) => g.list.length)
+  const topEntryForList = (l) => {
+    const withEntry = votes.filter((v) => v.user_id === l.user_id)
+      .map((v) => ({ entry: collectionEntries.find((e) => e.id === v.entry_id), tier: v.tier }))
+      .filter((x) => x.entry)
+    withEntry.sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || (a.entry.category === 'pet' ? 0 : 1) - (b.entry.category === 'pet' ? 0 : 1) || a.entry.name.localeCompare(b.entry.name))
+    return withEntry[0] ? withEntry[0].entry : null
+  }
+  const sortedLists = useMemo(() => {
+    if (!listsView || listsView === 'sub1k') return []
+    const withMeta = userLists.map((l) => {
+      const pr = listProfiles[l.user_id]
+      return { ...l, meta: {
+        name: pr ? (pr.display_name || pr.username) : null,
+        floor: pr ? pr.floor : null,
+        likes: listLikes.filter((x) => x.list_id === l.id).length,
+        comments: listComments.filter((x) => x.list_id === l.id).length,
+      } }
+    })
+    if (listsView === 'top') return [...withMeta].sort((a, b) => b.meta.likes - a.meta.likes || new Date(b.created_at || 0) - new Date(a.created_at || 0))
+    if (listsView === 'floor') return [...withMeta].sort((a, b) => (b.meta.floor ?? -1) - (a.meta.floor ?? -1) || new Date(b.created_at || 0) - new Date(a.created_at || 0))
+    return withMeta
+  }, [userLists, listLikes, listComments, listProfiles, listsView])
+  const openLists = (view) => {
+    setSelectedList(null)
+    setListsView(view)
+    if (view !== 'sub1k') loadLists()
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }) } catch {}
+  }
+  const backToBoard = () => { setListsView(null); setSelectedList(null) }
+  // Single click opens a list (after a short delay); a fast second
+  // click is a double-click, which likes instead and cancels the open.
+  const onListCardClick = (l) => {
+    if (listCardTimerRef.current) {
+      clearTimeout(listCardTimerRef.current); listCardTimerRef.current = null
+      toggleListLike(l.id)
+      return
+    }
+    listCardTimerRef.current = setTimeout(() => { listCardTimerRef.current = null; setSelectedList(l) }, 250)
+  }
+  useEffect(() => { if (listsView && listsView !== 'sub1k') loadLists() }, [listsView])
+  useEffect(() => { loadMyList() }, [user])
+
+  const renderListsPage = () => {
+    const tabs = (
+      <div className="section-switch lists-tabs" role="group" aria-label="Community lists">
+        <button type="button" className={listsView === 'new' ? 'active' : ''} aria-pressed={listsView === 'new'} onClick={() => openLists('new')}><span>New lists</span></button>
+        <button type="button" className={listsView === 'top' ? 'active' : ''} aria-pressed={listsView === 'top'} onClick={() => openLists('top')}><span>Top rated</span></button>
+        <button type="button" className={listsView === 'floor' ? 'active' : ''} aria-pressed={listsView === 'floor'} onClick={() => openLists('floor')}><span>Highest floor</span></button>
+        <button type="button" className={listsView === 'sub1k' ? 'active' : ''} aria-pressed={listsView === 'sub1k'} onClick={() => openLists('sub1k')}><span>Sub 1K</span></button>
+      </div>
+    )
+    if (selectedList) {
+      const meta = listMeta(selectedList)
+      const groups = listRankingGroups(selectedList)
+      const comments = listComments.filter((c) => c.list_id === selectedList.id)
+      return (
+        <section className="lists-page" id="lists">
+          <button type="button" className="text-btn" onClick={() => setSelectedList(null)}>← All lists</button>
+          {tabs}
+          <h2>{meta.name || 'A player'}&apos;s <em>list</em>{meta.floor != null && <span className="floor-badge">Floor {meta.floor}</span>}</h2>
+          <p className="muted">{listRankings(selectedList).length} ranked · ♥ {meta.likes}{selectedList.created_at ? ` · ${fmtDate(selectedList.created_at)}` : ''}</p>
+          <button type="button" className={`like-btn${meta.likedByMe ? ' liked' : ''}`} onClick={() => toggleListLike(selectedList.id)} disabled={!user} title={!user ? 'Sign in to like this list' : meta.likedByMe ? 'Unlike this list' : 'Like this list'}>
+            {meta.likedByMe ? '♥' : '♡'} {meta.likes}
+          </button>
+          {groups.length === 0 && <p className="muted">This player hasn&apos;t ranked anything yet.</p>}
+          <div className="tier-board my-rankings-board">
+            {groups.map((g) => (
+              <div className="tier-row" key={g.tier}>
+                <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
+                <div className="tier-content">
+                  {g.list.map(({ entry }) => (
+                    <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={entry.name}>
+                      {entry.image_url
+                        ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                        : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="field-label">COMMENTS ON THIS LIST</div>
+          {comments.length === 0 && <p className="muted">No comments yet — say what you think of this list.</p>}
+          {comments.map((c) => {
+            const pr = listProfiles[c.user_id]
+            const name = pr ? (pr.display_name || pr.username) : null
+            return (
+              <div key={c.id} className="note-card">
+                <p className="muted">{c.body}</p>
+                <p className="note-meta">by {name || <>contributor {shortId(c.user_id)}</>}{pr && pr.floor != null && <span className="floor-badge">Floor {pr.floor}</span>}{c.created_at ? ` · ${fmtDate(c.created_at)}` : ''}</p>
+              </div>
+            )
+          })}
+          {user ? (
+            <div className="list-comment-form">
+              <textarea value={listCommentText} onChange={(e) => setListCommentText(e.target.value)} placeholder="Comment on this list..." aria-label="Comment on this list" />
+              <button type="button" className="primary-btn" onClick={() => postListComment(selectedList.id)} disabled={!listCommentText.trim()}>Post comment</button>
+            </div>
+          ) : (
+            <p className="muted">Sign in to comment on this list — <button type="button" className="text-btn inline" onClick={() => setAuthOpen(true)}>sign in</button></p>
+          )}
+        </section>
+      )
+    }
+    const titles = {
+      new: ['New lists', 'Freshly published rankings from the community — newest first.'],
+      top: ['Top rated lists', 'The lists players liked the most.'],
+      floor: ['Highest floor', 'Lists from the players who climbed the furthest.'],
+    }
+    const [title, sub] = titles[listsView] || titles.new
+    return (
+      <section className="lists-page" id="lists">
+        <button type="button" className="text-btn" onClick={backToBoard}>← Back to the tier list</button>
+        {tabs}
+        <div className="eyebrow">COMMUNITY LISTS</div>
+        <h2>{title}</h2>
+        <p className="muted">{sub}</p>
+        {listsLoading && !listsLoaded && <p className="muted">Loading lists…</p>}
+        {!listsLoading && sortedLists.length === 0 && <p className="muted">No lists published yet — publish yours from My rankings in the Account tab.</p>}
+        <div className="lists-grid">
+          {sortedLists.map((l) => {
+            const meta = listMeta(l)
+            const top = topEntryForList(l)
+            return (
+              <button key={l.id} type="button" className="list-card" onClick={() => onListCardClick(l)} title={`${meta.name || 'A player'}'s list — click to open, double-click to like`}>
+                {top && top.image_url
+                  ? <img className="list-card-icon" src={top.image_url} alt={top.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  : <span className="list-card-icon fallback">✿</span>}
+                <span className="list-card-name">{meta.name || 'A player'}</span>
+                {meta.floor != null && <span className="floor-badge">Floor {meta.floor}</span>}
+                <span className="list-card-meta">♥ {meta.likes} · ✉ {meta.comments}{l.created_at ? ` · ${fmtDate(l.created_at)}` : ''}</span>
+                <span className="list-card-top">{top ? `Top pick: ${top.name}` : 'No rankings yet'}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+    )
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -2080,13 +2350,18 @@ export default function App() {
               {user && myRankings.length > 0 && (
                 <>
                   <p className="muted">{myRankings.length} ranking{myRankings.length === 1 ? '' : 's'} · {myCommentLikes} like{myCommentLikes === 1 ? '' : 's'} on your comments. A green + means someone ranked it higher than you, a red − means lower.</p>
+                  {myListPublished ? (
+                    <p className="muted">Your list is published ✓ — it shows on the New lists page. <button type="button" className="text-btn inline" onClick={unpublishList} disabled={listBusy}>Unpublish</button></p>
+                  ) : (
+                    <p><button type="button" className="primary-btn" onClick={publishList} disabled={listBusy}>{listBusy ? 'Publishing…' : 'Publish my list ↗'}</button></p>
+                  )}
                   <div className="tier-board my-rankings-board">
                     {myRankingGroups.map((g) => (
                       <div className="tier-row" key={g.tier}>
                         <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
                         <div className="tier-content">
                           {g.list.map(({ entry, tier }) => {
-                            const lean = voteLean(entry.id)
+                            const lean = voteLean(entry.id, votes)
                             return (
                               <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
                                 {entry.image_url
@@ -2505,7 +2780,13 @@ export default function App() {
               </form>
             </section>
           ) : (
-          <>
+          <>{listsView && listsView !== 'sub1k' ? renderListsPage() : (<>
+          {listsView === 'sub1k' && (
+            <div className="sub1k-banner">
+              <b>SUB 1K LIST</b> — a separate board. Votes here don&apos;t touch the main list or your rankings. Notes are shared with the main list.
+              <button type="button" className="text-btn inline" onClick={backToBoard}>Back to the main list</button>
+            </div>
+          )}
           {section === 'pets' && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
               {['tank', 'support', 'healer', 'attacker'].map((c) => (
@@ -2584,7 +2865,9 @@ export default function App() {
             ))}
           </div>
           <p className="board-footnote">
-            Tier placement is the community vote, plain and simple — most votes wins. Change your vote whenever you like.
+            {listsView === 'sub1k'
+              ? 'Sub 1K placement is the Sub 1K vote, plain and simple — most votes wins. These votes never touch the main list.'
+              : 'Tier placement is the community vote, plain and simple — most votes wins. Change your vote whenever you like.'}
           </p>
           <div className="jump-search">
             <div className="eyebrow">FIND A PET OR ITEM</div>
@@ -2603,6 +2886,13 @@ export default function App() {
             )}
             <p className="muted">Searches every item, pet or type.</p>
           </div>
+          <div className="lists-nav" role="group" aria-label="Community lists">
+            <button type="button" onClick={() => openLists('new')}>New lists</button>
+            <button type="button" onClick={() => openLists('top')}>Top rated</button>
+            <button type="button" onClick={() => openLists('floor')}>Highest floor</button>
+            <button type="button" className={listsView === 'sub1k' ? 'active' : ''} aria-pressed={listsView === 'sub1k'} onClick={() => openLists('sub1k')}>Sub 1K</button>
+          </div>
+          </>)}
           </>
           )}
         </section>
@@ -2833,7 +3123,7 @@ export default function App() {
                     ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                     : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
                   <span>{entry.name}</span>
-                  <small>{entry.rarity}{entry.role ? ` · ${entry.role}` : ''}{entry.item_slot ? ` · ${entry.item_slot}` : ''} · Tier {communityTier(entry.id)}</small>
+                  <small>{entry.rarity}{entry.role ? ` · ${entry.role}` : ''}{entry.item_slot ? ` · ${entry.item_slot}` : ''} · Tier {boardTier(entry.id)}</small>
                   {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
                 </button>
               )
@@ -2982,7 +3272,7 @@ export default function App() {
               </>
             )}
             <div className="modal-rule" />
-            <p className="muted">Community votes: <b>{voteCount(selected.id)}</b> · Community tier: <b>{communityTier(selected.id)}</b>
+            <p className="muted">Community votes: <b>{voteCount(selected.id)}</b> · Community tier: <b>{boardTier(selected.id)}</b>
               {selectedMyVote && <> · Your vote: <b>{selectedMyVote.tier}</b>{selectedLean.higher > 0 && <> · <b>+{selectedLean.higher}</b> higher</>}{selectedLean.lower > 0 && <> · <b>−{selectedLean.lower}</b> lower</>}</>}
             </p>
           </div>

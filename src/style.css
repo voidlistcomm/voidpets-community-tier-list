@@ -544,3 +544,23 @@ footer a:hover{color:var(--gold)}
 
 /* Candy Pop (Dec 25, 2026 — scheme #20): big soft corners. */
 .entry-chip,.sheet-tile{border-radius:12px}
+
+/* Community lists (Dec 26, 2026): New / Top rated / Highest floor feeds
+   + Sub 1K board. Four options sit under the jump search on the board. */
+.lists-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.lists-nav button{border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:800 11px var(--font-body);letter-spacing:.05em;padding:8px 12px;border-radius:8px;cursor:pointer}
+.lists-nav button.active{background:var(--gold);color:#1c1300}
+.lists-page{padding:10px 0 30px}
+.lists-page h2{margin:10px 0 4px}
+.lists-tabs{margin:10px 0 16px}
+.lists-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.list-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;color:var(--ink)}
+.list-card-icon{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#17102a}
+.list-card-icon.fallback{display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--ink-dim)}
+.list-card-name{font-weight:800;font-size:14px}
+.list-card-meta{font-size:11px;color:var(--ink-dim);font-weight:700}
+.list-card-top{font-size:11px;color:var(--ink-dim)}
+.sub1k-banner{background:var(--gold);color:#1c1300;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;margin:0 0 16px}
+.sub1k-banner .text-btn{color:#1c1300;text-decoration:underline}
+.list-comment-form{margin-top:12px}
+.list-comment-form textarea{width:100%;min-height:64px}
