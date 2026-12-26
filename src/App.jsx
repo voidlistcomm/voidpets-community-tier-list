@@ -3138,7 +3138,6 @@ export default function App() {
             </section>
           ) : section === 'team' ? (
           <section className="team-builder" id="team-builder">
-            <button type="button" className="text-btn" onClick={() => goToSectionAll('pets')}>← Back to the tier list</button>
           <div className="section-heading">
             <div>
               <div className="eyebrow">02 / TEAM BUILDER</div>
