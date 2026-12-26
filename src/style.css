@@ -548,8 +548,6 @@ footer a:hover{color:var(--gold)}
 /* Community lists (Dec 26, 2026): New / Top rated / Highest floor feeds
    + Sub 1K board. Four options sit under the jump search on the board. */
 .lists-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
-.lists-nav button{border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:800 11px var(--font-body);letter-spacing:.05em;padding:8px 12px;border-radius:8px;cursor:pointer}
-.lists-nav button.active{background:var(--gold);color:#1c1300}
 .lists-page{padding:10px 0 30px}
 .lists-page h2{margin:10px 0 4px}
 .lists-tabs{margin:10px 0 16px}

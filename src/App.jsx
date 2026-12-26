@@ -3027,11 +3027,11 @@ export default function App() {
             )}
             <p className="muted">Searches every item, pet or type.</p>
           </div>
-          <div className="lists-nav" role="group" aria-label="Community lists">
-            <button type="button" onClick={() => openLists('new')}>New lists</button>
-            <button type="button" onClick={() => openLists('top')}>Top rated</button>
-            <button type="button" onClick={() => openLists('floor')}>Highest floor</button>
-            <button type="button" className={listsView === 'sub1k' ? 'active' : ''} aria-pressed={listsView === 'sub1k'} onClick={() => openLists('sub1k')}>Sub 1K</button>
+          <div className="section-switch lists-nav" role="group" aria-label="Community lists">
+            <button type="button" onClick={() => openLists('new')}><span>New lists</span></button>
+            <button type="button" onClick={() => openLists('top')}><span>Top rated</span></button>
+            <button type="button" onClick={() => openLists('floor')}><span>Highest floor</span></button>
+            <button type="button" className={listsView === 'sub1k' ? 'active' : ''} aria-pressed={listsView === 'sub1k'} onClick={() => openLists('sub1k')}><span>Sub 1K</span></button>
           </div>
           </>)}
           </>
