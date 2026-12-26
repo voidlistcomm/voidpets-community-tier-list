@@ -687,6 +687,7 @@ export default function App() {
   }
   // Jump to the Account tab (username / collection live there).
   const goToAccount = () => {
+    setListsView(null); setSelectedList(null)
     setSection('account')
     try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
@@ -2485,7 +2486,7 @@ export default function App() {
 
       <main>
         <section className="tier-section" id="tier-list">
-          {listsView === 'sub1k' && listsNav}
+          {listsView === 'sub1k' && (section === 'pets' || section === 'items') && listsNav}
           {section !== 'bug' && !listsView && (
           <div className="section-heading">
             {section === 'account' ? (
