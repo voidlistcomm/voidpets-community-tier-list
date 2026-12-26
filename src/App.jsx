@@ -658,7 +658,9 @@ export default function App() {
     setTab(next === 'pets' ? (listsView === 'sub1k' ? 'epic-rare' : 'legendary') : (listsView === 'sub1k' ? 'items-epic-rare' : 'items-legendary'))
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     if (next === 'items') setClassFilter('all')
-    // Search text is kept across the switch.
+    // Like the old switch: land on the full list (search cleared,
+    // owned-only off) — but keep the Sub 1K board when on it.
+    setOwnedOnly(false); setSearch('')
   }
   // The Pets / Items buttons always land on the full list, even when
   // tapped while already on that section: first rarity tab, every
@@ -2372,7 +2374,7 @@ export default function App() {
               className={section === 'pets' ? 'active' : ''}
              
               aria-pressed={section === 'pets'}
-              onClick={() => goToSectionAll('pets')}
+              onClick={() => switchSection('pets')}
             >
               <span>Pets</span>
             </button>
@@ -2381,7 +2383,7 @@ export default function App() {
               className={section === 'items' ? 'active' : ''}
              
               aria-pressed={section === 'items'}
-              onClick={() => goToSectionAll('items')}
+              onClick={() => switchSection('items')}
             >
               <span>Items</span>
             </button>
