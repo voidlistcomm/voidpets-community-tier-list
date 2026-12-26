@@ -59,6 +59,8 @@ export const mergeActivity = ({ votes = [], comments = [], likes = [], reports =
     items.push({
       key: `vote-${v.id}`,
       kind: 'vote',
+      who,
+      tier: v.tier || '?',
       at: new Date(v.created_at).getTime(),
       title: `${who} voted ${v.tier || '?'} on ${entryDisplayName(v.entry_id, entryMap)}`,
       detail: '',
@@ -70,6 +72,7 @@ export const mergeActivity = ({ votes = [], comments = [], likes = [], reports =
     items.push({
       key: `comment-${c.id}`,
       kind: 'comment',
+      who,
       at: new Date(c.created_at).getTime(),
       title: `${who} commented on ${entryDisplayName(c.entry_id, entryMap)}`,
       detail: trunc(c.body),
@@ -85,6 +88,7 @@ export const mergeActivity = ({ votes = [], comments = [], likes = [], reports =
     items.push({
       key: `like-${l.id}`,
       kind: 'like',
+      who,
       at: new Date(l.created_at).getTime(),
       title: `${who} liked a note on ${onWhat}`,
       detail: '',
@@ -95,6 +99,7 @@ export const mergeActivity = ({ votes = [], comments = [], likes = [], reports =
     items.push({
       key: `report-${r.id}`,
       kind: 'report',
+      who: null,
       at: new Date(r.created_at).getTime(),
       title: `Bug report${r.page ? ` on ${r.page}` : ''}`,
       detail: trunc(r.message),
@@ -106,6 +111,7 @@ export const mergeActivity = ({ votes = [], comments = [], likes = [], reports =
     items.push({
       key: `account-${a.id}`,
       kind: 'account',
+      who: name || null,
       at: new Date(a.created_at).getTime(),
       title: name ? `${name} joined` : 'A new account joined',
       detail: '',
@@ -113,6 +119,24 @@ export const mergeActivity = ({ votes = [], comments = [], likes = [], reports =
   })
   items.sort((a, b) => (b.at || 0) - (a.at || 0))
   return items.slice(0, 30)
+}
+
+// Compress a newest-first feed: consecutive items with the same kind
+// and actor collapse into one group (tier counts kept for votes).
+// Non-consecutive repeats stay separate, so time order is preserved.
+export const compressActivity = (items) => {
+  const groups = []
+  for (const it of items || []) {
+    const last = groups[groups.length - 1]
+    if (last && last.kind === it.kind && (last.who || null) === (it.who || null)) {
+      last.items.push(it)
+      if (it.tier) last.tiers[it.tier] = (last.tiers[it.tier] || 0) + 1
+      last.at = Math.max(last.at || 0, it.at || 0)
+    } else {
+      groups.push({ key: `g-${it.key}`, kind: it.kind, who: it.who || null, at: it.at || 0, items: [it], tiers: it.tier ? { [it.tier]: 1 } : {} })
+    }
+  }
+  return groups
 }
 
 // --- Per-account drill-down (Dec 19, 2026) --------------------------

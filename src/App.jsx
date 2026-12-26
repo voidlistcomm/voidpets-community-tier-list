@@ -6,7 +6,7 @@ import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap 
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
-import { getOrCreateSessionId, mergeActivity, aggregateVisits, mergeUserActivity, matchReportsByEmail } from './lib/admin-dashboard'
+import { getOrCreateSessionId, mergeActivity, aggregateVisits, mergeUserActivity, matchReportsByEmail, compressActivity } from './lib/admin-dashboard'
 import catalogue from './data/catalogue.json'
 
 // Team Builder hidden Dec 21, 2026 at Allen's request until the item
@@ -518,6 +518,7 @@ export default function App() {
   const [adminLoaded, setAdminLoaded] = useState(false)
   const [adminCounts, setAdminCounts] = useState(null) // { accounts, votes, comments, likes, openReports, viewsToday, views7, viewsAll, uniqueToday, unique7 }
   const [adminActivity, setAdminActivity] = useState([])
+  const [adminCompressActivity, setAdminCompressActivity] = useState(false) // collapse runs from one person into one line
   const [adminVisits, setAdminVisits] = useState([]) // [{ date, label, views, unique }] last 14 days
   const [adminVisitsLive, setAdminVisitsLive] = useState(false) // page_views table exists yet?
   const [adminReports, setAdminReports] = useState([]) // bug_reports rows, newest first
@@ -1134,6 +1135,24 @@ export default function App() {
       },
       reportsNote,
     })
+  }
+
+  // Compressed activity titles: one line per run, e.g. "RoseOfDisdain
+  // voted on 18 entries — S ×6 · A ×5 · B ×7". Single-item groups keep
+  // their own title.
+  const compressedActivityTitle = (g) => {
+    if (!g || g.items.length === 1) return g.items[0].title
+    const n = g.items.length
+    const who = g.who || 'Someone'
+    if (g.kind === 'vote') {
+      const tiers = TIERS.filter((t) => g.tiers[t]).map((t) => `${t} ×${g.tiers[t]}`).join(' · ')
+      return `${who} voted on ${n} entries${tiers ? ` — ${tiers}` : ''}`
+    }
+    if (g.kind === 'comment') return `${who} commented on ${n} entries`
+    if (g.kind === 'like') return `${who} liked ${n} notes`
+    if (g.kind === 'report') return `${n} bug reports`
+    if (g.kind === 'account') return `${n} new accounts joined`
+    return `${who} · ${n} ${g.kind} events`
   }
 
   // --- Admin dashboard: load everything --------------------------------
@@ -2875,15 +2894,29 @@ export default function App() {
                     </>
                   )}
 
-                  <div className="detail-heading">RECENT ACTIVITY · {adminActivity.length}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <div className="detail-heading">RECENT ACTIVITY · {adminActivity.length}</div>
+                    {adminActivity.length > 1 && <button type="button" className="text-btn inline" onClick={() => setAdminCompressActivity((v) => !v)}>{adminCompressActivity ? 'Expand' : 'Compress'}</button>}
+                  </div>
                   {!adminActivity.length && adminLoaded && <p className="muted">Nothing yet — votes, comments, likes, bug reports and new accounts show up here, newest first.</p>}
-                  {adminActivity.length > 0 && (
+                  {adminActivity.length > 0 && !adminCompressActivity && (
                     <ul className="admin-activity">
                       {adminActivity.map((a) => (
                         <li key={a.key} className={`admin-event admin-event-${a.kind}`}>
                           <span className="admin-event-kind">{a.kind}</span>
                           <span className="admin-event-text">{a.title}{a.detail ? <> — <span className="muted">“{a.detail}”</span></> : ''}</span>
                           <span className="admin-event-when">{a.at ? new Date(a.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {adminActivity.length > 0 && adminCompressActivity && (
+                    <ul className="admin-activity">
+                      {compressActivity(adminActivity).map((g) => (
+                        <li key={g.key} className={`admin-event admin-event-${g.kind}`}>
+                          <span className="admin-event-kind">{g.kind}</span>
+                          <span className="admin-event-text">{compressedActivityTitle(g)}{g.items.length === 1 && g.items[0].detail ? <> — <span className="muted">“{g.items[0].detail}”</span></> : ''}</span>
+                          <span className="admin-event-when">{g.at ? new Date(g.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
                         </li>
                       ))}
                     </ul>

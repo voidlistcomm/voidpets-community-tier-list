@@ -369,10 +369,11 @@ footer a:hover{color:var(--gold)}
 .admin-table{width:100%;border-collapse:collapse;background:var(--raised);font-size:12px;color:var(--ink)}
 .admin-table th,.admin-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
 .admin-table th{font-size:9px;letter-spacing:.12em;color:var(--ink-dim);text-transform:uppercase;background:var(--bg-2)}
-.admin-row-banned td{background:#3a1a1e}
+.admin-row-banned td{background:#3a1a1e;color:#fff}
 .admin-row-clickable{cursor:pointer}
-.admin-row-clickable:hover td{background:#332a4a}
-.admin-row-selected td{background:#2e2447}
+.admin-row-clickable:hover td{background:#332a4a;color:#fff}
+.admin-row-selected td{background:#2e2447;color:#fff}
+.admin-row-banned td .text-btn,.admin-row-clickable:hover td .text-btn,.admin-row-selected td .text-btn{color:#ffd7e8}
 .admin-user-link{padding:0}
 .admin-user-detail{border:1px solid var(--line);background:var(--raised);padding:14px;margin:10px 0 14px;border-radius:10px}
 .admin-user-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
