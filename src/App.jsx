@@ -458,10 +458,15 @@ export default function App() {
   // Saved to my profiles row (username + display_name kept in sync).
   const [myUsername, setMyUsername] = useState('')
   const [usernameInput, setUsernameInput] = useState('')
-  // Settings sub-menu in the Account tab: username / privacy / comments.
+  // My profile photo (profiles.avatar_url — a small JPEG data URL saved
+  // from the Appearance tab). Shown next to my name on lists/comments.
+  const [myAvatar, setMyAvatar] = useState('')
+  const [avatarPreview, setAvatarPreview] = useState(null) // picked, not yet saved
+  const [avatarSaving, setAvatarSaving] = useState(false)
+  // Settings sub-menu in the Account tab: appearance / privacy / comments / floor.
   // The whole section is collapsed by default — tap SETTINGS to open it.
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [settingsTab, setSettingsTab] = useState('username')
+  const [settingsTab, setSettingsTab] = useState('appearance')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [privacySaving, setPrivacySaving] = useState(false)
@@ -764,15 +769,23 @@ export default function App() {
     if (user && userId === user.id && myFloor != null) return myFloor
     return null
   }
+  // Profile photo for a given author, same fallback as floorForUser.
+  const avatarForUser = (userId) => {
+    const p = profileForUser(userId)
+    if (p && p.avatar_url) return p.avatar_url
+    if (user && userId === user.id && myAvatar) return myAvatar
+    return null
+  }
   const loadMyProfile = async (u) => {
-    if (!u) { setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); return }
+    if (!u) { setMyUsername(''); setUsernameInput(''); setMyAvatar(''); setAvatarPreview(null); setIsAdmin(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); return }
     if (!supabase) return
     try {
-      const { data, error } = await supabase.from('profiles').select('username,display_name,floor').eq('id', u.id).maybeSingle()
+      const { data, error } = await supabase.from('profiles').select('username,display_name,floor,avatar_url').eq('id', u.id).maybeSingle()
       if (error) return // table missing, or RLS: stay on the local copy
       if (data && (data.display_name || data.username)) {
         setMyUsername(data.display_name || data.username); setUsernameInput(data.display_name || data.username)
       }
+      if (data && data.avatar_url) setMyAvatar(data.avatar_url)
       if (data && data.floor != null) {
         setMyFloor(data.floor); setFloorInput(String(data.floor))
       } else if (!floorPromptSkipped()) {
@@ -893,6 +906,55 @@ export default function App() {
       // the connection and hid the real cause).
       setToast(`Could not save your username: ${saveError}`)
     }
+  }
+
+  // --- Profile photo ---------------------------------------------------
+  // Picked in the Appearance tab, downscaled client-side to a 128x128
+  // JPEG data URL and saved to profiles.avatar_url (the column already
+  // exists; no storage bucket needed).
+  const handleAvatarFile = (file) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setToast('Pick an image file for your profile photo.'); return }
+    const reader = new FileReader()
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const size = 128
+        const canvas = document.createElement('canvas')
+        canvas.width = size; canvas.height = size
+        const ctx = canvas.getContext('2d')
+        const side = Math.min(img.width, img.height)
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size)
+        setAvatarPreview(canvas.toDataURL('image/jpeg', 0.85))
+      }
+      img.onerror = () => setToast('Could not read that image — try another one.')
+      img.src = String(reader.result)
+    }
+    reader.onerror = () => setToast('Could not read that image — try another one.')
+    reader.readAsDataURL(file)
+  }
+  const saveAvatar = async () => {
+    if (!user) { setToast('Sign in to set your profile photo.'); return }
+    if (!avatarPreview || !supabase) return
+    setAvatarSaving(true)
+    const { error } = await supabase.from('profiles').upsert({ id: user.id, avatar_url: avatarPreview, updated_at: new Date().toISOString() })
+    setAvatarSaving(false)
+    if (error) { setToast(`Could not save your profile photo: ${error.message || 'database error'}`); return }
+    setMyAvatar(avatarPreview); setAvatarPreview(null)
+    setProfilesByUser((prev) => ({ ...prev, [user.id]: { ...(prev[user.id] || {}), avatar_url: avatarPreview } }))
+    setListProfiles((prev) => ({ ...prev, [user.id]: { ...(prev[user.id] || {}), avatar_url: avatarPreview } }))
+    setToast('Your profile photo is set.')
+  }
+  const removeAvatar = async () => {
+    if (!user || !supabase) return
+    setAvatarSaving(true)
+    const { error } = await supabase.from('profiles').upsert({ id: user.id, avatar_url: null, updated_at: new Date().toISOString() })
+    setAvatarSaving(false)
+    if (error) { setToast(`Could not remove your profile photo: ${error.message || 'database error'}`); return }
+    setMyAvatar(''); setAvatarPreview(null)
+    setProfilesByUser((prev) => ({ ...prev, [user.id]: { ...(prev[user.id] || {}), avatar_url: null } }))
+    setListProfiles((prev) => ({ ...prev, [user.id]: { ...(prev[user.id] || {}), avatar_url: null } }))
+    setToast('Your profile photo is removed.')
   }
 
   // --- Admin: account banning -----------------------------------------
@@ -1199,7 +1261,7 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
-  useEffect(() => { if (user) loadMyProfile(user); else { setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
+  useEffect(() => { if (user) loadMyProfile(user); else { setMyUsername(''); setUsernameInput(''); setMyAvatar(''); setAvatarPreview(null); setIsAdmin(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
   // Load profiles (username) for the authors of the notes
   // currently in view, in one batched query. Profiles rows are keyed
   // by `id` (= auth user id). If the query fails (e.g. the anon role
@@ -1210,7 +1272,7 @@ export default function App() {
     const ids = [...new Set(descriptions.map((d) => d.user_id).filter(Boolean))]
     if (!supabase || !ids.length) { if (!ids.length) setProfilesByUser({}); return }
     let cancelled = false
-    supabase.from('profiles').select('id,username,display_name,floor').in('id', ids).then(({ data, error }) => {
+    supabase.from('profiles').select('id,username,display_name,floor,avatar_url').in('id', ids).then(({ data, error }) => {
       if (cancelled || error || !data) return
       const map = {}
       data.forEach((row) => { map[row.id] = { username: row.username || null, display_name: row.display_name || null, floor: row.floor ?? null } })
@@ -2112,7 +2174,7 @@ export default function App() {
       setUserLists(lists); setListLikes(likes); setListComments(comments)
       const ids = [...new Set(lists.map((l) => l.user_id))]
       if (ids.length) {
-        const { data: profs } = await supabase.from('profiles').select('id,username,display_name,floor').in('id', ids)
+        const { data: profs } = await supabase.from('profiles').select('id,username,display_name,floor,avatar_url').in('id', ids)
         const map = {}
         ;(profs || []).forEach((pr) => { map[pr.id] = { username: pr.username || null, display_name: pr.display_name || null, floor: pr.floor ?? null } })
         setListProfiles(map)
@@ -2179,6 +2241,7 @@ export default function App() {
     return {
       name: pr ? (pr.display_name || pr.username) : null,
       floor: pr ? pr.floor : null,
+      avatar: pr ? pr.avatar_url : null,
       likes: listLikes.filter((x) => x.list_id === l.id).length,
       comments: listComments.filter((x) => x.list_id === l.id).length,
       likedByMe: user ? listLikes.some((x) => x.list_id === l.id && x.user_id === user.id) : false,
@@ -2275,7 +2338,7 @@ export default function App() {
         <section className="lists-page" id="lists">
           <button type="button" className="text-btn" onClick={() => setSelectedList(null)}>← All lists</button>
           {tabs}
-          <h2>{meta.name || 'A player'}&apos;s <em>list</em>{meta.floor != null && <span className="floor-badge">Floor {meta.floor}</span>}</h2>
+          <h2>{meta.avatar && <img className="avatar" src={meta.avatar} alt="" />}{meta.name || 'A player'}&apos;s <em>list</em>{meta.floor != null && <span className="floor-badge">Floor {meta.floor}</span>}</h2>
           <p className="muted">{detailRankings.length} ranked · ♥ {meta.likes}{selectedList.created_at ? ` · ${fmtDate(selectedList.created_at)}` : ''}</p>
           <button type="button" className={`like-btn${meta.likedByMe ? ' liked' : ''}`} onClick={() => toggleListLike(selectedList.id)} disabled={!user} title={!user ? 'Sign in to like this list' : meta.likedByMe ? 'Unlike this list' : 'Like this list'}>
             {meta.likedByMe ? '♥' : '♡'} {meta.likes}
@@ -2334,7 +2397,7 @@ export default function App() {
             return (
               <div key={c.id} className="note-card">
                 <p className="muted">{c.body}</p>
-                <p className="note-meta">by {name || <>contributor {shortId(c.user_id)}</>}{pr && pr.floor != null && <span className="floor-badge">Floor {pr.floor}</span>}{c.created_at ? ` · ${fmtDate(c.created_at)}` : ''}</p>
+                <p className="note-meta">by {pr && pr.avatar_url && <img className="avatar" src={pr.avatar_url} alt="" />}{name || <>contributor {shortId(c.user_id)}</>}{pr && pr.floor != null && <span className="floor-badge">Floor {pr.floor}</span>}{c.created_at ? ` · ${fmtDate(c.created_at)}` : ''}</p>
               </div>
             )
           })}
@@ -2372,7 +2435,7 @@ export default function App() {
                 {top && top.image_url
                   ? <img className="list-card-icon" src={top.image_url} alt={top.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                   : <span className="list-card-icon fallback">✿</span>}
-                <span className="list-card-name">{meta.name || 'A player'}</span>
+                <span className="list-card-name">{meta.avatar && <img className="avatar" src={meta.avatar} alt="" />}{meta.name || 'A player'}</span>
                 {meta.floor != null && <span className="floor-badge">Floor {meta.floor}</span>}
                 <span className="list-card-meta">♥ {meta.likes} · ✉ {meta.comments}{l.created_at ? ` · ${fmtDate(l.created_at)}` : ''}</span>
                 <span className="list-card-top">{top ? `Top pick: ${top.name}` : 'No rankings yet'}</span>
@@ -2591,13 +2654,13 @@ export default function App() {
               <>
               <h2><em>Settings</em></h2>
               <div className="section-switch settings-switch" role="group" aria-label="Settings">
-                <button type="button" className={settingsTab === 'username' ? 'active' : ''} aria-pressed={settingsTab === 'username'} onClick={() => setSettingsTab('username')}><span>Username</span></button>
+                <button type="button" className={settingsTab === 'appearance' ? 'active' : ''} aria-pressed={settingsTab === 'appearance'} onClick={() => setSettingsTab('appearance')}><span>Appearance</span></button>
                 <button type="button" className={settingsTab === 'privacy' ? 'active' : ''} aria-pressed={settingsTab === 'privacy'} onClick={() => setSettingsTab('privacy')}><span>Privacy</span></button>
                 <button type="button" className={settingsTab === 'comments' ? 'active' : ''} aria-pressed={settingsTab === 'comments'} onClick={() => setSettingsTab('comments')}><span>Comments</span></button>
                 <button type="button" className={settingsTab === 'floor' ? 'active' : ''} aria-pressed={settingsTab === 'floor'} onClick={() => setSettingsTab('floor')}><span>Floor</span></button>
                 <button type="button" onClick={signOut} title="Sign out of your account"><span>Sign out</span></button>
               </div>
-              {settingsTab === 'username' && user && (
+              {settingsTab === 'appearance' && user && (
                 <div>
                   <label className="floor-control username-control" title="The name shown on your comments instead of “contributor ..xxxxxx”. 3–20 characters — letters, numbers, spaces, dots, hyphens and underscores.">
                     <span>New username</span>
@@ -2615,6 +2678,23 @@ export default function App() {
                       {usernameSaving ? 'Saving…' : 'Save'}
                     </button>
                   </label>
+                  <div className="appearance-photo">
+                    <span>Profile photo</span>
+                    {(avatarPreview || myAvatar) ? (
+                      <img className="avatar lg" src={avatarPreview || myAvatar} alt="Your profile photo" />
+                    ) : (
+                      <span className="avatar lg fallback">✿</span>
+                    )}
+                    <label className="text-btn inline" htmlFor="my-avatar-input">Choose a photo</label>
+                    <input id="my-avatar-input" type="file" accept="image/*" hidden onChange={(e) => handleAvatarFile(e.target.files && e.target.files[0])} />
+                    {avatarPreview && (
+                      <button type="button" className="floor-save" onClick={saveAvatar} disabled={avatarSaving}>{avatarSaving ? 'Saving…' : 'Save photo'}</button>
+                    )}
+                    {myAvatar && !avatarPreview && (
+                      <button type="button" className="text-btn inline" onClick={removeAvatar} disabled={avatarSaving}>Remove photo</button>
+                    )}
+                  </div>
+                  {avatarPreview && <p className="muted">Preview — tap “Save photo” to use it.</p>}
                 </div>
               )}
               {settingsTab === 'floor' && user && (
@@ -3384,7 +3464,7 @@ export default function App() {
                 ) : (
                   <>
                     <p className="muted">{d.body}</p>
-                    <p className="note-meta">by {usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{floorForUser(d.user_id) != null && <span className="floor-badge">Floor {floorForUser(d.user_id)}</span>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}{d.hidden ? ' · hidden' : ''}</p>
+                    <p className="note-meta">by {avatarForUser(d.user_id) && <img className="avatar" src={avatarForUser(d.user_id)} alt="" />}{usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{floorForUser(d.user_id) != null && <span className="floor-badge">Floor {floorForUser(d.user_id)}</span>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}{d.hidden ? ' · hidden' : ''}</p>
                     <div className="note-actions">
                       <button
                         type="button"

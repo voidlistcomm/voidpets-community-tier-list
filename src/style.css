@@ -251,6 +251,14 @@ footer a:hover{color:var(--gold)}
 .floor-save{border:0;background:#2a2140;color:#fff;padding:8px 12px;font:800 11px var(--font-body);cursor:pointer;border-radius:8px;letter-spacing:.05em}
 .floor-save:disabled{opacity:.45;cursor:default}
 .floor-badge{display:inline-block;background:var(--gold);color:#1c1300;font-weight:800;font-size:10px;letter-spacing:.04em;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+
+/* --- Profile photos (Dec 26, 2026): set in Settings > Appearance,
+   shown next to a player's name on lists and notes. --- */
+.avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:5px;border:1px solid var(--line);background:#17102a}
+.avatar.lg{width:56px;height:56px;vertical-align:middle;margin-right:0}
+.avatar.lg.fallback{display:inline-flex;align-items:center;justify-content:center;color:var(--ink-faint);font-size:20px}
+.appearance-photo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.appearance-photo>span:first-child{font-weight:800;font-size:12px}
 .floor-local-note{font-size:9px;color:#5c4300;letter-spacing:.05em;font-weight:700}
 .username-control input{width:150px;text-align:left}
 .tier-section .floor-control{width:100%;max-width:560px;flex-wrap:wrap;border-radius:12px;padding:10px 14px;margin:0 0 22px}
