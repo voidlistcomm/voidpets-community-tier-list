@@ -2357,7 +2357,6 @@ export default function App() {
     const [title, sub] = titles[listsView] || titles.new
     return (
       <section className="lists-page" id="lists">
-        <button type="button" className="text-btn" onClick={backToBoard}>← Back to the tier list</button>
         {tabs}
         <div className="eyebrow">COMMUNITY LISTS</div>
         <h2>{title}</h2>
@@ -2388,7 +2387,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        {(section === 'account' || section === 'bug') ? (
+        {(section === 'account' || section === 'bug' || (listsView && listsView !== 'sub1k')) ? (
           <button type="button" className="brand brand-back" onClick={() => goToSectionAll('pets')} title="Go back to the Voidpets Field Guide">
             <span className="brand-back-arrow">←</span><span className="brand-mark">✳</span><span>Tierlist</span>
           </button>
@@ -2413,18 +2412,20 @@ export default function App() {
 
       <main>
         <section className="tier-section" id="tier-list">
+          {section !== 'bug' && !(listsView && listsView !== 'sub1k') && (
           <div className="section-heading">
             {section === 'account' ? (
               <div>
                 <h2>Your <em>account</em></h2>
               </div>
-            ) : section === 'bug' ? null : (
+            ) : (
               <div>
                 <h2>Community <em>tier list</em></h2>
                 <p>Community board, by players, for players — click on a pet to rank it.</p>
               </div>
             )}
           </div>
+          )}
 
           {listsView === 'sub1k' && (
             <div className="sub1k-banner">
