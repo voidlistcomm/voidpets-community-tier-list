@@ -368,7 +368,7 @@ export default function App() {
     // Let the sheet render before capturing it.
     await new Promise((r) => setTimeout(r, 300))
     try {
-      const canvas = sheetRef.current ? await html2canvas(sheetRef.current, { backgroundColor: '#fff0f5', scale: 3 }) : null
+      const canvas = sheetRef.current ? await html2canvas(sheetRef.current, { backgroundColor: '#fff0f5', scale: 3, windowWidth: 900 }) : null
       setSheetImage(canvas ? canvas.toDataURL('image/png') : null)
     } catch (err) {
       console.error('collection image failed', err)
@@ -3618,7 +3618,6 @@ export default function App() {
         <div className="overlay sheet-overlay" onClick={() => setSheetOpen(false)}>
           <div className="modal sheet-modal collection-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="My collection image">
             <button type="button" className="close sheet-close" onClick={() => setSheetOpen(false)}>×</button>
-            <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
             <h2>Collection <em>image</em></h2>
             {sheetImage ? (
               <div className="sheet-images">
