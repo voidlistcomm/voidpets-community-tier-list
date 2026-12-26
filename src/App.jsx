@@ -2337,10 +2337,18 @@ export default function App() {
   }
   useEffect(() => { if (listsView && listsView !== 'sub1k') loadLists() }, [listsView])
   useEffect(() => { loadMyList() }, [user])
-  // Shared list link: voidpetstierlist.com/#list-<id> opens that list.
+  // Shared list link: voidpetstierlist.com/#list-<id> opens that list —
+  // on load, and when pasted into a tab that already has the site open
+  // (a hash-only navigation never reloads the page, so the mount check
+  // alone misses it).
   useEffect(() => {
-    const m = window.location.hash.match(/^#list-([0-9a-f-]{36})$/i)
-    if (m) { setPendingListId(m[1]); setListsView('new') }
+    const openFromHash = () => {
+      const m = window.location.hash.match(/^#list-([0-9a-f-]{36})$/i)
+      if (m) { setPendingListId(m[1]); setListsView('new') }
+    }
+    openFromHash()
+    window.addEventListener('hashchange', openFromHash)
+    return () => window.removeEventListener('hashchange', openFromHash)
   }, [])
   useEffect(() => {
     if (!pendingListId || !listsLoaded) return

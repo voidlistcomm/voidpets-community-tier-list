@@ -1639,7 +1639,7 @@
     "defense": 57,
     "speed": 44,
     "crit": 5,
-    "passive": "Sepsis Acupuncture \u2014 When an enemy heals, gain 10% attack and activate Corrosive Blast.",
+    "passive": "Septic Spit \u2014 When an enemy heals, gain 10% attack and activate Corrosive Blast.",
     "skills": [
       {
         "name": "Corrosive Blast",
