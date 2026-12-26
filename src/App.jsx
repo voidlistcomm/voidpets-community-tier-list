@@ -353,7 +353,6 @@ export default function App() {
   // Collection rarity groups start collapsed — the list is long; tap a
   // group header to open it. Searching opens every group with a match.
   const [openCollectionGroups, setOpenCollectionGroups] = useState(() => new Set())
-  const [collectionSection, setCollectionSection] = useState('pets')
   const [sheetOpen, setSheetOpen] = useState(false)
   // Collection image: the sheet renders as one picture — pets and items
   // together, names only, no pictures — made with html2canvas from
@@ -1336,11 +1335,50 @@ export default function App() {
     if (!user) return []
     return votes
       .filter((v) => v.user_id === user.id)
-      .map((v) => ({ entry: collectionEntries.find((e) => e.id === v.entry_id), tier: v.tier }))
+      .map((v) => {
+        let entry = collectionEntries.find((e) => e.id === v.entry_id)
+        // A vote on a Support form ("<pet>-support") has no catalogue row
+        // — resolve it to the support-form entry so it shows up here.
+        if (!entry && v.entry_id.endsWith('-support')) {
+          const base = collectionEntries.find((e) => e.id === v.entry_id.replace(/-support$/, ''))
+          if (base && hasSupportForm(base)) entry = supportFormEntry(base)
+        }
+        return { entry, tier: v.tier }
+      })
       .filter((x) => x.entry)
       .sort((a, b) => a.entry.name.localeCompare(b.entry.name))
   }, [votes, user, collectionEntries])
   const myRankingGroups = TIERS.map((t) => ({ tier: t, list: myRankings.filter((r) => r.tier === t) })).filter((g) => g.list.length)
+  // My Rankings filters (Dec 26, 2026): the same filter set as the
+  // community board — Pets/Items switch, rarity tabs, class filters
+  // for pets (Tank/Support/Healer/Attacker, all rarities mixed) and
+  // slot filters for items (Head/Neck/Trinket).
+  const [rankingsSection, setRankingsSection] = useState('pets')
+  const [rankingsTab, setRankingsTab] = useState('legendary')
+  const [rankingsClassFilter, setRankingsClassFilter] = useState('all')
+  const [rankingsSlotFilter, setRankingsSlotFilter] = useState('all')
+  const switchRankingsSection = (next) => {
+    setRankingsSection(next)
+    setRankingsTab(next === 'pets' ? 'legendary' : 'items-legendary')
+    setRankingsClassFilter('all'); setRankingsSlotFilter('all')
+  }
+  const rankingsFiltered = useMemo(() => {
+    const classView = rankingsSection === 'pets' && rankingsClassFilter !== 'all'
+    return myRankings.filter(({ entry }) => {
+      if (rankingsSection === 'pets') {
+        if (entry.category !== 'pet') return false
+        if (classView) return (CLASS_ROLES[rankingsClassFilter] || []).includes(entry.role)
+        if (rankingsTab === 'legendary') return entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form')
+        return ['Epic', 'Rare'].includes(entry.rarity)
+      }
+      if (entry.category !== 'item') return false
+      if (rankingsTab === 'items-legendary' && !['Legendary', 'Uber'].includes(entry.rarity)) return false
+      if (rankingsTab === 'items-epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
+      if (rankingsSlotFilter !== 'all' && entry.item_slot !== rankingsSlotFilter) return false
+      return true
+    })
+  }, [myRankings, rankingsSection, rankingsTab, rankingsClassFilter, rankingsSlotFilter])
+  const rankingsGroupsFiltered = TIERS.map((t) => ({ tier: t, list: rankingsFiltered.filter((r) => r.tier === t) })).filter((g) => g.list.length)
   // My comments, for the Settings → Comments sub-menu: every field note
   // I wrote, newest first.
   const myComments = useMemo(() => {
@@ -1355,7 +1393,6 @@ export default function App() {
     return commentLikes.filter((l) => myNoteIds.has(l.comment_id)).length
   }, [descriptions, commentLikes, user])
   const collectionFiltered = collectionEntries.filter((e) =>
-    (collectionSection === 'pets' ? e.category === 'pet' : e.category === 'item') &&
     e.name.toLowerCase().includes(collectionSearch.toLowerCase()))
   const isCollectionGroupOpen = (label) => collectionSearch.trim() !== '' || openCollectionGroups.has(label)
   const toggleCollectionGroup = (label) => {
@@ -1366,12 +1403,15 @@ export default function App() {
       return next
     })
   }
-  const collectionGroups = collectionSection === 'pets'
-    ? [{ label: 'Legendary pets', list: collectionFiltered.filter((e) => e.rarity === 'Legendary') },
-       { label: 'Higher Forms', list: collectionFiltered.filter((e) => e.rarity === 'Uber') },
-       { label: 'Epic & Rare pets', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
-    : [{ label: 'Legendary & Uber items', list: collectionFiltered.filter((e) => ['Legendary', 'Uber'].includes(e.rarity)) },
-       { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => ['Epic', 'Rare'].includes(e.rarity)) }]
+  // No Pets/Items switch any more (Dec 26, 2026) — the groups below
+  // already split pets from items, so all five show at once.
+  const collectionGroups = [
+    { label: 'Legendary pets', list: collectionFiltered.filter((e) => e.category === 'pet' && e.rarity === 'Legendary') },
+    { label: 'Higher Forms', list: collectionFiltered.filter((e) => e.category === 'pet' && e.rarity === 'Uber') },
+    { label: 'Epic & Rare pets', list: collectionFiltered.filter((e) => e.category === 'pet' && ['Epic', 'Rare'].includes(e.rarity)) },
+    { label: 'Legendary & Uber items', list: collectionFiltered.filter((e) => e.category === 'item' && ['Legendary', 'Uber'].includes(e.rarity)) },
+    { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => e.category === 'item' && ['Epic', 'Rare'].includes(e.rarity)) },
+  ]
 
   // Jump search (bottom of the tier list): searches the whole catalogue
   // — every pet and item, whatever tab or filter is showing — by name
@@ -2355,8 +2395,37 @@ export default function App() {
                   ) : (
                     <p><button type="button" className="primary-btn" onClick={publishList} disabled={listBusy}>{listBusy ? 'Publishing…' : 'Publish my list ↗'}</button></p>
                   )}
+                  <div className="section-switch rankings-switch" role="group" aria-label="Rankings: pets or items">
+                    <button type="button" className={rankingsSection === 'pets' ? 'active' : ''} aria-pressed={rankingsSection === 'pets'} onClick={() => switchRankingsSection('pets')}><span>Pets</span><small>{myRankings.filter((r) => r.entry.category === 'pet').length} ranked</small></button>
+                    <button type="button" className={rankingsSection === 'items' ? 'active' : ''} aria-pressed={rankingsSection === 'items'} onClick={() => switchRankingsSection('items')}><span>Items</span><small>{myRankings.filter((r) => r.entry.category === 'item').length} ranked</small></button>
+                  </div>
+                  <div className="tabs">
+                    {(rankingsSection === 'pets' ? PET_TABS : ITEM_TABS_LIST).map((t) => (
+                      <button key={t.id} className={rankingsTab === t.id && rankingsClassFilter === 'all' ? 'active' : ''} onClick={() => { setRankingsTab(t.id); setRankingsClassFilter('all'); setRankingsSlotFilter('all') }}>
+                        <span>{t.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {rankingsSection === 'pets' ? (
+                    <div className="class-buttons" role="group" aria-label="Filter ranked pets by class">
+                      {['tank', 'support', 'healer', 'attacker'].map((c) => (
+                        <button key={c} type="button" className={rankingsClassFilter === c ? 'active' : ''} aria-pressed={rankingsClassFilter === c} onClick={() => setRankingsClassFilter(rankingsClassFilter === c ? 'all' : c)}>
+                          {CLASS_LABELS[c]}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="class-buttons" role="group" aria-label="Filter ranked items by equipment slot">
+                      {['Head', 'Neck', 'Trinket'].map((sl) => (
+                        <button key={sl} type="button" className={rankingsSlotFilter === sl ? 'active' : ''} aria-pressed={rankingsSlotFilter === sl} onClick={() => { if (sl === 'Trinket' && rankingsTab === 'items-legendary') setRankingsTab('items-epic-rare'); setRankingsSlotFilter(rankingsSlotFilter === sl ? 'all' : sl) }}>
+                          {sl}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {rankingsFiltered.length === 0 && <p className="muted">Nothing ranked here — try another filter.</p>}
                   <div className="tier-board my-rankings-board">
-                    {myRankingGroups.map((g) => (
+                    {rankingsGroupsFiltered.map((g) => (
                       <div className="tier-row" key={g.tier}>
                         <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
                         <div className="tier-content">
@@ -2380,10 +2449,6 @@ export default function App() {
               )}
               <h2>My <em>Collection</em></h2>
               <p className="muted"><b>You own {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items.</b></p>
-              <div className="section-switch collection-switch" role="group" aria-label="Choose pets or items in your collection">
-                <button type="button" className={collectionSection === 'pets' ? 'active' : ''} aria-pressed={collectionSection === 'pets'} onClick={() => setCollectionSection('pets')}><span>Pets</span><small>{ownedPetCount} of 60 owned</small></button>
-                <button type="button" className={collectionSection === 'items' ? 'active' : ''} aria-pressed={collectionSection === 'items'} onClick={() => setCollectionSection('items')}><span>Items</span><small>{ownedItemCount} of 122 owned</small></button>
-              </div>
               <label className="searchbox collection-search"><span>⌕</span>
                 <input value={collectionSearch} onChange={(e) => setCollectionSearch(e.target.value)} placeholder="Search your collection..." />
               </label>
