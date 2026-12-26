@@ -446,6 +446,12 @@ export default function App() {
   const [newEmail, setNewEmail] = useState('')
   const [emailSaving, setEmailSaving] = useState(false)
   const [usernameSaving, setUsernameSaving] = useState(false)
+  // My dungeon floor (profiles.floor), null = not set. Shown as a badge
+  // next to my name on my notes; no lockout — voting never needs a floor.
+  const [myFloor, setMyFloor] = useState(null)
+  const [floorInput, setFloorInput] = useState('')
+  const [floorSaving, setFloorSaving] = useState(false)
+  const [floorPromptOpen, setFloorPromptOpen] = useState(false)
   // Admin — account banning (Dec 19, 2026). isAdmin comes from my own
   // profiles row (is_admin, added by migration
   // 20261219_account_bans.sql); the Admin section in the Account tab
@@ -723,14 +729,28 @@ export default function App() {
     if (user && userId === user.id && myUsername) return myUsername
     return null
   }
+  // Floor to show for a given author: their profile row when loaded,
+  // otherwise my own floor for my own notes (so it shows right after saving).
+  const floorForUser = (userId) => {
+    const p = profileForUser(userId)
+    if (p && p.floor != null) return p.floor
+    if (user && userId === user.id && myFloor != null) return myFloor
+    return null
+  }
   const loadMyProfile = async (u) => {
-    if (!u) { setMyUsername(''); setUsernameInput(''); setIsAdmin(false); return }
+    if (!u) { setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); return }
     if (!supabase) return
     try {
-      const { data, error } = await supabase.from('profiles').select('username,display_name').eq('id', u.id).maybeSingle()
+      const { data, error } = await supabase.from('profiles').select('username,display_name,floor').eq('id', u.id).maybeSingle()
       if (error) return // table missing, or RLS: stay on the local copy
       if (data && (data.display_name || data.username)) {
         setMyUsername(data.display_name || data.username); setUsernameInput(data.display_name || data.username)
+      }
+      if (data && data.floor != null) {
+        setMyFloor(data.floor); setFloorInput(String(data.floor))
+      } else if (!floorPromptSkipped()) {
+        // New account (or never set a floor): ask once per session.
+        setFloorPromptOpen(true)
       }
     } catch { /* keep the local copy */ }
     // Admin flag: a separate guarded query, so a missing is_admin
@@ -743,6 +763,36 @@ export default function App() {
         setIsAdmin(adm?.is_admin === true)
       } catch { setIsAdmin(false) }
     }
+  }
+  // --- My floor ------------------------------------------------------
+  // Whole number, 1 or higher (profiles.floor has CHECK floor >= 1).
+  const parseFloor = (v) => {
+    const n = Number(String(v || '').trim())
+    if (!Number.isInteger(n) || n < 1) return { error: 'Floor must be a whole number, 1 or higher.' }
+    return { floor: n }
+  }
+  const floorPromptSkipped = () => {
+    try { return sessionStorage.getItem('voidpets-floor-prompt-skipped') === '1' } catch { return false }
+  }
+  const skipFloorPrompt = () => {
+    try { sessionStorage.setItem('voidpets-floor-prompt-skipped', '1') } catch {}
+    setFloorPromptOpen(false)
+  }
+  const saveFloor = async () => {
+    if (!user) { setToast('Sign in to set your floor.'); return }
+    const { floor, error } = parseFloor(floorInput)
+    if (error) { setToast(error); return }
+    setFloorSaving(true)
+    if (supabase) {
+      try {
+        const { error: upErr } = await supabase.from('profiles').upsert({ id: user.id, floor, updated_at: new Date().toISOString() })
+        if (upErr) { setToast('Could not save your floor — try again.'); setFloorSaving(false); return }
+      } catch { setToast('Could not save your floor — try again.'); setFloorSaving(false); return }
+    }
+    setMyFloor(floor)
+    setFloorSaving(false)
+    setFloorPromptOpen(false)
+    setToast(`Floor ${floor} saved.`)
   }
   // --- My username ---------------------------------------------------
   // Shown on the author's comments instead of "contributor ..xxxxxx".
@@ -1118,7 +1168,7 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
-  useEffect(() => { if (user) loadMyProfile(user); else { setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
+  useEffect(() => { if (user) loadMyProfile(user); else { setMyUsername(''); setUsernameInput(''); setIsAdmin(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); setBannedUsers([]); setBanUsername(''); setBanReason(''); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
   // Load profiles (username) for the authors of the notes
   // currently in view, in one batched query. Profiles rows are keyed
   // by `id` (= auth user id). If the query fails (e.g. the anon role
@@ -1129,10 +1179,10 @@ export default function App() {
     const ids = [...new Set(descriptions.map((d) => d.user_id).filter(Boolean))]
     if (!supabase || !ids.length) { if (!ids.length) setProfilesByUser({}); return }
     let cancelled = false
-    supabase.from('profiles').select('id,username,display_name').in('id', ids).then(({ data, error }) => {
+    supabase.from('profiles').select('id,username,display_name,floor').in('id', ids).then(({ data, error }) => {
       if (cancelled || error || !data) return
       const map = {}
-      data.forEach((row) => { map[row.id] = { username: row.username || null, display_name: row.display_name || null } })
+      data.forEach((row) => { map[row.id] = { username: row.username || null, display_name: row.display_name || null, floor: row.floor ?? null } })
       setProfilesByUser(map)
     }).catch(() => {})
     return () => { cancelled = true }
@@ -2110,6 +2160,7 @@ export default function App() {
                 <button type="button" className={settingsTab === 'username' ? 'active' : ''} aria-pressed={settingsTab === 'username'} onClick={() => setSettingsTab('username')}><span>Username</span></button>
                 <button type="button" className={settingsTab === 'privacy' ? 'active' : ''} aria-pressed={settingsTab === 'privacy'} onClick={() => setSettingsTab('privacy')}><span>Privacy</span></button>
                 <button type="button" className={settingsTab === 'comments' ? 'active' : ''} aria-pressed={settingsTab === 'comments'} onClick={() => setSettingsTab('comments')}><span>Comments</span></button>
+                <button type="button" className={settingsTab === 'floor' ? 'active' : ''} aria-pressed={settingsTab === 'floor'} onClick={() => setSettingsTab('floor')}><span>Floor</span></button>
                 <button type="button" onClick={signOut} title="Sign out of your account"><span>Sign out</span></button>
               </div>
               {settingsTab === 'username' && user && (
@@ -2130,6 +2181,27 @@ export default function App() {
                       {usernameSaving ? 'Saving…' : 'Save'}
                     </button>
                   </label>
+                </div>
+              )}
+              {settingsTab === 'floor' && user && (
+                <div>
+                  <p className="muted">Your dungeon floor shows next to your name on your notes, so other players know how far you&apos;ve climbed.</p>
+                  <label className="floor-control username-control" title="Your dungeon floor number, 1 or higher.">
+                    <span>My floor</span>
+                    <input
+                      type="number"
+                      value={floorInput}
+                      onChange={(e) => setFloorInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveFloor() } }}
+                      placeholder="e.g. 4120"
+                      aria-label="Your dungeon floor"
+                      min="1"
+                    />
+                    <button type="button" className="floor-save" onClick={saveFloor} disabled={floorSaving || (myFloor != null && floorInput === String(myFloor))}>
+                      {floorSaving ? 'Saving…' : 'Save'}
+                    </button>
+                  </label>
+                  {myFloor != null && <p className="muted">Your floor is {myFloor}.</p>}
                 </div>
               )}
               {settingsTab === 'privacy' && user && (
@@ -2874,7 +2946,7 @@ export default function App() {
                 ) : (
                   <>
                     <p className="muted">{d.body}</p>
-                    <p className="note-meta">by {usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}{d.hidden ? ' · hidden' : ''}</p>
+                    <p className="note-meta">by {usernameForUser(d.user_id) || <>contributor {shortId(d.user_id)}</>}{floorForUser(d.user_id) != null && <span className="floor-badge">Floor {floorForUser(d.user_id)}</span>}{d.created_at ? ` · ${fmtDate(d.created_at)}` : ''}{d.updated_at && d.updated_at !== d.created_at ? ' · edited' : ''}{d.hidden ? ' · hidden' : ''}</p>
                     <div className="note-actions">
                       <button
                         type="button"
@@ -2969,6 +3041,21 @@ export default function App() {
             <button type="button" className="text-btn" onClick={() => setAuthMode(authMode === 'signup' ? 'signin' : 'signup')}>
               {authMode === 'signup' ? 'Already registered? Sign in' : 'New here? Create an account'}
             </button>
+          </form>
+        </div>
+      )}
+
+      {floorPromptOpen && user && (
+        <div className="overlay" onClick={skipFloorPrompt}>
+          <form className="modal auth-modal" onSubmit={(e) => { e.preventDefault(); saveFloor() }} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="close" onClick={skipFloorPrompt}>×</button>
+            <div className="eyebrow">WELCOME TO THE FIELD GUIDE</div>
+            <h2>What floor are you on?</h2>
+            <p className="muted">Your floor shows next to your name on your notes, so other players know how far you&apos;ve climbed. You can change it anytime in Settings.</p>
+            <label className="field-label">YOUR FLOOR</label>
+            <input type="number" value={floorInput} onChange={(e) => setFloorInput(e.target.value)} placeholder="e.g. 4120" min="1" autoFocus />
+            <button className="primary-btn full" type="submit" disabled={floorSaving}>{floorSaving ? 'Saving…' : 'Save my floor ↗'}</button>
+            <button type="button" className="text-btn" onClick={skipFloorPrompt}>Skip for now</button>
           </form>
         </div>
       )}
