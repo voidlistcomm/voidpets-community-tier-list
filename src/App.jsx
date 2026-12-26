@@ -1498,12 +1498,17 @@ export default function App() {
   }
   // No Pets/Items switch any more (Dec 26, 2026) — the groups below
   // already split pets from items, so all five show at once.
+  // Pets sort by role in the site's class order (Tank, Support, Healer,
+  // Attacker), then by name — so each role sits together.
+  const ROLE_ORDER = { Tank: 0, Support: 1, Healer: 2, Fighter: 3 }
+  const sortPetsByRole = (list) => [...list].sort((a, b) => (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9) || a.name.localeCompare(b.name))
+  const sortItemsByName = (list) => [...list].sort((a, b) => a.name.localeCompare(b.name))
   const collectionGroups = [
-    { label: 'Legendary pets', list: collectionFiltered.filter((e) => e.category === 'pet' && e.rarity === 'Legendary') },
-    { label: 'Higher Forms', list: collectionFiltered.filter((e) => e.category === 'pet' && e.rarity === 'Uber') },
-    { label: 'Epic & Rare pets', list: collectionFiltered.filter((e) => e.category === 'pet' && ['Epic', 'Rare'].includes(e.rarity)) },
-    { label: 'Legendary & Uber items', list: collectionFiltered.filter((e) => e.category === 'item' && ['Legendary', 'Uber'].includes(e.rarity)) },
-    { label: 'Epic & Rare items', list: collectionFiltered.filter((e) => e.category === 'item' && ['Epic', 'Rare'].includes(e.rarity)) },
+    { label: 'Legendary pets', list: sortPetsByRole(collectionFiltered.filter((e) => e.category === 'pet' && e.rarity === 'Legendary')) },
+    { label: 'Higher Forms', list: sortPetsByRole(collectionFiltered.filter((e) => e.category === 'pet' && e.rarity === 'Uber')) },
+    { label: 'Epic & Rare pets', list: sortPetsByRole(collectionFiltered.filter((e) => e.category === 'pet' && ['Epic', 'Rare'].includes(e.rarity))) },
+    { label: 'Legendary & Uber items', list: sortItemsByName(collectionFiltered.filter((e) => e.category === 'item' && ['Legendary', 'Uber'].includes(e.rarity))) },
+    { label: 'Epic & Rare items', list: sortItemsByName(collectionFiltered.filter((e) => e.category === 'item' && ['Epic', 'Rare'].includes(e.rarity))) },
   ]
 
   // Jump search (bottom of the tier list): searches the whole catalogue
@@ -2684,7 +2689,6 @@ export default function App() {
                           : <span className={e.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{e.category === 'item' ? '✧' : '✿'}</span>}
                         <span className="collection-card-name">{e.name}</span>
                         <span className="collection-card-meta">
-                          <span className="tier-dot" style={{ background: TIER_COLORS[communityTier(e.id)] }}>{communityTier(e.id)}</span>
                           {e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''}
                         </span>
                       </label>
