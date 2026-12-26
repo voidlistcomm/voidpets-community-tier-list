@@ -1294,7 +1294,7 @@ export default function App() {
     supabase.from('profiles').select('id,username,display_name,floor,avatar_url').in('id', ids).then(({ data, error }) => {
       if (cancelled || error || !data) return
       const map = {}
-      data.forEach((row) => { map[row.id] = { username: row.username || null, display_name: row.display_name || null, floor: row.floor ?? null } })
+      data.forEach((row) => { map[row.id] = { username: row.username || null, display_name: row.display_name || null, floor: row.floor ?? null, avatar_url: row.avatar_url || null } })
       setProfilesByUser(map)
     }).catch(() => {})
     return () => { cancelled = true }
@@ -2201,7 +2201,7 @@ export default function App() {
       if (ids.length) {
         const { data: profs } = await supabase.from('profiles').select('id,username,display_name,floor,avatar_url').in('id', ids)
         const map = {}
-        ;(profs || []).forEach((pr) => { map[pr.id] = { username: pr.username || null, display_name: pr.display_name || null, floor: pr.floor ?? null } })
+        ;(profs || []).forEach((pr) => { map[pr.id] = { username: pr.username || null, display_name: pr.display_name || null, floor: pr.floor ?? null, avatar_url: pr.avatar_url || null } })
         setListProfiles(map)
       }
       setListsLoaded(true)
