@@ -2307,7 +2307,6 @@ export default function App() {
     if (view !== 'sub1k') loadLists()
     try { window.scrollTo({ top: 0, behavior: 'smooth' }) } catch {}
   }
-  const backToBoard = () => { setListsView(null); setSelectedList(null) }
   // Single click opens a list (after a short delay); a fast second
   // click is a double-click, which likes instead and cancels the open.
   const onListCardClick = (l) => {
@@ -2461,7 +2460,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        {(section === 'account' || section === 'bug' || (listsView && listsView !== 'sub1k')) ? (
+        {(section === 'account' || section === 'bug' || listsView) ? (
           <button type="button" className="brand brand-back" onClick={() => goToSectionAll('pets')} title="Go back to the Voidpets Field Guide">
             <span className="brand-back-arrow">←</span><span className="brand-mark">✳</span><span>Tierlist</span>
           </button>
@@ -2505,7 +2504,6 @@ export default function App() {
           {listsView === 'sub1k' && (
             <div className="sub1k-banner">
               <b>SUB 1K LIST</b> — epics and rares only. A separate board: votes here don&apos;t touch the main list or your rankings. Notes are shared with the main list.
-              <button type="button" className="text-btn inline" onClick={backToBoard}>Back to the main list</button>
             </div>
           )}
           {(section === 'pets' || section === 'items') && (!listsView || listsView === 'sub1k') && (

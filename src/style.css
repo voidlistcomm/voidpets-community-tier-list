@@ -566,7 +566,6 @@ footer a:hover{color:var(--gold)}
 .list-card-name{font-weight:800;font-size:14px}
 .list-card-meta{font-size:11px;color:var(--ink-dim);font-weight:700}
 .list-card-top{font-size:11px;color:var(--ink-dim)}
-.sub1k-banner{background:var(--gold);color:#1c1300;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;margin:0 0 16px}
-.sub1k-banner .text-btn{color:#1c1300;text-decoration:underline}
+.sub1k-banner{background:transparent;border:2px solid var(--gold);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;margin:0 0 16px}
 .list-comment-form{margin-top:12px}
 .list-comment-form textarea{width:100%;min-height:64px}
