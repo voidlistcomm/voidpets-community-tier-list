@@ -13,7 +13,7 @@ import catalogue from './data/catalogue.json'
 // recommendations are ironed out — set to true to bring it back. The
 // team/gear data in localStorage is untouched, so restoring the tab
 // brings everyone's saved team back.
-const TEAM_BUILDER_ENABLED = false
+const TEAM_BUILDER_ENABLED = true
 
 // Google sign-in goes direct through Google Identity Services (GIS) so
 // Google's account chooser shows this site's own domain, not the
@@ -1656,6 +1656,13 @@ export default function App() {
   const [showPickerWhenFull, setShowPickerWhenFull] = useState(false)
   const [gearPicker, setGearPicker] = useState(null) // { petSlot, itemSlot } | null
   const [gearSearch, setGearSearch] = useState('')
+  // Team Builder lives behind a button above the VoidPros section (Dec 26,
+  // 2026) — closed by default, opens in place when tapped.
+  const [teamBuilderOpen, setTeamBuilderOpen] = useState(false)
+  const openTeamBuilder = () => {
+    setTeamBuilderOpen(true)
+    setTimeout(() => document.getElementById('team-builder')?.scrollIntoView({ behavior: 'smooth' }), 60)
+  }
   useEffect(() => {
     try { window.localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(team)) } catch {}
   }, [team])
@@ -2577,7 +2584,7 @@ export default function App() {
         ) : (
           <a className="brand" href="#"><span className="brand-mark">✳</span><span>Tierlist</span></a>
         )}
-        {(section === 'pets' || section === 'items') && <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder">Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>}
+        {(section === 'pets' || section === 'items') && <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder" onClick={(e) => { e.preventDefault(); openTeamBuilder() }}>Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>}
         <div className="account-area">
           {section !== 'account' && (
           <button className="collection-btn" onClick={goToAccount} title="Your username and collection">
@@ -3236,7 +3243,14 @@ export default function App() {
           )}
         </section>
 
-        {TEAM_BUILDER_ENABLED && (<section className="team-builder" id="team-builder">
+        {TEAM_BUILDER_ENABLED && (<div id="team-builder">
+          {!teamBuilderOpen ? (
+          <div className="team-builder-teaser">
+            <button type="button" className="primary-btn team-builder-open-btn" onClick={openTeamBuilder}>Team Builder <span>↗</span></button>
+            <p className="muted">Pick up to four pets, gear them up, and see how the team holds together.</p>
+          </div>
+          ) : (
+          <section className="team-builder">
           <div className="section-heading">
             <div>
               <div className="eyebrow">02 / TEAM BUILDER</div>
@@ -3426,10 +3440,12 @@ export default function App() {
             <button type="button" className="primary-btn" onClick={buildBestTeamFromCollection} disabled={!owned.size}>Best team from my collection ↗</button>
             <button type="button" className="secondary-btn" onClick={copyTeam} disabled={!teamAnalysis.filled.length}>Copy team</button>
             <button type="button" className="text-btn inline" onClick={clearTeam}>Clear team</button>
+            <button type="button" className="text-btn inline" onClick={() => setTeamBuilderOpen(false)}>Hide team builder</button>
           </div>
           {!owned.size && <p className="muted">“Best team from my collection” needs pets in My Collection — tick what you own in the Account tab first.</p>}
           <p className="muted">Your team is saved on this device only. Each pet takes one Head, one Neck and two Trinkets; an item can only be equipped once on the whole team.</p>
         </section>)}
+        </div>)}
 
         {(section === 'pets' || section === 'items') && (
         <>
