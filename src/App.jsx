@@ -502,8 +502,6 @@ export default function App() {
   // 20261219_account_bans.sql); the Admin section in the Account tab
   // only renders when this is true, so nobody else ever sees it.
   const [isAdmin, setIsAdmin] = useState(false)
-  const [banUsername, setBanUsername] = useState('')
-  const [banReason, setBanReason] = useState('')
   const [banBusy, setBanBusy] = useState(false)
   const [bannedUsers, setBannedUsers] = useState([]) // [{ user_id, username, reason, created_at }]
   const [bansLoading, setBansLoading] = useState(false)
@@ -1007,10 +1005,9 @@ export default function App() {
     setBansLoading(false)
   }
   useEffect(() => { if (isAdmin) loadBannedUsers(); else setBannedUsers([]) }, [isAdmin])
-  // Ban one account by its profiles row. banUser (the form below)
-  // looks the account up by username first, then calls this; the
-  // per-account drill-down calls it directly — same confirm, same
-  // RPC, same refresh, no second implementation.
+  // Ban one account by its profiles row. Only the per-account
+  // drill-down calls this ("Ban this account") — same confirm, same
+  // RPC, same refresh.
   const banTarget = async (target) => {
     if (!user || !isAdmin || !supabase) return
     if (!target) return
@@ -1018,32 +1015,12 @@ export default function App() {
     const display = target.display_name || target.username || 'this account'
     if (!window.confirm(`Ban ${display}? They won’t be able to sign in.`)) return
     setBanBusy(true)
-    const { error: rpcErr } = await supabase.rpc('ban_user', { p_target_user_id: target.id, p_reason: banReason.trim() || null })
+    const { error: rpcErr } = await supabase.rpc('ban_user', { p_target_user_id: target.id, p_reason: null })
     setBanBusy(false)
     if (rpcErr) { setToast(`Could not ban ${display}: ${rpcErr.message || 'database error'}`); return }
     setToast(`Banned ${display}.`)
-    setBanUsername(''); setBanReason('')
     await loadBannedUsers()
     await loadAdminDashboard()
-  }
-  const banUser = async () => {
-    if (!user || !isAdmin) return
-    const { name, error } = parseUsername(banUsername)
-    if (error) { setToast(error); return }
-    if (!supabase) { setToast('Database is not connected.'); return }
-    // Look the account up by username: exact match first, then a
-    // case-insensitive one so "halica_" still finds "Halica_".
-    let target = null
-    try {
-      const { data: exact } = await supabase.from('profiles').select('id,username,display_name').eq('username', name).maybeSingle()
-      target = exact || null
-      if (!target) {
-        const { data: ci } = await supabase.from('profiles').select('id,username,display_name').ilike('username', escapeLikePattern(name)).maybeSingle()
-        target = ci || null
-      }
-    } catch { /* fall through to the not-found message */ }
-    if (!target) { setToast(`No account with the username “${name}” exists.`); return }
-    await banTarget(target)
   }
   const unbanUser = async (b) => {
     if (!user || !isAdmin || !supabase) return
@@ -3037,35 +3014,6 @@ export default function App() {
                     </div>
                   )}
 
-                  <div className="detail-heading">BAN AN ACCOUNT</div>
-                  <p className="muted">Banned accounts can’t sign in. Their existing votes and comments stay on the site unless you remove them another way.</p>
-                  <label className="ban-form" title="Ban an account by username.">
-                    <span>Username to ban</span>
-                    <input
-                      className="ban-user-input"
-                      type="text"
-                      value={banUsername}
-                      onChange={(e) => setBanUsername(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); banUser() } }}
-                      placeholder="e.g. Halica_"
-                      aria-label="Username of the account to ban"
-                      maxLength={20}
-                    />
-                    <input
-                      className="ban-reason-input"
-                      type="text"
-                      value={banReason}
-                      onChange={(e) => setBanReason(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); banUser() } }}
-                      placeholder="Reason (optional)"
-                      aria-label="Reason for the ban (optional)"
-                      maxLength={200}
-                    />
-                    <button type="button" className="ban-btn" onClick={banUser} disabled={banBusy || !banUsername.trim()}>
-                      {banBusy ? 'Banning…' : 'Ban'}
-                    </button>
-                  </label>
-                  {bansLoading && <p className="muted">Loading banned accounts…</p>}
                 </div>
               )}
             </div>
