@@ -421,6 +421,8 @@ export default function App() {
   const [selectedList, setSelectedList] = useState(null) // user_lists row in detail view
   const [listCommentText, setListCommentText] = useState('')
   const [myListPublished, setMyListPublished] = useState(false)
+  const [myListId, setMyListId] = useState(null)
+  const [pendingListId, setPendingListId] = useState(null) // from a #list-<id> share link
   // Published-list detail filters (Dec 26, 2026): the same filter set
   // as the community board / My Rankings — Pets/Items, rarity tabs,
   // class filters for pets, slot filters for items.
@@ -665,7 +667,7 @@ export default function App() {
   const switchSection = (next) => {
     if (next === section) return
     setSection(next)
-    try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
+    try { if (window.location.hash === '#bug' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     if (next === 'account') return // Account tab has no rarity tab / filters
     setTab(next === 'pets' ? (listsView === 'sub1k' ? 'epic-rare' : 'legendary') : (listsView === 'sub1k' ? 'items-epic-rare' : 'items-legendary'))
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
@@ -680,7 +682,7 @@ export default function App() {
   const goToSectionAll = (next) => {
     setListsView(null); setSelectedList(null)
     setSection(next)
-    try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
+    try { if (window.location.hash === '#bug' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     setTab(next === 'pets' ? 'legendary' : 'items-legendary')
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     setClassFilter('all'); setOwnedOnly(false); setSearch('')
@@ -689,7 +691,7 @@ export default function App() {
   const goToAccount = () => {
     setListsView(null); setSelectedList(null)
     setSection('account')
-    try { if (window.location.hash === '#bug') window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
+    try { if (window.location.hash === '#bug' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
   }
   // Open the bug-report page (the form lives there, not on the homepage).
@@ -2188,17 +2190,17 @@ export default function App() {
     if (!supabase || !user) { setMyListPublished(false); return }
     try {
       const { data } = await supabase.from('user_lists').select('id').eq('user_id', user.id).maybeSingle()
-      setMyListPublished(!!data)
-    } catch { setMyListPublished(false) }
+      setMyListPublished(!!data); setMyListId(data ? data.id : null)
+    } catch { setMyListPublished(false); setMyListId(null) }
   }
   const publishList = async () => {
     if (!user || !myRankings.length) return
     if (!supabase) { dbUnavailable(); return }
     setListBusy(true)
-    const { error } = await supabase.from('user_lists').upsert({ user_id: user.id, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    const { data, error } = await supabase.from('user_lists').upsert({ user_id: user.id, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).select('id').single()
     setListBusy(false)
     if (error) { setToast('Could not publish your list — try again.'); return }
-    setMyListPublished(true)
+    setMyListPublished(true); if (data) setMyListId(data.id)
     setToast('Your list is published — it shows on the New lists page.')
     loadLists()
   }
@@ -2208,10 +2210,25 @@ export default function App() {
     const { error } = await supabase.from('user_lists').delete().eq('user_id', user.id)
     setListBusy(false)
     if (error) { setToast('Could not unpublish — try again.'); return }
-    setMyListPublished(false)
+    setMyListPublished(false); setMyListId(null)
     setSelectedList(null)
     setToast('Your list is unpublished.')
     loadLists()
+  }
+  // Share my published list: copy its link (opens the list for anyone).
+  const shareMyList = async () => {
+    if (!myListId) return
+    const url = `${window.location.origin}/#list-${myListId}`
+    const done = () => setToast('Link copied — share it anywhere.')
+    try {
+      await navigator.clipboard.writeText(url)
+      done()
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = url; document.body.appendChild(ta); ta.select()
+      try { document.execCommand('copy'); done() } catch { setToast(`Could not copy automatically — your list link is ${url}`) }
+      document.body.removeChild(ta)
+    }
   }
   const toggleListLike = async (listId) => {
     if (!user) { setToast('Sign in to like a list.'); setAuthOpen(true); return }
@@ -2316,10 +2333,22 @@ export default function App() {
       toggleListLike(l.id)
       return
     }
-    listCardTimerRef.current = setTimeout(() => { listCardTimerRef.current = null; setSelectedList(l); setListDetailSection('pets'); setListDetailTab('legendary'); setListDetailClassFilter('all'); setListDetailSlotFilter('all') }, 250)
+    listCardTimerRef.current = setTimeout(() => { listCardTimerRef.current = null; setSelectedList(l); try { window.history.replaceState(null, '', `#list-${l.id}`) } catch {} setListDetailSection('pets'); setListDetailTab('legendary'); setListDetailClassFilter('all'); setListDetailSlotFilter('all') }, 250)
   }
   useEffect(() => { if (listsView && listsView !== 'sub1k') loadLists() }, [listsView])
   useEffect(() => { loadMyList() }, [user])
+  // Shared list link: voidpetstierlist.com/#list-<id> opens that list.
+  useEffect(() => {
+    const m = window.location.hash.match(/^#list-([0-9a-f-]{36})$/i)
+    if (m) { setPendingListId(m[1]); setListsView('new') }
+  }, [])
+  useEffect(() => {
+    if (!pendingListId || !listsLoaded) return
+    const l = userLists.find((x) => x.id === pendingListId)
+    if (l) setSelectedList(l)
+    else setToast('That shared list could not be found.')
+    setPendingListId(null)
+  }, [pendingListId, listsLoaded, userLists])
 
   const renderListsPage = () => {
     const tabs = (
@@ -2336,7 +2365,7 @@ export default function App() {
       const comments = listComments.filter((c) => c.list_id === selectedList.id)
       return (
         <section className="lists-page" id="lists">
-          <button type="button" className="text-btn" onClick={() => setSelectedList(null)}>← All lists</button>
+          <button type="button" className="text-btn" onClick={() => { setSelectedList(null); try { window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {} }}>← All lists</button>
           {tabs}
           <h2>{meta.avatar && <img className="avatar" src={meta.avatar} alt="" />}{meta.name || 'A player'}&apos;s <em>list</em>{meta.floor != null && <span className="floor-badge">Floor {meta.floor}</span>}</h2>
           <p className="muted">{detailRankings.length} ranked · ♥ {meta.likes}{selectedList.created_at ? ` · ${fmtDate(selectedList.created_at)}` : ''}</p>
@@ -2597,7 +2626,7 @@ export default function App() {
                     ))}
                   </div>
                   {myListPublished ? (
-                    <p className="muted">Your list is published ✓ — it shows on the New lists page. <button type="button" className="text-btn inline" onClick={unpublishList} disabled={listBusy}>Unpublish</button></p>
+                    <p className="muted">Your list is published ✓ — it shows on the New lists page. <button type="button" className="text-btn inline" onClick={unpublishList} disabled={listBusy}>Unpublish</button> · <button type="button" className="text-btn inline" onClick={shareMyList}>Share</button></p>
                   ) : (
                     <p><button type="button" className="primary-btn" onClick={publishList} disabled={listBusy}>{listBusy ? 'Publishing…' : 'Publish my list ↗'}</button></p>
                   )}
