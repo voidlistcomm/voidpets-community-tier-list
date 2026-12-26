@@ -3066,6 +3066,7 @@ export default function App() {
                               const banned = bannedUsers.find((b) => b.user_id === adminSelectedUser.id)
                               if (banned) return <button type="button" className="secondary-btn" onClick={async () => { await unbanUser(banned); loadUserDetail(adminSelectedUser) }}>Unban this account</button>
                               if (adminSelectedUser.id === user.id) return null
+                              if (!isAdmin && adminSelectedUser.is_admin) return <span className="muted">Only an admin can ban an admin.</span>
                               if (!isAdmin && adminSelectedUser.is_moderator) return <span className="muted">Only an admin can ban a moderator.</span>
                               return <button type="button" className="ban-btn" onClick={async () => { await banTarget(adminSelectedUser); if (adminSelectedUser) loadUserDetail(adminSelectedUser) }} disabled={banBusy}>{banBusy ? 'Banning…' : 'Ban this account'}</button>
                             })()}
