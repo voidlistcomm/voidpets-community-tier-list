@@ -360,6 +360,10 @@ export default function App() {
   // No print dialog, no PDF.
   const sheetRef = useRef(null)
   const [sheetImage, setSheetImage] = useState(null) // data URL | null
+  // Collection image option: leave epic/rare gear out of the picture
+  // (legendary + Uber only). Remembered between visits.
+  const [sheetHideEpicRareGear, setSheetHideEpicRareGear] = useState(() => { try { return window.localStorage.getItem('voidpets-sheet-hide-epic-rare-gear') === '1' } catch { return false } })
+  const toggleSheetHideEpicRareGear = () => setSheetHideEpicRareGear((v) => { const next = !v; try { window.localStorage.setItem('voidpets-sheet-hide-epic-rare-gear', next ? '1' : '0') } catch {}; return next })
   const [sheetMaking, setSheetMaking] = useState(false)
   const openSheetAsImages = async () => {
     setSheetImage(null)
@@ -1536,7 +1540,8 @@ export default function App() {
   // slot (Head / Neck / Trinket), each sorted by rarity then name.
   const RARITY_ORDER = { Uber: 0, Legendary: 1, Epic: 2, Rare: 3, Common: 4 }
   const sheetOwnedPets = collectionEntries.filter((e) => e.category === 'pet' && owned.has(e.id))
-  const sheetOwnedItems = collectionEntries.filter((e) => e.category === 'item' && owned.has(e.id))
+  const sheetOwnedItems = collectionEntries.filter((e) => e.category === 'item' && owned.has(e.id) && (!sheetHideEpicRareGear || ['Legendary', 'Uber'].includes(e.rarity)))
+  const sheetItemTotal = sheetHideEpicRareGear ? 66 : 122 // 59 legendary + 7 Uber, or all 122
   const sheetPetTiers = TIERS.map((t) => ({ tier: t, list: sheetOwnedPets.filter((e) => communityTier(e.id) === t).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.list.length)
   const sheetItemSlots = ['Head', 'Neck', 'Trinket'].map((slot) => ({ slot, list: sheetOwnedItems.filter((e) => e.item_slot === slot).sort((a, b) => (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9) || a.name.localeCompare(b.name)) })).filter((g) => g.list.length)
   const sheetDate = new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' })
@@ -2682,6 +2687,10 @@ export default function App() {
                 <button type="button" className="collection-btn" onClick={openSheetAsImages} title="Opens your collection as one image — pets and items together">Collection image ↗</button>
               </div>
               {!owned.size && <p className="muted">Nothing ticked yet — open a group above and tap the pets and items you own, then make your image.</p>}
+              <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
+                <input type="checkbox" checked={sheetHideEpicRareGear} onChange={toggleSheetHideEpicRareGear} />
+                Don&apos;t include epic/rare gear in the image
+              </label>
               <button type="button" className="collection-group-toggle settings-toggle" onClick={() => setSettingsOpen((v) => !v)} aria-expanded={settingsOpen}>
                 <span className="detail-heading">SETTINGS</span>
                 <span aria-hidden="true">{settingsOpen ? '▾' : '▸'}</span>
@@ -3632,7 +3641,7 @@ export default function App() {
                 <div ref={sheetRef} className="sheet-capture">
                   <div className="eyebrow">VOIDPETS FIELD GUIDE · MY COLLECTION</div>
                   <p className="muted sheet-sub">
-                    {myUsername ? `${myUsername} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {ownedItemCount} of 122 items
+                    {myUsername ? `${myUsername} · ` : ''}{sheetDate} — {ownedPetCount} of 60 pets{ownedHfCount ? ` (${ownedHfCount} of 6 Higher Forms)` : ''} · {sheetOwnedItems.length} of {sheetItemTotal} items
                   </p>
                   <div className="detail-heading">PETS · {ownedPetCount} OWNED</div>
                 {sheetPetTiers.map((g) => (
@@ -3648,7 +3657,7 @@ export default function App() {
                   </div>
                 ))}
                 {!sheetPetTiers.length && <p className="muted">No pets owned yet.</p>}
-                  <div className="detail-heading" style={{ marginTop: 18 }}>ITEMS · {ownedItemCount} OWNED</div>
+                  <div className="detail-heading" style={{ marginTop: 18 }}>ITEMS · {sheetOwnedItems.length} OWNED</div>
                 {sheetItemSlots.map((g) => (
                   <div className="sheet-group" key={g.slot}>
                     <div className="sheet-slot-label">{g.slot.toUpperCase()}</div>
@@ -3661,7 +3670,7 @@ export default function App() {
                     </div>
                   </div>
                 ))}
-                {!sheetItemSlots.length && <p className="muted">No items owned yet.</p>}
+                {!sheetItemSlots.length && <p className="muted">{sheetHideEpicRareGear ? 'No legendary or Uber gear owned yet.' : 'No items owned yet.'}</p>}
                 </div>
               </>
             )}
