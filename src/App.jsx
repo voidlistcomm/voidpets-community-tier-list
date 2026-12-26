@@ -2406,11 +2406,6 @@ export default function App() {
               {user && myRankings.length > 0 && (
                 <>
                   <p className="muted">{myRankings.length} ranking{myRankings.length === 1 ? '' : 's'} · {myCommentLikes} like{myCommentLikes === 1 ? '' : 's'} on your comments. A green + means someone ranked it higher than you, a red − means lower.</p>
-                  {myListPublished ? (
-                    <p className="muted">Your list is published ✓ — it shows on the New lists page. <button type="button" className="text-btn inline" onClick={unpublishList} disabled={listBusy}>Unpublish</button></p>
-                  ) : (
-                    <p><button type="button" className="primary-btn" onClick={publishList} disabled={listBusy}>{listBusy ? 'Publishing…' : 'Publish my list ↗'}</button></p>
-                  )}
                   <div className="section-switch rankings-switch" role="group" aria-label="Rankings: pets or items">
                     <button type="button" className={rankingsSection === 'pets' ? 'active' : ''} aria-pressed={rankingsSection === 'pets'} onClick={() => switchRankingsSection('pets')}><span>Pets</span><small>{myRankings.filter((r) => r.entry.category === 'pet').length} ranked</small></button>
                     <button type="button" className={rankingsSection === 'items' ? 'active' : ''} aria-pressed={rankingsSection === 'items'} onClick={() => switchRankingsSection('items')}><span>Items</span><small>{myRankings.filter((r) => r.entry.category === 'item').length} ranked</small></button>
@@ -2461,6 +2456,11 @@ export default function App() {
                       </div>
                     ))}
                   </div>
+                  {myListPublished ? (
+                    <p className="muted">Your list is published ✓ — it shows on the New lists page. <button type="button" className="text-btn inline" onClick={unpublishList} disabled={listBusy}>Unpublish</button></p>
+                  ) : (
+                    <p><button type="button" className="primary-btn" onClick={publishList} disabled={listBusy}>{listBusy ? 'Publishing…' : 'Publish my list ↗'}</button></p>
+                  )}
                 </>
               )}
               <h2>My <em>Collection</em></h2>
