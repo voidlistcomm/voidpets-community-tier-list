@@ -392,15 +392,17 @@ export default function App() {
     setSheetImage(null)
     await captureSheetImage()
   }
+  const ownedBaseId = (id) => (typeof id === 'string' && id.endsWith('-support') ? id.slice(0, -8) : id)
   const toggleOwned = (id) => {
+    const baseId = ownedBaseId(id)
     setOwned((prev) => {
       const next = new Set(prev)
-      if (next.has(id)) next.delete(id); else next.add(id)
+      if (next.has(baseId)) next.delete(baseId); else next.add(baseId)
       try { window.localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify([...next])) } catch {}
       return next
     })
   }
-  const isOwned = (id) => owned.has(id)
+  const isOwned = (id) => owned.has(ownedBaseId(id))
   // Per-group Select all: applies to the entries currently listed in that
   // group — i.e. the whole group when no search is active, or only the
   // search-matching entries in that group when a search is active
@@ -1407,7 +1409,7 @@ export default function App() {
     else if (classView) { if (!classMatches(entry)) return false }
     else if (tab === 'legendary' && !(entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form'))) return false
     else if (tab === 'epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
-    if (ownedOnly && !owned.has(entry.id)) return false
+    if (ownedOnly && !isOwned(entry.id)) return false
     return tierFilter === 'all' || boardTier(entry.id) === tierFilter
     })
   }, [entries, tab, tierFilter, rarityFilter, slotFilter, collectionFilter, classFilter, votes, sub1kVotes, listsView, user, owned, ownedOnly])
