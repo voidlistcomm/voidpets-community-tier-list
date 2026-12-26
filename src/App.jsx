@@ -2426,6 +2426,12 @@ export default function App() {
             )}
           </div>
 
+          {listsView === 'sub1k' && (
+            <div className="sub1k-banner">
+              <b>SUB 1K LIST</b> — epics and rares only. A separate board: votes here don&apos;t touch the main list or your rankings. Notes are shared with the main list.
+              <button type="button" className="text-btn inline" onClick={backToBoard}>Back to the main list</button>
+            </div>
+          )}
           {(section === 'pets' || section === 'items') && (!listsView || listsView === 'sub1k') && (
           <div className="section-switch" role="group" aria-label="Choose pets or items">
             <button
@@ -2921,12 +2927,6 @@ export default function App() {
             </section>
           ) : (
           <>{listsView && listsView !== 'sub1k' ? renderListsPage() : (<>
-          {listsView === 'sub1k' && (
-            <div className="sub1k-banner">
-              <b>SUB 1K LIST</b> — epics and rares only. A separate board: votes here don&apos;t touch the main list or your rankings. Notes are shared with the main list.
-              <button type="button" className="text-btn inline" onClick={backToBoard}>Back to the main list</button>
-            </div>
-          )}
           {section === 'pets' && (
             <div className="class-buttons" role="group" aria-label="Filter pets by class">
               {['tank', 'support', 'healer', 'attacker'].map((c) => (
