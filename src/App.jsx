@@ -2426,7 +2426,7 @@ export default function App() {
             )}
           </div>
 
-          {(section === 'pets' || section === 'items') && (
+          {(section === 'pets' || section === 'items') && (!listsView || listsView === 'sub1k') && (
           <div className="section-switch" role="group" aria-label="Choose pets or items">
             <button
               type="button"
