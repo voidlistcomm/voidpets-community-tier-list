@@ -362,14 +362,13 @@ export default function App() {
   const [sheetImage, setSheetImage] = useState(null) // data URL | null
   const [sheetMaking, setSheetMaking] = useState(false)
   const openSheetAsImages = async () => {
-    if (!owned.size) return
     setSheetImage(null)
     setSheetOpen(true)
     setSheetMaking(true)
     // Let the sheet render before capturing it.
     await new Promise((r) => setTimeout(r, 300))
     try {
-      const canvas = sheetRef.current ? await html2canvas(sheetRef.current, { backgroundColor: '#fff0f5', scale: 2 }) : null
+      const canvas = sheetRef.current ? await html2canvas(sheetRef.current, { backgroundColor: '#fff0f5', scale: 3 }) : null
       setSheetImage(canvas ? canvas.toDataURL('image/png') : null)
     } catch (err) {
       console.error('collection image failed', err)
@@ -2680,8 +2679,9 @@ export default function App() {
               ))}
               {!collectionFiltered.length && <p className="muted">Nothing matches that search in this section.</p>}
               <div className="collection-actions">
-                <button type="button" className="collection-btn" onClick={openSheetAsImages} disabled={!owned.size} title="Opens your collection as one image — pets and items together">Collection image ↗</button>
+                <button type="button" className="collection-btn" onClick={openSheetAsImages} title="Opens your collection as one image — pets and items together">Collection image ↗</button>
               </div>
+              {!owned.size && <p className="muted">Nothing ticked yet — open a group above and tap the pets and items you own, then make your image.</p>}
               <button type="button" className="collection-group-toggle settings-toggle" onClick={() => setSettingsOpen((v) => !v)} aria-expanded={settingsOpen}>
                 <span className="detail-heading">SETTINGS</span>
                 <span aria-hidden="true">{settingsOpen ? '▾' : '▸'}</span>
