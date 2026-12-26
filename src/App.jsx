@@ -365,9 +365,7 @@ export default function App() {
   const [sheetHideEpicRareGear, setSheetHideEpicRareGear] = useState(() => { try { return window.localStorage.getItem('voidpets-sheet-hide-epic-rare-gear') === '1' } catch { return false } })
   const toggleSheetHideEpicRareGear = () => setSheetHideEpicRareGear((v) => { const next = !v; try { window.localStorage.setItem('voidpets-sheet-hide-epic-rare-gear', next ? '1' : '0') } catch {}; return next })
   const [sheetMaking, setSheetMaking] = useState(false)
-  const openSheetAsImages = async () => {
-    setSheetImage(null)
-    setSheetOpen(true)
+  const captureSheetImage = async () => {
     setSheetMaking(true)
     // Let the sheet render before capturing it.
     await new Promise((r) => setTimeout(r, 300))
@@ -380,6 +378,19 @@ export default function App() {
     } finally {
       setSheetMaking(false)
     }
+  }
+  const openSheetAsImages = async () => {
+    setSheetImage(null)
+    setSheetOpen(true)
+    await captureSheetImage()
+  }
+  // Flip the epic/rare-gear option from inside the image modal and
+  // re-take the picture with the new setting.
+  const toggleSheetHideEpicRareGearInModal = async () => {
+    if (sheetMaking) return
+    toggleSheetHideEpicRareGear()
+    setSheetImage(null)
+    await captureSheetImage()
   }
   const toggleOwned = (id) => {
     setOwned((prev) => {
@@ -2687,10 +2698,6 @@ export default function App() {
                 <button type="button" className="collection-btn" onClick={openSheetAsImages} title="Opens your collection as one image — pets and items together">Collection image ↗</button>
               </div>
               {!owned.size && <p className="muted">Nothing ticked yet — open a group above and tap the pets and items you own, then make your image.</p>}
-              <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
-                <input type="checkbox" checked={sheetHideEpicRareGear} onChange={toggleSheetHideEpicRareGear} />
-                Don&apos;t include epic/rare gear in the image
-              </label>
               <button type="button" className="collection-group-toggle settings-toggle" onClick={() => setSettingsOpen((v) => !v)} aria-expanded={settingsOpen}>
                 <span className="detail-heading">SETTINGS</span>
                 <span aria-hidden="true">{settingsOpen ? '▾' : '▸'}</span>
@@ -3632,7 +3639,13 @@ export default function App() {
               <div className="sheet-images">
                 <figure className="sheet-image">
                   <img src={sheetImage} alt="My collection" />
-                  <a className="primary-btn small" href={sheetImage} download="voidpets-collection.png">Save collection image ↓</a>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                    <a className="primary-btn small" href={sheetImage} download="voidpets-collection.png">Save collection image ↓</a>
+                    <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <input type="checkbox" checked={sheetHideEpicRareGear} onChange={toggleSheetHideEpicRareGearInModal} disabled={sheetMaking} />
+                      Don&apos;t include epic/rare gear
+                    </label>
+                  </div>
                 </figure>
               </div>
             ) : (
