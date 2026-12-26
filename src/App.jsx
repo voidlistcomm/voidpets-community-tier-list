@@ -421,6 +421,13 @@ export default function App() {
   const [selectedList, setSelectedList] = useState(null) // user_lists row in detail view
   const [listCommentText, setListCommentText] = useState('')
   const [myListPublished, setMyListPublished] = useState(false)
+  // Published-list detail filters (Dec 26, 2026): the same filter set
+  // as the community board / My Rankings — Pets/Items, rarity tabs,
+  // class filters for pets, slot filters for items.
+  const [listDetailSection, setListDetailSection] = useState('pets')
+  const [listDetailTab, setListDetailTab] = useState('legendary')
+  const [listDetailClassFilter, setListDetailClassFilter] = useState('all')
+  const [listDetailSlotFilter, setListDetailSlotFilter] = useState('all')
   const [listBusy, setListBusy] = useState(false)
   const listCardTimerRef = useRef(null)
   const [descriptions, setDescriptions] = useState([])
@@ -2185,6 +2192,29 @@ export default function App() {
       .sort((a, b) => a.entry.name.localeCompare(b.entry.name))
   }
   const listRankingGroups = (l) => TIERS.map((t) => ({ tier: t, list: listRankings(l).filter((r) => r.tier === t) })).filter((g) => g.list.length)
+  const switchListDetailSection = (next) => {
+    setListDetailSection(next)
+    setListDetailTab(next === 'pets' ? 'legendary' : 'items-legendary')
+    setListDetailClassFilter('all'); setListDetailSlotFilter('all')
+  }
+  const listDetailFiltered = useMemo(() => {
+    if (!selectedList) return []
+    const classView = listDetailSection === 'pets' && listDetailClassFilter !== 'all'
+    return listRankings(selectedList).filter(({ entry }) => {
+      if (listDetailSection === 'pets') {
+        if (entry.category !== 'pet') return false
+        if (classView) return (CLASS_ROLES[listDetailClassFilter] || []).includes(entry.role)
+        if (listDetailTab === 'legendary') return entry.rarity === 'Legendary' || entry.id.endsWith('-higher-form')
+        return ['Epic', 'Rare'].includes(entry.rarity)
+      }
+      if (entry.category !== 'item') return false
+      if (listDetailTab === 'items-legendary' && !['Legendary', 'Uber'].includes(entry.rarity)) return false
+      if (listDetailTab === 'items-epic-rare' && !['Epic', 'Rare'].includes(entry.rarity)) return false
+      if (listDetailSlotFilter !== 'all' && entry.item_slot !== listDetailSlotFilter) return false
+      return true
+    })
+  }, [selectedList, listDetailSection, listDetailTab, listDetailClassFilter, listDetailSlotFilter, votes, collectionEntries])
+  const listDetailGroups = TIERS.map((t) => ({ tier: t, list: listDetailFiltered.filter((r) => r.tier === t) })).filter((g) => g.list.length)
   const topEntryForList = (l) => {
     const withEntry = votes.filter((v) => v.user_id === l.user_id)
       .map((v) => ({ entry: collectionEntries.find((e) => e.id === v.entry_id), tier: v.tier }))
@@ -2223,7 +2253,7 @@ export default function App() {
       toggleListLike(l.id)
       return
     }
-    listCardTimerRef.current = setTimeout(() => { listCardTimerRef.current = null; setSelectedList(l) }, 250)
+    listCardTimerRef.current = setTimeout(() => { listCardTimerRef.current = null; setSelectedList(l); setListDetailSection('pets'); setListDetailTab('legendary'); setListDetailClassFilter('all'); setListDetailSlotFilter('all') }, 250)
   }
   useEffect(() => { if (listsView && listsView !== 'sub1k') loadLists() }, [listsView])
   useEffect(() => { loadMyList() }, [user])
@@ -2239,20 +2269,49 @@ export default function App() {
     )
     if (selectedList) {
       const meta = listMeta(selectedList)
-      const groups = listRankingGroups(selectedList)
+      const detailRankings = listRankings(selectedList)
       const comments = listComments.filter((c) => c.list_id === selectedList.id)
       return (
         <section className="lists-page" id="lists">
           <button type="button" className="text-btn" onClick={() => setSelectedList(null)}>← All lists</button>
           {tabs}
           <h2>{meta.name || 'A player'}&apos;s <em>list</em>{meta.floor != null && <span className="floor-badge">Floor {meta.floor}</span>}</h2>
-          <p className="muted">{listRankings(selectedList).length} ranked · ♥ {meta.likes}{selectedList.created_at ? ` · ${fmtDate(selectedList.created_at)}` : ''}</p>
+          <p className="muted">{detailRankings.length} ranked · ♥ {meta.likes}{selectedList.created_at ? ` · ${fmtDate(selectedList.created_at)}` : ''}</p>
           <button type="button" className={`like-btn${meta.likedByMe ? ' liked' : ''}`} onClick={() => toggleListLike(selectedList.id)} disabled={!user} title={!user ? 'Sign in to like this list' : meta.likedByMe ? 'Unlike this list' : 'Like this list'}>
             {meta.likedByMe ? '♥' : '♡'} {meta.likes}
           </button>
-          {groups.length === 0 && <p className="muted">This player hasn&apos;t ranked anything yet.</p>}
+          {detailRankings.length === 0 && <p className="muted">This player hasn&apos;t ranked anything yet.</p>}
+          <div className="section-switch rankings-switch" role="group" aria-label="List: pets or items">
+            <button type="button" className={listDetailSection === 'pets' ? 'active' : ''} aria-pressed={listDetailSection === 'pets'} onClick={() => switchListDetailSection('pets')}><span>Pets</span><small>{detailRankings.filter((r) => r.entry.category === 'pet').length} ranked</small></button>
+            <button type="button" className={listDetailSection === 'items' ? 'active' : ''} aria-pressed={listDetailSection === 'items'} onClick={() => switchListDetailSection('items')}><span>Items</span><small>{detailRankings.filter((r) => r.entry.category === 'item').length} ranked</small></button>
+          </div>
+          <div className="tabs">
+            {(listDetailSection === 'pets' ? PET_TABS : ITEM_TABS_LIST).map((t) => (
+              <button key={t.id} className={listDetailTab === t.id && listDetailClassFilter === 'all' ? 'active' : ''} onClick={() => { setListDetailTab(t.id); setListDetailClassFilter('all'); setListDetailSlotFilter('all') }}>
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+          {listDetailSection === 'pets' ? (
+            <div className="class-buttons" role="group" aria-label="Filter list pets by class">
+              {['tank', 'support', 'healer', 'attacker'].map((c) => (
+                <button key={c} type="button" className={listDetailClassFilter === c ? 'active' : ''} aria-pressed={listDetailClassFilter === c} onClick={() => setListDetailClassFilter(listDetailClassFilter === c ? 'all' : c)}>
+                  {CLASS_LABELS[c]}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="class-buttons" role="group" aria-label="Filter list items by equipment slot">
+              {['Head', 'Neck', 'Trinket'].map((sl) => (
+                <button key={sl} type="button" className={listDetailSlotFilter === sl ? 'active' : ''} aria-pressed={listDetailSlotFilter === sl} onClick={() => { if (sl === 'Trinket' && listDetailTab === 'items-legendary') setListDetailTab('items-epic-rare'); setListDetailSlotFilter(listDetailSlotFilter === sl ? 'all' : sl) }}>
+                  {sl}
+                </button>
+              ))}
+            </div>
+          )}
+          {detailRankings.length > 0 && listDetailFiltered.length === 0 && <p className="muted">Nothing ranked here — try another filter.</p>}
           <div className="tier-board my-rankings-board">
-            {groups.map((g) => (
+            {listDetailGroups.map((g) => (
               <div className="tier-row" key={g.tier}>
                 <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
                 <div className="tier-content">
