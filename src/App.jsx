@@ -2384,6 +2384,17 @@ export default function App() {
     )
   }
 
+  // The four lists options — on the Sub 1K page they sit at the very top
+  // (where the board heading was), on the main board under the search.
+  const listsNav = (
+    <div className="section-switch lists-nav" role="group" aria-label="Community lists">
+      <button type="button" onClick={() => openLists('new')}><span>New lists</span></button>
+      <button type="button" onClick={() => openLists('top')}><span>Top rated</span></button>
+      <button type="button" onClick={() => openLists('floor')}><span>Highest floor</span></button>
+      <button type="button" className={listsView === 'sub1k' ? 'active' : ''} aria-pressed={listsView === 'sub1k'} onClick={() => openLists('sub1k')}><span>Sub 1K</span></button>
+    </div>
+  )
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -2412,7 +2423,8 @@ export default function App() {
 
       <main>
         <section className="tier-section" id="tier-list">
-          {section !== 'bug' && !(listsView && listsView !== 'sub1k') && (
+          {listsView === 'sub1k' && listsNav}
+          {section !== 'bug' && !listsView && (
           <div className="section-heading">
             {section === 'account' ? (
               <div>
@@ -3027,12 +3039,7 @@ export default function App() {
             )}
             <p className="muted">Searches every item, pet or type.</p>
           </div>
-          <div className="section-switch lists-nav" role="group" aria-label="Community lists">
-            <button type="button" onClick={() => openLists('new')}><span>New lists</span></button>
-            <button type="button" onClick={() => openLists('top')}><span>Top rated</span></button>
-            <button type="button" onClick={() => openLists('floor')}><span>Highest floor</span></button>
-            <button type="button" className={listsView === 'sub1k' ? 'active' : ''} aria-pressed={listsView === 'sub1k'} onClick={() => openLists('sub1k')}><span>Sub 1K</span></button>
-          </div>
+          {listsView !== 'sub1k' && listsNav}
           </>)}
           </>
           )}
