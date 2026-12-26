@@ -294,7 +294,7 @@ export default function App() {
   // within the current section: pets = 'legendary' | 'epic-rare',
   // items = 'items-legendary' | 'items-epic-rare'. The Account tab has
   // no rarity tab — it holds the username and collection controls.
-  const [section, setSection] = useState(() => (typeof window !== 'undefined' && window.location.hash === '#bug' ? 'bug' : 'pets'))
+  const [section, setSection] = useState(() => (typeof window !== 'undefined' && (window.location.hash === '#bug' ? 'bug' : window.location.hash === '#team' ? 'team' : 'pets')))
   const [entries, setEntries] = useState(bundledEntries)
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
@@ -687,7 +687,7 @@ export default function App() {
   const switchSection = (next) => {
     if (next === section) return
     setSection(next)
-    try { if (window.location.hash === '#bug' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
+    try { if (window.location.hash === '#bug' || window.location.hash === '#team' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     if (next === 'account') return // Account tab has no rarity tab / filters
     setTab(next === 'pets' ? (listsView === 'sub1k' ? 'epic-rare' : 'legendary') : (listsView === 'sub1k' ? 'items-epic-rare' : 'items-legendary'))
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
@@ -702,7 +702,7 @@ export default function App() {
   const goToSectionAll = (next) => {
     setListsView(null); setSelectedList(null)
     setSection(next)
-    try { if (window.location.hash === '#bug' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
+    try { if (window.location.hash === '#bug' || window.location.hash === '#team' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     setTab(next === 'pets' ? 'legendary' : 'items-legendary')
     setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all')
     setClassFilter('all'); setOwnedOnly(false); setSearch('')
@@ -711,13 +711,20 @@ export default function App() {
   const goToAccount = () => {
     setListsView(null); setSelectedList(null)
     setSection('account')
-    try { if (window.location.hash === '#bug' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
+    try { if (window.location.hash === '#bug' || window.location.hash === '#team' || window.location.hash.startsWith('#list-')) window.history.replaceState(null, '', window.location.pathname + window.location.search) } catch {}
     document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
   }
   // Open the bug-report page (the form lives there, not on the homepage).
   const goToBug = () => {
     setSection('bug')
     try { window.history.replaceState(null, '', '#bug') } catch {}
+    document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
+  }
+  // Open the Team Builder page (its own page since Dec 26, 2026).
+  const goToTeam = () => {
+    setListsView(null); setSelectedList(null)
+    setSection('team')
+    try { window.history.replaceState(null, '', '#team') } catch {}
     document.getElementById('tier-list')?.scrollIntoView({ behavior: 'smooth' })
   }
   const ITEM_TABS = ['items-legendary', 'items-epic-rare']
@@ -1656,13 +1663,6 @@ export default function App() {
   const [showPickerWhenFull, setShowPickerWhenFull] = useState(false)
   const [gearPicker, setGearPicker] = useState(null) // { petSlot, itemSlot } | null
   const [gearSearch, setGearSearch] = useState('')
-  // Team Builder lives behind a button above the VoidPros section (Dec 26,
-  // 2026) — closed by default, opens in place when tapped.
-  const [teamBuilderOpen, setTeamBuilderOpen] = useState(false)
-  const openTeamBuilder = () => {
-    setTeamBuilderOpen(true)
-    setTimeout(() => document.getElementById('team-builder')?.scrollIntoView({ behavior: 'smooth' }), 60)
-  }
   useEffect(() => {
     try { window.localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(team)) } catch {}
   }, [team])
@@ -2577,14 +2577,14 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        {(section === 'account' || section === 'bug' || listsView) ? (
+        {(section === 'account' || section === 'bug' || section === 'team' || listsView) ? (
           <button type="button" className="brand brand-back" onClick={() => goToSectionAll('pets')} title="Go back to the Voidpets Field Guide">
             <span className="brand-back-arrow">←</span><span className="brand-mark">✳</span><span>Tierlist</span>
           </button>
         ) : (
           <a className="brand" href="#"><span className="brand-mark">✳</span><span>Tierlist</span></a>
         )}
-        {(section === 'pets' || section === 'items') && <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team-builder" onClick={(e) => { e.preventDefault(); openTeamBuilder() }}>Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>}
+        {(section === 'pets' || section === 'items') && <nav><a href="#tier-list">Tier list</a>{TEAM_BUILDER_ENABLED && <a href="#team" onClick={(e) => { e.preventDefault(); goToTeam() }}>Team Builder</a>}<a href="#new-arrivals">New Arrivals</a><a href="#about">About</a></nav>}
         <div className="account-area">
           {section !== 'account' && (
           <button className="collection-btn" onClick={goToAccount} title="Your username and collection">
@@ -2603,7 +2603,7 @@ export default function App() {
       <main>
         <section className="tier-section" id="tier-list">
           {listsView === 'sub1k' && (section === 'pets' || section === 'items') && listsNav}
-          {section !== 'bug' && !listsView && (
+          {section !== 'bug' && section !== 'team' && !listsView && (
           <div className="section-heading">
             {section === 'account' ? (
               <div>
@@ -3136,121 +3136,9 @@ export default function App() {
                 {bugSent && <p className="bug-done">Thanks — your report was received. We&apos;ll take a look.</p>}
               </form>
             </section>
-          ) : (
-          <>{listsView && listsView !== 'sub1k' ? renderListsPage() : (<>
-          {section === 'pets' && (
-            <div className="class-buttons" role="group" aria-label="Filter pets by class">
-              {['tank', 'support', 'healer', 'attacker'].map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className={classFilter === c ? 'active' : ''}
-                  aria-pressed={classFilter === c}
-                  title={c === 'support' ? 'Support pets' : c === 'healer' ? 'Healer pets' : c === 'attacker' ? 'Fighter pets' : 'Tank pets'}
-                  onClick={() => setClassFilter(classFilter === c ? 'all' : c)}
-                >
-                  {CLASS_LABELS[c]}
-                </button>
-              ))}
-              <label className="owned-check"><input type="checkbox" checked={ownedOnly} onChange={(e) => setOwnedOnly(e.target.checked)} aria-label="Show only pets you own" /> Only mine</label>
-            </div>
-          )}
-
-          {section === 'items' && (
-            <div className="class-buttons" role="group" aria-label="Filter items by equipment slot">
-              {[...itemSlots].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={slotFilter === s ? 'active' : ''}
-                  aria-pressed={slotFilter === s}
-                  title={`${s} items`}
-                  onClick={() => {
-                    if (slotFilter === s) { setSlotFilter('all'); return }
-                    setSlotFilter(s)
-                    // A slot with no items on the current rarity tab (e.g. every
-                    // Trinket is Epic/Rare, so the Legendary tab is empty for it)
-                    // jumps to the tab that actually has that slot's items.
-                    const inTab = (t) => entries.some((e) => e.category === 'item' && e.item_slot === s &&
-                      (t === 'items-legendary' ? ['Legendary', 'Uber'].includes(e.rarity) : ['Epic', 'Rare'].includes(e.rarity)))
-                    if (tab === 'items-legendary' && !inTab('items-legendary') && inTab('items-epic-rare')) setTab('items-epic-rare')
-                    else if (tab === 'items-epic-rare' && !inTab('items-epic-rare') && inTab('items-legendary')) setTab('items-legendary')
-                  }}
-                >
-                  {s}
-                </button>
-              ))}
-              <label className="owned-check"><input type="checkbox" checked={ownedOnly} onChange={(e) => setOwnedOnly(e.target.checked)} aria-label="Show only items you own" /> Only mine</label>
-            </div>
-          )}
-
-          <div className="tabs">
-            {boardTabs.map((t) => (
-              <button key={t.id} className={tab === t.id && !classView ? 'active' : ''} onClick={() => { setTab(t.id); setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all'); setClassFilter('all') }}>
-                <span>{t.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {loading && <p className="muted">Loading the field guide…</p>}
-          {loadError && <p className="muted">Live data note: {loadError}</p>}
-          {!loading && !visible.length && (
-            <p className="muted">No entries match those filters. Try clearing the search or a filter.</p>
-          )}
-
-          <div className="tier-board">
-            {tierRows.map((row) => (
-              <div className="tier-row" key={row.tier}>
-                <div className="tier-label" style={{ background: TIER_COLORS[row.tier] }}><b>{row.tier}</b><small>TIER</small></div>
-                <div className="tier-content">
-                  {row.entries.length ? row.entries.map((entry) => (
-                    <button key={entry.id} className={isOwned(entry.id) ? 'entry-chip owned' : 'entry-chip'} onClick={() => { setSelected(entry); setToast('') }}>
-                      {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
-                      {entry.image_url
-                        ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                        : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
-                    </button>
-                  )) : <span className="empty-tier">Nothing here yet — your vote could put the first one in.</span>}
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="board-footnote">
-            {listsView === 'sub1k'
-              ? 'Sub 1K placement is the Sub 1K vote, plain and simple — most votes wins. These votes never touch the main list.'
-              : 'Tier placement is the community vote, plain and simple — most votes wins. Change your vote whenever you like.'}
-          </p>
-          <div className="jump-search">
-            <div className="eyebrow">FIND A PET OR ITEM</div>
-            <label className="searchbox"><span>⌕</span>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search all pets and items..." aria-label="Search all pets and items" />
-            </label>
-            {jumpResults.length > 0 && (
-              <div className={isTypeQuery ? 'jump-results jump-results-all' : 'jump-results'} role="listbox" aria-label="Matching pets and items">
-                {jumpResults.map((e) => (
-                  <button key={e.id} type="button" onClick={() => jumpToEntry(e)}>
-                    <span>{e.name}</span>
-                    <small>{e.category === 'item' ? 'Item' : 'Pet'} · {e.rarity} · Tier {jumpTier(e)}</small>
-                  </button>
-                ))}
-              </div>
-            )}
-            <p className="muted">Searches every item, pet or type.</p>
-          </div>
-          {listsView !== 'sub1k' && listsNav}
-          </>)}
-          </>
-          )}
-        </section>
-
-        {TEAM_BUILDER_ENABLED && (<div id="team-builder">
-          {!teamBuilderOpen ? (
-          <div className="team-builder-teaser">
-            <button type="button" className="primary-btn team-builder-open-btn" onClick={openTeamBuilder}>Team Builder <span>↗</span></button>
-            <p className="muted">Pick up to four pets, gear them up, and see how the team holds together.</p>
-          </div>
-          ) : (
-          <section className="team-builder">
+          ) : section === 'team' ? (
+          <section className="team-builder" id="team-builder">
+            <button type="button" className="text-btn" onClick={() => goToSectionAll('pets')}>← Back to the tier list</button>
           <div className="section-heading">
             <div>
               <div className="eyebrow">02 / TEAM BUILDER</div>
@@ -3440,11 +3328,121 @@ export default function App() {
             <button type="button" className="primary-btn" onClick={buildBestTeamFromCollection} disabled={!owned.size}>Best team from my collection ↗</button>
             <button type="button" className="secondary-btn" onClick={copyTeam} disabled={!teamAnalysis.filled.length}>Copy team</button>
             <button type="button" className="text-btn inline" onClick={clearTeam}>Clear team</button>
-            <button type="button" className="text-btn inline" onClick={() => setTeamBuilderOpen(false)}>Hide team builder</button>
           </div>
           {!owned.size && <p className="muted">“Best team from my collection” needs pets in My Collection — tick what you own in the Account tab first.</p>}
-          <p className="muted">Your team is saved on this device only. Each pet takes one Head, one Neck and two Trinkets; an item can only be equipped once on the whole team.</p>
-        </section>)}
+        </section>
+          ) : (
+          <>{listsView && listsView !== 'sub1k' ? renderListsPage() : (<>
+          {section === 'pets' && (
+            <div className="class-buttons" role="group" aria-label="Filter pets by class">
+              {['tank', 'support', 'healer', 'attacker'].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={classFilter === c ? 'active' : ''}
+                  aria-pressed={classFilter === c}
+                  title={c === 'support' ? 'Support pets' : c === 'healer' ? 'Healer pets' : c === 'attacker' ? 'Fighter pets' : 'Tank pets'}
+                  onClick={() => setClassFilter(classFilter === c ? 'all' : c)}
+                >
+                  {CLASS_LABELS[c]}
+                </button>
+              ))}
+              <label className="owned-check"><input type="checkbox" checked={ownedOnly} onChange={(e) => setOwnedOnly(e.target.checked)} aria-label="Show only pets you own" /> Only mine</label>
+            </div>
+          )}
+
+          {section === 'items' && (
+            <div className="class-buttons" role="group" aria-label="Filter items by equipment slot">
+              {[...itemSlots].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={slotFilter === s ? 'active' : ''}
+                  aria-pressed={slotFilter === s}
+                  title={`${s} items`}
+                  onClick={() => {
+                    if (slotFilter === s) { setSlotFilter('all'); return }
+                    setSlotFilter(s)
+                    // A slot with no items on the current rarity tab (e.g. every
+                    // Trinket is Epic/Rare, so the Legendary tab is empty for it)
+                    // jumps to the tab that actually has that slot's items.
+                    const inTab = (t) => entries.some((e) => e.category === 'item' && e.item_slot === s &&
+                      (t === 'items-legendary' ? ['Legendary', 'Uber'].includes(e.rarity) : ['Epic', 'Rare'].includes(e.rarity)))
+                    if (tab === 'items-legendary' && !inTab('items-legendary') && inTab('items-epic-rare')) setTab('items-epic-rare')
+                    else if (tab === 'items-epic-rare' && !inTab('items-epic-rare') && inTab('items-legendary')) setTab('items-legendary')
+                  }}
+                >
+                  {s}
+                </button>
+              ))}
+              <label className="owned-check"><input type="checkbox" checked={ownedOnly} onChange={(e) => setOwnedOnly(e.target.checked)} aria-label="Show only items you own" /> Only mine</label>
+            </div>
+          )}
+
+          <div className="tabs">
+            {boardTabs.map((t) => (
+              <button key={t.id} className={tab === t.id && !classView ? 'active' : ''} onClick={() => { setTab(t.id); setTierFilter('all'); setRarityFilter('all'); setSlotFilter('all'); setCollectionFilter('all'); setClassFilter('all') }}>
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {loading && <p className="muted">Loading the field guide…</p>}
+          {loadError && <p className="muted">Live data note: {loadError}</p>}
+          {!loading && !visible.length && (
+            <p className="muted">No entries match those filters. Try clearing the search or a filter.</p>
+          )}
+
+          <div className="tier-board">
+            {tierRows.map((row) => (
+              <div className="tier-row" key={row.tier}>
+                <div className="tier-label" style={{ background: TIER_COLORS[row.tier] }}><b>{row.tier}</b><small>TIER</small></div>
+                <div className="tier-content">
+                  {row.entries.length ? row.entries.map((entry) => (
+                    <button key={entry.id} className={isOwned(entry.id) ? 'entry-chip owned' : 'entry-chip'} onClick={() => { setSelected(entry); setToast('') }}>
+                      {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
+                      {entry.image_url
+                        ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                        : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                    </button>
+                  )) : <span className="empty-tier">Nothing here yet — your vote could put the first one in.</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="board-footnote">
+            {listsView === 'sub1k'
+              ? 'Sub 1K placement is the Sub 1K vote, plain and simple — most votes wins. These votes never touch the main list.'
+              : 'Tier placement is the community vote, plain and simple — most votes wins. Change your vote whenever you like.'}
+          </p>
+          <div className="jump-search">
+            <div className="eyebrow">FIND A PET OR ITEM</div>
+            <label className="searchbox"><span>⌕</span>
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search all pets and items..." aria-label="Search all pets and items" />
+            </label>
+            {jumpResults.length > 0 && (
+              <div className={isTypeQuery ? 'jump-results jump-results-all' : 'jump-results'} role="listbox" aria-label="Matching pets and items">
+                {jumpResults.map((e) => (
+                  <button key={e.id} type="button" onClick={() => jumpToEntry(e)}>
+                    <span>{e.name}</span>
+                    <small>{e.category === 'item' ? 'Item' : 'Pet'} · {e.rarity} · Tier {jumpTier(e)}</small>
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="muted">Searches every item, pet or type.</p>
+          </div>
+          {listsView !== 'sub1k' && listsNav}
+          </>)}
+          </>
+          )}
+        </section>
+
+        {(section === 'pets' || section === 'items') && TEAM_BUILDER_ENABLED && (<div id="team-builder">
+          <div className="team-builder-teaser">
+            <button type="button" className="primary-btn team-builder-open-btn" onClick={goToTeam}>Team Builder <span>↗</span></button>
+            <p className="muted">Pick up to four pets, gear them up, and see how the team holds together.</p>
+          </div>
         </div>)}
 
         {(section === 'pets' || section === 'items') && (

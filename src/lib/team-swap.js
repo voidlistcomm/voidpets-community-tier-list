@@ -241,11 +241,20 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
   if (missingGroup) {
     const pick = pool.filter((e) => missingGroup.roles.includes(e.role)).sort(sortByTier)[0]
     if (pick) {
-      const out = rankOuts(pick)[0]
+      // The outgoing pet must not come from the group we're trying to
+      // fill — swapping the only Fighter for another Fighter adds no
+      // Fighter at all (Dec 26, 2026: Gluttony IS a Fighter, and the
+      // old code suggested swapping him out while claiming the team
+      // had no Fighter).
+      const out = rankOuts(pick).filter((p) => !missingGroup.roles.includes(p.role))[0]
       if (out) {
+        const have = groupCount(roles, missingGroup)
+        const missingPhrase = have === 0
+          ? `Your team has no ${missingGroup.key}.`
+          : `Your team only has ${have} ${missingGroup.key} — it needs ${missingGroup.min}.`
         return {
           action: 'swap', pet: pick, out,
-          reason: `Your team has no ${missingGroup.key}. Swap out ${out.name} for ${pick.name} — ${pick.name} fills the missing ${missingGroup.key} role${ownedPool.length ? ` and is the strongest ${missingGroup.key}${ownedNote}` : ''}.${elementBonus(pick)}`,
+          reason: `${missingPhrase} Swap out ${out.name} for ${pick.name} — ${pick.name} fills the missing ${missingGroup.key} role${ownedPool.length ? ` and is the strongest ${missingGroup.key}${ownedNote}` : ''}.${elementBonus(pick)}`,
         }
       }
     }
