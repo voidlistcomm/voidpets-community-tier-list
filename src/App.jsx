@@ -497,11 +497,16 @@ export default function App() {
   const [floorInput, setFloorInput] = useState('')
   const [floorSaving, setFloorSaving] = useState(false)
   const [floorPromptOpen, setFloorPromptOpen] = useState(false)
-  // Admin — account banning (Dec 19, 2026). isAdmin comes from my own
-  // profiles row (is_admin, added by migration
-  // 20261219_account_bans.sql); the Admin section in the Account tab
-  // only renders when this is true, so nobody else ever sees it.
+  // Admin / moderator — account banning (Dec 19, 2026) and the
+  // moderator role (Dec 26, 2026). isAdmin / isModerator come from my
+  // own profiles row (is_admin, is_moderator); the dashboard in the
+  // Account tab only renders for admins and moderators, and the web
+  // visits section stays admin-only.
   const [isAdmin, setIsAdmin] = useState(false)
+  const [isModerator, setIsModerator] = useState(false)
+  const isStaff = isAdmin || isModerator
+  const [modBusy, setModBusy] = useState(false)
+  const [deleteBusy, setDeleteBusy] = useState(false)
   const [banBusy, setBanBusy] = useState(false)
   const [bannedUsers, setBannedUsers] = useState([]) // [{ user_id, username, reason, created_at }]
   const [bansLoading, setBansLoading] = useState(false)
@@ -795,7 +800,7 @@ export default function App() {
     return null
   }
   const loadMyProfile = async (u) => {
-    if (!u) { setMyUsername(''); setUsernameInput(''); setMyAvatar(''); setAvatarPreview(null); setIsAdmin(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); return }
+    if (!u) { setMyUsername(''); setUsernameInput(''); setMyAvatar(''); setAvatarPreview(null); setIsAdmin(false); setIsModerator(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); return }
     if (!supabase) return
     try {
       const { data, error } = await supabase.from('profiles').select('username,display_name,floor,avatar_url').eq('id', u.id).maybeSingle()
@@ -811,15 +816,16 @@ export default function App() {
         setFloorPromptOpen(true)
       }
     } catch { /* keep the local copy */ }
-    // Admin flag: a separate guarded query, so a missing is_admin
-    // column (ban migration not run yet) can never break username
-    // loading above — the admin panel just stays hidden until the
+    // Admin / moderator flags: a separate guarded query, so a
+    // missing column (migration not run yet) can never break username
+    // loading above — the dashboard just stays hidden until the
     // migration runs.
     if (supabase) {
       try {
-        const { data: adm } = await supabase.from('profiles').select('is_admin').eq('id', u.id).maybeSingle()
+        const { data: adm } = await supabase.from('profiles').select('is_admin,is_moderator').eq('id', u.id).maybeSingle()
         setIsAdmin(adm?.is_admin === true)
-      } catch { setIsAdmin(false) }
+        setIsModerator(adm?.is_moderator === true)
+      } catch { setIsAdmin(false); setIsModerator(false) }
     }
   }
   // --- My floor ------------------------------------------------------
@@ -988,7 +994,7 @@ export default function App() {
   // unescaped ilike('username', 'a_b') could match 'aab'.
   const escapeLikePattern = (v) => String(v).replace(/[%_\\]/g, (c) => `\\${c}`)
   const loadBannedUsers = async () => {
-    if (!supabase || !isAdmin) { setBannedUsers([]); return }
+    if (!supabase || !isStaff) { setBannedUsers([]); return }
     setBansLoading(true)
     try {
       const { data, error } = await supabase.from('banned_users').select('target_user_id,banned_by,reason,created_at').order('created_at', { ascending: false })
@@ -1004,12 +1010,12 @@ export default function App() {
     } catch { setBannedUsers([]) }
     setBansLoading(false)
   }
-  useEffect(() => { if (isAdmin) loadBannedUsers(); else setBannedUsers([]) }, [isAdmin])
+  useEffect(() => { if (isStaff) loadBannedUsers(); else setBannedUsers([]) }, [isStaff])
   // Ban one account by its profiles row. Only the per-account
   // drill-down calls this ("Ban this account") — same confirm, same
   // RPC, same refresh.
   const banTarget = async (target) => {
-    if (!user || !isAdmin || !supabase) return
+    if (!user || !isStaff || !supabase) return
     if (!target) return
     if (target.id === user.id) { setToast('You can’t ban yourself.'); return }
     const display = target.display_name || target.username || 'this account'
@@ -1023,7 +1029,7 @@ export default function App() {
     await loadAdminDashboard()
   }
   const unbanUser = async (b) => {
-    if (!user || !isAdmin || !supabase) return
+    if (!user || !isStaff || !supabase) return
     const label = b.username || `user ${String(b.user_id).slice(0, 8)}`
     if (!window.confirm(`Unban ${label}? They’ll be able to sign in again.`)) return
     const { error: rpcErr } = await supabase.rpc('unban_user', { p_target_user_id: b.user_id })
@@ -1033,14 +1039,61 @@ export default function App() {
     await loadAdminDashboard()
   }
 
+  // --- Admin: make / remove a moderator ------------------------------
+  // Calls the set_moderator RPC (moderator migration, Dec 26, 2026) —
+  // the ONLY way to change the flag from the app; direct profile
+  // updates of is_moderator are not granted to anyone. Admin-only,
+  // and never on another admin (the flag is meaningless on an admin's
+  // row) or on yourself.
+  const toggleModerator = async (target) => {
+    if (!user || !isAdmin || !supabase || !target) return
+    if (target.id === user.id || target.is_admin) return
+    const toMod = !target.is_moderator
+    const display = target.display_name || target.username || 'this account'
+    if (!window.confirm(toMod
+      ? `Make ${display} a moderator? They'll be able to delete comments and votes, resolve bug reports, and ban accounts — but not see web visits, manage moderators, or delete accounts.`
+      : `Remove ${display} as a moderator? They'll lose the moderator panel.`)) return
+    setModBusy(true)
+    const { error } = await supabase.rpc('set_moderator', { p_target_user_id: target.id, p_is_moderator: toMod })
+    setModBusy(false)
+    if (error) { setToast(`Could not change ${display}: ${error.message || 'database error'}`); return }
+    setToast(toMod ? `${display} is now a moderator.` : `${display} is no longer a moderator.`)
+    await loadAdminDashboard()
+    try {
+      const { data } = await supabase.from('profiles').select('id,username,display_name,is_admin,is_moderator,created_at').eq('id', target.id).maybeSingle()
+      if (data) loadUserDetail(data)
+    } catch {}
+  }
+
+  // --- Admin: delete an account --------------------------------------
+  // Calls the delete_account RPC (moderator migration, Dec 26, 2026).
+  // Permanently removes the user's votes, comments, likes, published
+  // list, profile and auth account. Admin-only, never yourself or
+  // another admin. Two confirms — there is no undo.
+  const deleteAccount = async (target) => {
+    if (!user || !isAdmin || !supabase || !target) return
+    if (target.id === user.id || target.is_admin) return
+    const display = target.display_name || target.username || 'this account'
+    if (!window.confirm(`Delete ${display}'s account permanently? This removes their votes, comments, likes, published list and profile, and they won't be able to sign in again. There is no undo.`)) return
+    if (!window.confirm(`Really delete ${display}? This cannot be undone.`)) return
+    setDeleteBusy(true)
+    const { error } = await supabase.rpc('delete_account', { p_target_user_id: target.id })
+    setDeleteBusy(false)
+    if (error) { setToast(`Could not delete ${display}: ${error.message || 'database error'}`); return }
+    setToast(`Deleted ${display}'s account.`)
+    setAdminSelectedUser(null); setAdminUserDetail(null)
+    await loadAdminDashboard()
+  }
+
   // --- Admin: resolve a bug report -----------------------------------
   // The dashboard listed reports but had no way to clear one. Resolving
   // sets status to 'resolved'; the open-reports count drops and the
   // report stays listed with a resolved badge. Needs the
   // bug_reports_update_admin policy (20261224_bug_report_resolve.sql)
-  // or RLS denies the update.
+  // for admins, or bug_reports_update_moderator (20261226 moderators
+  // migration) for moderators — or RLS denies the update.
   const resolveReport = async (report) => {
-    if (!user || !isAdmin || !supabase) return
+    if (!user || !isStaff || !supabase) return
     const { error } = await supabase.from('bug_reports').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('id', report.id)
     if (error) { setToast('Could not resolve that report: ' + (error.message || 'database error')); return }
     setToast('Bug report resolved.')
@@ -1058,7 +1111,7 @@ export default function App() {
   // visible to the site). Each query is independent — one failing
   // leaves the rest working and names the missing section.
   const loadUserDetail = async (profile) => {
-    if (!supabase || !isAdmin || !profile) return
+    if (!supabase || !isStaff || !profile) return
     setAdminSelectedUser(profile)
     setAdminUserDetail({ loading: true, failed: [], votes: [], comments: [], likes: [], reports: [], reportsNote: 'unavailable', totals: null })
     const failed = []
@@ -1133,14 +1186,15 @@ export default function App() {
   }
 
   // --- Admin dashboard: load everything --------------------------------
-  // Runs only for admins, on demand (Account tab open + Refresh).
+  // Runs only for admins and moderators, on demand (Account tab open
+  // + Refresh).
   // Each query is independent — one failing (e.g. page_views not
   // created yet) leaves the rest of the dashboard working and names
   // the missing piece instead of blanking the whole panel. Row fetches
   // are capped; totals come from exact head-count queries so a cap
   // can never undercount them.
   const loadAdminDashboard = async () => {
-    if (!supabase || !isAdmin) return
+    if (!supabase || !isStaff) return
     // Resolved bug reports are deleted 3 days after resolution (Dec 25, 2026).
     // Runs whenever the admin dashboard loads; failures are silent — the
     // delete needs the bug_reports_delete_admin policy (migration
@@ -1169,7 +1223,7 @@ export default function App() {
       likesRes, likesCount, reportsRes, openCount,
       viewsAllCount, views7Count, viewsTodayCount, sessionsRes,
     ] = await Promise.all([
-      q('accounts', supabase.from('profiles').select('id,username,display_name,is_admin,created_at').order('created_at', { ascending: false }).limit(500)),
+      q('accounts', supabase.from('profiles').select('id,username,display_name,is_admin,is_moderator,created_at').order('created_at', { ascending: false }).limit(500)),
       q('accounts', supabase.from('profiles').select('*', { count: 'exact', head: true })),
       q('votes', supabase.from('entry_votes').select('id,entry_id,user_id,tier,created_at').order('created_at', { ascending: false }).limit(200)),
       q('votes', supabase.from('entry_votes').select('*', { count: 'exact', head: true })),
@@ -1179,10 +1233,10 @@ export default function App() {
       q('likes', supabase.from('comment_likes').select('*', { count: 'exact', head: true })),
       q('reports', supabase.from('bug_reports').select('id,name,email,page,message,status,screenshot_urls,created_at').order('created_at', { ascending: false }).limit(100)),
       q('reports', supabase.from('bug_reports').select('*', { count: 'exact', head: true }).eq('status', 'open')),
-      q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true })),
-      q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true }).gte('visited_at', sevenAgo.toISOString())),
-      q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true }).gte('visited_at', dayStart.toISOString())),
-      q('visits', supabase.from('page_views').select('visited_at,session_id').gte('visited_at', fourteenAgo.toISOString()).order('visited_at', { ascending: false }).limit(5000)),
+      isAdmin ? q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true })) : Promise.resolve(null),
+      isAdmin ? q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true }).gte('visited_at', sevenAgo.toISOString())) : Promise.resolve(null),
+      isAdmin ? q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true }).gte('visited_at', dayStart.toISOString())) : Promise.resolve(null),
+      isAdmin ? q('visits', supabase.from('page_views').select('visited_at,session_id').gte('visited_at', fourteenAgo.toISOString()).order('visited_at', { ascending: false }).limit(5000)) : Promise.resolve(null),
     ])
     const profiles = profRes?.data || []
     const votesRows = votesRes?.data || []
@@ -1202,7 +1256,7 @@ export default function App() {
       reports: reportsRows, accounts: profiles,
       entryMap, profileNames, commentById,
     }))
-    const visitsLive = !failed.includes('visits')
+    const visitsLive = isAdmin && !failed.includes('visits')
     setAdminVisitsLive(visitsLive)
     const agg = visitsLive ? aggregateVisits(sessionsRes?.data || [], now) : null
     setAdminVisits(agg ? agg.byDay : [])
@@ -1224,10 +1278,10 @@ export default function App() {
     setAdminLoaded(true)
     setAdminLoading(false)
   }
-  // Load the dashboard the first time an admin opens the Account tab.
+  // Load the dashboard the first time staff open the Account tab.
   useEffect(() => {
-    if (isAdmin && section === 'account' && !adminLoaded) loadAdminDashboard()
-  }, [isAdmin, section])
+    if (isStaff && section === 'account' && !adminLoaded) loadAdminDashboard()
+  }, [isStaff, section])
 
 
   // Entries come ONLY from the bundled catalogue — the Supabase
@@ -1276,7 +1330,7 @@ export default function App() {
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
-  useEffect(() => { if (user) loadMyProfile(user); else { setMyUsername(''); setUsernameInput(''); setMyAvatar(''); setAvatarPreview(null); setIsAdmin(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); setBannedUsers([]); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
+  useEffect(() => { if (user) loadMyProfile(user); else { setMyUsername(''); setUsernameInput(''); setMyAvatar(''); setAvatarPreview(null); setIsAdmin(false); setIsModerator(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); setBannedUsers([]); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
   // Load profiles (username) for the authors of the notes
   // currently in view, in one batched query. Profiles rows are keyed
   // by `id` (= auth user id). If the query fails (e.g. the anon role
@@ -2831,11 +2885,11 @@ export default function App() {
               )}
               </>
               )}
-{user && isAdmin && (
+{user && isStaff && (
                 <div className="admin-panel">
-                  <div className="eyebrow">ADMIN DASHBOARD</div>
+                  <div className="eyebrow">{isAdmin ? 'ADMIN DASHBOARD' : 'MODERATOR DASHBOARD'}</div>
                   <h2>Site <em>overview</em></h2>
-                  <p className="muted">Recent activity, web visits, submissions and accounts — everything in one place. Only you can see this.</p>
+                  <p className="muted">{isAdmin ? 'Recent activity, web visits, submissions and accounts — everything in one place. Only you can see this.' : 'Recent activity, submissions and accounts — everything moderators need, without web visits. Only admins and moderators can see this.'}</p>
                   <button type="button" className="secondary-btn admin-refresh" onClick={() => { setAdminSelectedUser(null); setAdminUserDetail(null); loadAdminDashboard() }} disabled={adminLoading}>
                     {adminLoading ? 'Refreshing…' : 'Refresh ↻'}
                   </button>
@@ -2848,26 +2902,30 @@ export default function App() {
                       <div className="admin-stat"><b>{adminCounts.comments}</b><span>Comments</span></div>
                       <div className="admin-stat"><b>{adminCounts.likes}</b><span>Likes</span></div>
                       <div className="admin-stat"><b>{adminCounts.openReports}</b><span>Open bug reports</span></div>
-                      <div className="admin-stat"><b>{adminCounts.views7}</b><span>Page views · 7 days</span><small>{adminCounts.viewsAll} all time · {adminCounts.unique7} visitors</small></div>
+                      {isAdmin && <div className="admin-stat"><b>{adminCounts.views7}</b><span>Page views · 7 days</span><small>{adminCounts.viewsAll} all time · {adminCounts.unique7} visitors</small></div>}
                     </div>
                   )}
                   {adminLoading && !adminCounts && <p className="muted">Loading the dashboard…</p>}
 
-                  <div className="detail-heading">WEB VISITS</div>
-                  {!adminVisitsLive && adminLoaded && <p className="muted">Visit logging isn’t live yet — run the admin-dashboard migration in the database and visits start counting from the next page load. Past visits can’t be backfilled.</p>}
-                  {adminVisitsLive && adminCounts && (
+                  {isAdmin && (
                     <>
-                      <p className="muted">Today: <b>{adminCounts.viewsToday} views · {adminCounts.uniqueToday} visitors</b> · Last 7 days: <b>{adminCounts.views7} views · {adminCounts.unique7} visitors</b> · All time: <b>{adminCounts.viewsAll} views</b>. One row per page load; a visitor is one anonymous session id from their browser — no personal data.</p>
-                      <div className="admin-table-wrap">
-                        <table className="admin-table">
-                          <thead><tr><th>Day</th><th>Views</th><th>Visitors</th></tr></thead>
-                          <tbody>
-                            {adminVisits.map((d) => (
-                              <tr key={d.date}><td>{d.label}</td><td>{d.views}</td><td>{d.unique}</td></tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                      <div className="detail-heading">WEB VISITS</div>
+                      {!adminVisitsLive && adminLoaded && <p className="muted">Visit logging isn’t live yet — run the admin-dashboard migration in the database and visits start counting from the next page load. Past visits can’t be backfilled.</p>}
+                      {adminVisitsLive && adminCounts && (
+                        <>
+                          <p className="muted">Today: <b>{adminCounts.viewsToday} views · {adminCounts.uniqueToday} visitors</b> · Last 7 days: <b>{adminCounts.views7} views · {adminCounts.unique7} visitors</b> · All time: <b>{adminCounts.viewsAll} views</b>. One row per page load; a visitor is one anonymous session id from their browser — no personal data.</p>
+                          <div className="admin-table-wrap">
+                            <table className="admin-table">
+                              <thead><tr><th>Day</th><th>Views</th><th>Visitors</th></tr></thead>
+                              <tbody>
+                                {adminVisits.map((d) => (
+                                  <tr key={d.date}><td>{d.label}</td><td>{d.views}</td><td>{d.unique}</td></tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </>
+                      )}
                     </>
                   )}
 
@@ -2934,7 +2992,7 @@ export default function App() {
                               <tr key={a.id} className={`${banned ? 'admin-row-banned' : ''} ${isOpen ? 'admin-row-selected' : ''} admin-row-clickable`} onClick={() => loadUserDetail(a)} title={`View ${display}’s activity`}>
                                 <td><button type="button" className="text-btn inline admin-user-link" onClick={(e) => { e.stopPropagation(); loadUserDetail(a) }}><b>{display}</b></button>{a.id === user.id ? ' (you)' : ''}</td>
                                 <td>{a.created_at ? fmtDate(a.created_at) : '—'}</td>
-                                <td>{a.is_admin ? 'Admin' : '—'}</td>
+                                <td>{a.is_admin ? 'Admin' : a.is_moderator ? 'Moderator' : '—'}</td>
                                 <td>{banned ? 'Banned' : '—'}</td>
                                 <td onClick={(e) => e.stopPropagation()}>{banned && <button type="button" className="text-btn inline" onClick={async () => { await unbanUser(banned); if (adminSelectedUser?.id === a.id) loadUserDetail(a) }}>Unban</button>}</td>
                               </tr>
@@ -2955,7 +3013,7 @@ export default function App() {
                               ? <>{adminSelectedUser.display_name} (@{adminSelectedUser.username})</>
                               : (adminSelectedUser.display_name || adminSelectedUser.username || `user ${String(adminSelectedUser.id).slice(0, 8)}`)}
                             {adminSelectedUser.created_at ? <> · Joined {fmtDate(adminSelectedUser.created_at)}</> : ''}
-                            {adminSelectedUser.is_admin ? ' · Admin' : ''}
+                            {adminSelectedUser.is_admin ? ' · Admin' : adminSelectedUser.is_moderator ? ' · Moderator' : ''}
                             {bannedUsers.find((b) => b.user_id === adminSelectedUser.id) ? ' · Banned' : ''}
                           </p>
                         </div>
@@ -3003,12 +3061,25 @@ export default function App() {
                             </div>
                           ))}
                           <p className="muted">Page visits aren’t tracked per account — visits are anonymous, so there’s no visit history for this user.</p>
-                          {(() => {
-                            const banned = bannedUsers.find((b) => b.user_id === adminSelectedUser.id)
-                            if (banned) return <button type="button" className="secondary-btn" onClick={async () => { await unbanUser(banned); loadUserDetail(adminSelectedUser) }}>Unban this account</button>
-                            if (adminSelectedUser.id === user.id) return null
-                            return <button type="button" className="ban-btn" onClick={async () => { await banTarget(adminSelectedUser); if (adminSelectedUser) loadUserDetail(adminSelectedUser) }} disabled={banBusy}>{banBusy ? 'Banning…' : 'Ban this account'}</button>
-                          })()}
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+                            {(() => {
+                              const banned = bannedUsers.find((b) => b.user_id === adminSelectedUser.id)
+                              if (banned) return <button type="button" className="secondary-btn" onClick={async () => { await unbanUser(banned); loadUserDetail(adminSelectedUser) }}>Unban this account</button>
+                              if (adminSelectedUser.id === user.id) return null
+                              if (!isAdmin && adminSelectedUser.is_moderator) return <span className="muted">Only an admin can ban a moderator.</span>
+                              return <button type="button" className="ban-btn" onClick={async () => { await banTarget(adminSelectedUser); if (adminSelectedUser) loadUserDetail(adminSelectedUser) }} disabled={banBusy}>{banBusy ? 'Banning…' : 'Ban this account'}</button>
+                            })()}
+                            {isAdmin && adminSelectedUser.id !== user.id && !adminSelectedUser.is_admin && (
+                              <button type="button" className="secondary-btn" onClick={() => toggleModerator(adminSelectedUser)} disabled={modBusy}>
+                                {modBusy ? 'Saving…' : adminSelectedUser.is_moderator ? 'Remove moderator' : 'Make moderator'}
+                              </button>
+                            )}
+                            {isAdmin && adminSelectedUser.id !== user.id && !adminSelectedUser.is_admin && (
+                              <button type="button" className="ban-btn" onClick={() => deleteAccount(adminSelectedUser)} disabled={deleteBusy}>
+                                {deleteBusy ? 'Deleting…' : 'Delete account'}
+                              </button>
+                            )}
+                          </div>
                         </>
                       )}
                     </div>
