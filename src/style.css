@@ -631,6 +631,7 @@ html.dark-mode .account-btn,html.dark-mode .primary-btn,html.dark-mode .section-
 html.dark-mode .light-btn{background:var(--ink);color:#1c1300;box-shadow:0 3px 0 #8a8266}
 html.dark-mode .google-btn{background:var(--ink);border:1px solid var(--ink);color:#1c1300}
 html.dark-mode .entry-chip.owned,html.dark-mode .collection-row.owned,html.dark-mode .collection-card.owned{background:#2b2210}
+html.dark-mode .admin-panel{background:#2a1418}
 html.dark-mode .contribute{background:linear-gradient(135deg,#2b1b4d,#1d1233);border:1px solid #4a3480}
 html.dark-mode .modal-nav{background:rgba(31,24,48,.92)}
 html.dark-mode .modal-nav:active{background:#2a2140}
