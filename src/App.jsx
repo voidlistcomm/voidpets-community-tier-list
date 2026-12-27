@@ -146,9 +146,12 @@ const TIERS = ['SS', 'S', 'A', 'B', 'C', 'D']
 const TIER_COLORS = { SS: '#ffd400', S: '#ff5a3c', A: '#b26bff', B: '#4da3ff', C: '#43c465', D: '#9aa0a6' }
 // Pet tile backdrop by element — suffix appended to the pet image/symbol classes.
 const elClass = (entry) => (entry && entry.category === 'pet' && entry.element ? ` el-${entry.element.toLowerCase()}` : '')
-const chipImgClass = (entry) => (entry.category === 'pet' ? `chip-image pet${elClass(entry)}` : 'chip-image')
-const chipSymbolClass = (entry) => (entry.category === 'pet' ? `chip-symbol pet${elClass(entry)}` : 'chip-symbol')
-const entryImgClass = (entry) => (entry.category === 'pet' ? `entry-image pet${elClass(entry)}` : 'entry-image')
+// Item tile backdrop by rarity — suffix appended to the item image/symbol classes.
+const rarClass = (entry) => (entry && entry.category === 'item' && entry.rarity ? ` rar-${entry.rarity.toLowerCase()}` : '')
+const chipImgClass = (entry) => (entry.category === 'pet' ? `chip-image pet${elClass(entry)}` : `chip-image${rarClass(entry)}`)
+const chipSymbolClass = (entry) => (entry.category === 'pet' ? `chip-symbol pet${elClass(entry)}` : `chip-symbol${rarClass(entry)}`)
+const entryImgClass = (entry) => (entry.category === 'pet' ? `entry-image pet${elClass(entry)}` : `entry-image${rarClass(entry)}`)
+const collectionImgClass = (entry) => (entry.category === 'pet' ? `pet${elClass(entry)}` : (rarClass(entry).trim() || undefined))
 const TIER_VALUE = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 }
 
 // --- New Arrivals (Dec 19, 2026) --------------------------------------
@@ -2846,7 +2849,7 @@ export default function App() {
                         <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} aria-label={`I own ${e.name}`} />
                         <span className="collection-card-check" aria-hidden="true">{isOwned(e.id) ? '✓' : ''}</span>
                         {e.image_url
-                          ? <img className={e.category === 'pet' ? `pet${elClass(e)}` : undefined} src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          ? <img className={collectionImgClass(e)} src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                           : <span className={chipSymbolClass(e)}>{e.category === 'item' ? '✧' : '✿'}</span>}
                         <span className="collection-card-name">{e.name}</span>
                         <span className="collection-card-meta">
@@ -3271,7 +3274,7 @@ export default function App() {
                           return (
                             <button key={s} type="button" className={it ? 'gear-chip filled' : 'gear-chip'} onClick={() => { setGearSearch(''); setGearPicker({ petSlot: slotIdx, itemSlot: s }) }} title={it ? `${it.name} — tap to change` : `Equip a ${s} item`}>
                               {it && it.image_url
-                                ? <img src={it.image_url} alt={it.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                ? <img className={rarClass(it).trim()} src={it.image_url} alt={it.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
                                 : <span className="gear-slot-icon">{s === 'Head' ? '⛑' : s === 'Neck' ? '♦' : '✦'}</span>}
                               <span className="gear-slot-label">{s}</span>
                               <span className="gear-item-name">{it ? it.name : 'Empty'}</span>
@@ -3302,7 +3305,7 @@ export default function App() {
                             return (
                               <div key={rec.slot} className="rec-row">
                                 {it.image_url
-                                  ? <img src={it.image_url} alt={it.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                  ? <img className={rarClass(it).trim()} src={it.image_url} alt={it.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                                   : <span className="gear-slot-icon">✦</span>}
                                 <span className="rec-main">
                                   <span className="rec-name"><b>{it.name}</b> <small>{rec.slot} · {it.rarity}</small></span>
