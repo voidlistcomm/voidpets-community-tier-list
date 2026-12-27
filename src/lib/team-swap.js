@@ -100,6 +100,75 @@ export const parseTeamEffects = (text) => {
   return { debuffs: [...debuffs], buffs: [...buffs], allyBuffs: [...allyBuffs] }
 }
 
+// A skill whose effect is a delayed detonation on an enemy — the game
+// treats it as a debuff, so "debuffs last a turn longer" DELAYS the
+// payoff instead of helping (Allen, Dec 27, 2026: Sorrow Scarf is bad
+// on Wonder's Big Dream and Chastity's Crimson Tithe). A delayed
+// effect on the wearer itself (Cringe's Watermelon Seed restores the
+// wearer's health) is not an enemy debuff and does not count.
+export const isDelayedDetonationDebuff = (effectText) => {
+  const t = typeof effectText === 'string' ? effectText : ''
+  if (!/(in two turns|after 2 turns)/i.test(t)) return false
+  if (!/deal damage/i.test(t)) return false
+  if (/debuff/i.test(t)) return true
+  if (/restore health/i.test(t)) return false
+  return /to an enemy|an enemy|all enemies/i.test(t)
+}
+export const delayedDetonationDebuffs = (pet) =>
+  (pet.skills || []).filter((s) => isDelayedDetonationDebuff(s.effect || '')).map((s) => s.name)
+
+// A periodic effect: burn, bleed, damage-over-time or heal-over-time
+// — the kind Wizard Cape front-loads one tick of. A delayed hit
+// ("After 2 turns, deal damage") is NOT periodic: it fires once,
+// late. (Dec 27, 2026: Cringe's Watermelon Seed is delayed, not
+// periodic — Wizard Cape does nothing for him.)
+const PERIODIC_RE = /apply (a )?(burn|bleed)\b|(burn|bleed) for \d|damage over \d+ turns?|heal .* over \d+ turns?/i
+export const hasPeriodicEffect = (pet) => {
+  const chunks = [pet.passive, ...((pet.skills || []).map((s) => s.effect || ''))].filter(Boolean)
+  return chunks.some((c) => PERIODIC_RE.test(c))
+}
+
+// Heal classification for one text chunk (a pet passive/skill or an
+// equipped item's passive), split by target. Two traps live here
+// (Dec 27, 2026): the old regex needed "heal" BEFORE the ally
+// phrase, so "heal them" (Sonder's Restore, Santa Hat) and "heal
+// that ally" (Charity's Flamebud) read as self-heals; and a
+// conditional ally heal ("Whenever you buff an ally, heal them" —
+// Santa Hat) only fires when the pet actually buffs an ally, so for
+// a pet with no ally buffs it is no healing at all (Gluttony was
+// wrongly listed as a self-healer because of the hat he wears).
+// Returns 'ally', 'self', or null (no healing in the chunk).
+export const healTargetOf = (chunk, sig) => {
+  const t = typeof chunk === 'string' ? chunk : ''
+  if (!t) return null
+  if (/whenever you buff an ally/i.test(t)) {
+    return (sig && (sig.allyBuffs || []).length) ? 'ally' : null
+  }
+  if (/\bheal\s+(an ally|all allies|allies|that ally|a teammate|teammates|your allies|them)\b/i.test(t)) return 'ally'
+  if (/\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i.test(t)) return 'self'
+  return null
+}
+
+// Burn-partner need (Dec 27, 2026 — Allen: Greed scales off burn, and
+// functions best with another pet adding burns). A scaler is a pet
+// whose kit gains from a burn detonating or a burning enemy; a burn
+// applier is any pet whose kit applies Burn, except one that CONSUMES
+// burns (Determination's Flame Gobble eats the burn the scaler
+// wants). Detected from kit text, never hardcoded. Returns the first
+// scaler with no burn-applying teammate, or null.
+export const BURN_PARTNER_PREFERENCE = ['dauntless', 'panic']
+export const isBurnPartner = (pet) => {
+  const s = petEffectSignals(pet)
+  return s.debuffs.includes('Burn') && s.consumes.Burn !== 'consume'
+}
+export const burnPartnerNeed = (teamPets) => {
+  const filled = (teamPets || []).filter(Boolean)
+  const scaler = filled.find((p) => petEffectSignals(p).scalesOffBurn)
+  if (!scaler) return null
+  if (filled.some((p) => p.id !== scaler.id && isBurnPartner(p))) return null
+  return scaler
+}
+
 // Per-pet effect signals, all read from the pet's own passive + skill
 // text. Used by the Team Builder's Interactions list — nothing here
 // is hand-written per pet.
@@ -121,6 +190,18 @@ export const petEffectSignals = (pet) => {
   else if (/enemies with a burn debuff|has a burn debuff|deal double damage if/i.test(text)) consumes.Burn = 'damage'
   if (/target'?s bleed|target is bleeding/i.test(text)) consumes.Bleed = 'damage'
   const consumesGeneric = /per debuff on the target|for each debuff on the target|at least one debuff/i.test(text)
+  // Debuffs the game treats as debuffs for duration extension
+  // (Sorrow Scarf, Denial's Quicksand). Brittle is NOT one — Allen
+  // tested Dec 27, 2026: Sorrow Scarf does not extend Brittle. Bleed
+  // is untested and stays in for now.
+  const extendableDebuffs = [...debuffs].filter((d) => d !== 'Brittle')
+  // The stricter list for claims that NAME the debuff (Denial's
+  // "X's Brittle lasts longer"): when Bleed is the only extendable
+  // debuff left but the pet also applies Brittle, the claim rested on
+  // Brittle — say nothing rather than present the untested bleed
+  // version as fact (Gluttony).
+  const extensionDebuffs = (extendableDebuffs.length === 1 && extendableDebuffs[0] === 'Bleed' && debuffs.has('Brittle'))
+    ? [] : extendableDebuffs
   return {
     debuffs: [...debuffs], buffs: [...buffs],
     // Buffs this pet puts on an ally (not on itself) — what Santa Hat
@@ -143,6 +224,18 @@ export const petEffectSignals = (pet) => {
     singleTargetSupport: chunks.some((c) =>
       /(heal|increase .* (attack|defense|speed)|shield)/i.test(c)
       && /\bto an ally\b|\ban ally\b|\bsingle target\b/i.test(c)),
+    extendableDebuffs,
+    extensionDebuffs,
+    // Skills that are delayed detonations on an enemy (Sorrow Scarf
+    // delays them — a warning, not a synergy).
+    delayedDetonation: delayedDetonationDebuffs(pet),
+    // Has a periodic effect (burn, bleed, damage/heal over time) —
+    // what Wizard Cape front-loads one tick of.
+    periodic: hasPeriodicEffect(pet),
+    // The kit gains from a burn detonating or a burning enemy
+    // (Greed's Joy of the Ashes, Dauntless's Trailblazer) — the pet
+    // wants a teammate adding burns.
+    scalesOffBurn: /burn detonates|has a burn debuff|enemies with a burn debuff/i.test(text),
   }
 }
 
@@ -386,6 +479,38 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
     }
   }
 
+  // (burn) A burn scaler with no burn-applying teammate wants a burn
+  // applier — see burnPartnerNeed above (Allen, Dec 27, 2026: Greed
+  // functions best with another pet adding burns). This runs BEFORE
+  // (syn): (syn) would also surface a burn partner (the scaler's
+  // consume/detonate line), but in tier order — here Dauntless and
+  // Panic are the preferred partners when owned, so the preference
+  // has to win first. Same guards as (b): roles kept, no tier drop,
+  // nothing lost. A burn consumer (Determination) is never a partner.
+  const burnScaler = burnPartnerNeed(filled)
+  if (burnScaler && ownedPool.length) {
+    const partnerRank = (e) => {
+      const pref = BURN_PARTNER_PREFERENCE.indexOf(e.id)
+      return pref === -1 ? 2 : pref
+    }
+    const partners = ownedPool.filter((e) => isBurnPartner(e))
+      .sort((a, b) => partnerRank(a) - partnerRank(b) || sortByTier(a, b))
+    for (const pick of partners) {
+      // Never swap out the scaler itself: the partner's value exists
+      // only because of the pet that scales off the burn.
+      const out = filled
+        .filter((p) => p.id !== burnScaler.id)
+        .filter((p) => swapKeepsRoles(filled, p, pick) && tierVal(pick) >= tierVal(p) && losesNothing(p, pick))
+        .sort((a, b) => tierVal(a) - tierVal(b))[0]
+      if (out) {
+        return withAlts({
+          action: 'swap', pet: pick, out,
+          reason: `Swap out ${out.name} for ${pick.name} — ${pick.name} applies the burn ${burnScaler.name} scales off, and keeps every role covered.${bonus(pick, out)}`,
+        })
+      }
+    }
+  }
+
   // (syn) Complete a synergy the team almost has. A candidate counts
   // when its debuffs feed a teammate's consume/detonate, when a
   // teammate's debuffs feed ITS consume/detonate, or when it stretches
@@ -407,12 +532,18 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
         if (how === 'consume') return `${mate.name}'s ${d} feeds ${pick.name} — ${pick.name} consumes it for a bonus.`
         if (how === 'detonate') return `${mate.name}'s ${d} feeds ${pick.name} — ${pick.name} detonates it.`
       }
-      if (pickSig.extendsDebuffs && mateSig.debuffs.length) return `${pick.name} stretches ${mate.name}'s ${mateSig.debuffs.join(' and ')} out longer.`
-      if (mateSig.extendsDebuffs && pickSig.debuffs.length) return `${mate.name} stretches ${pick.name}'s ${pickSig.debuffs.join(' and ')} out longer.`
+      if (pickSig.extendsDebuffs && mateSig.extensionDebuffs.length) return `${pick.name} stretches ${mate.name}'s ${mateSig.extensionDebuffs.join(' and ')} out longer.`
+      if (mateSig.extendsDebuffs && pickSig.extensionDebuffs.length) return `${mate.name} stretches ${pick.name}'s ${pickSig.extensionDebuffs.join(' and ')} out longer.`
     }
     return null
   }
   for (const pick of pool.slice().sort(sortByTier)) {
+    // A burn consumer (Determination's Flame Gobble eats a burn to
+    // heal) is never a synergy pick for a team with a burn scaler
+    // (Greed): its burns get eaten instead of detonating (Dec 27,
+    // 2026 — Allen: "do not implement as a synergy").
+    const pickSig = petEffectSignals(pick)
+    if (pickSig.consumes.Burn === 'consume' && filled.some((m) => petEffectSignals(m).scalesOffBurn)) continue
     const syn = synergyLine(pick)
     if (!syn) continue
     const out = filled

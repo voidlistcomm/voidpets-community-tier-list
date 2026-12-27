@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import html2canvas from 'html2canvas'
 import { supabase } from './lib/supabase'
-import { recommendItemsForPet, statTypesOf, findCritMove, ROLE_STAT_WEIGHTS } from './lib/recommend'
-import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, sharedWeakness, suggestTeamSwap, supersededByOwnedHigherForm } from './lib/team-swap'
+import { recommendItemsForPet, statTypesOf, findCritMove, ROLE_STAT_WEIGHTS, deadPassiveReason } from './lib/recommend'
+import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, sharedWeakness, suggestTeamSwap, supersededByOwnedHigherForm, healTargetOf, burnPartnerNeed, isBurnPartner, BURN_PARTNER_PREFERENCE } from './lib/team-swap'
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
@@ -218,7 +218,13 @@ const textOf = (pet) => [pet.passive, ...((pet.skills || []).map((s) => s.effect
 const itemPetInteraction = (item, pet, sig) => {
   const it = [item.passive || '', item.stat_effects || ''].join(' ')
   const name = item.name
-  if (/\bdebuffs applied last/i.test(it) && sig.debuffs.length) return `${name} makes ${pet.name}'s debuffs last a turn longer.`
+  // Duration extension (Sorrow Scarf) only counts debuffs the game
+  // treats as debuffs for extension — Brittle does not count (Allen
+  // tested Dec 27, 2026), and a delayed detonation (Wonder's Big
+  // Dream, Chastity's Crimson Tithe) is delayed, not helped, by
+  // lasting longer — that pair is a warning in the matrix, not a
+  // positive line here.
+  if (/\bdebuffs applied last/i.test(it) && sig.extensionDebuffs.length && !(sig.delayedDetonation || []).length) return `${name} makes ${pet.name}'s debuffs last a turn longer.`
   if (/deal damage when applying debuffs/i.test(it) && sig.debuffs.length) return `${name} deals damage whenever ${pet.name} applies a debuff.`
   if (/each debuff you place/i.test(it) && sig.debuffs.length) return `${name} boosts ${pet.name}'s direct hits for each debuff it places.`
   if (/stat debuffs are .* more effective/i.test(it) && sig.debuffs.some((d) => ['Attack Down', 'Defense Down', 'Speed Down'].includes(d))) return `${name} makes ${pet.name}'s stat debuffs stronger.`
@@ -280,8 +286,11 @@ const petPetInteractions = (a, aSig, b, bSig) => {
   if (bSig.consumesGeneric && aSig.debuffs.length) {
     lines.push(`${b.name} deals bonus damage for each debuff on the target — ${a.name}'s ${aSig.debuffs[0]} feeds it.`)
   }
-  if (bSig.extendsDebuffs && aSig.debuffs.length) {
-    lines.push(`${b.name} extends debuff durations — ${a.name}'s ${aSig.debuffs[0]} lasts longer.`)
+  // Duration extension only counts debuffs the game treats as debuffs
+  // for extension — Brittle does not count (Allen tested Dec 27,
+  // 2026), so Denial extends no line for a Brittle-only pet.
+  if (bSig.extendsDebuffs && (aSig.extensionDebuffs || []).length) {
+    lines.push(`${b.name} extends debuff durations — ${a.name}'s ${aSig.extensionDebuffs[0]} lasts longer.`)
   }
   if (aSig.teamAttack && bSig.teamAttack && a.name.localeCompare(b.name) < 0) {
     lines.push(`${a.name} and ${b.name} both call the whole team to attack with basic attacks.`)
@@ -1874,9 +1883,12 @@ export default function App() {
     // Healing is split by target: "Heal an ally" is team recovery,
     // anything else ("heal for 15% HP", "Heal 3% of your max health")
     // is the pet healing itself. The old single "Healing" label let
-    // a self-sustain tank read as team recovery.
-    const HEAL_ALLY_RE = /\bheal\s+(an ally|all allies|allies|a teammate|teammates|your allies)\b/i
-    const HEAL_RE = /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i
+    // a self-sustain tank read as team recovery. healTargetOf (in
+    // team-swap.js) handles the two word-order traps: "heal them"
+    // (Sonder's Restore, Santa Hat — the ally comes before "heal")
+    // and a conditional ally heal (Santa Hat) that only fires when
+    // the pet actually buffs an ally — Gluttony wearing Santa Hat
+    // is not a healer at all (Dec 27, 2026).
     const critByPet = []
     // Gear warnings, shown at the bottom with the weak spots: equipped
     // items whose stats are predominantly off-role for the pet, and
@@ -1936,6 +1948,16 @@ export default function App() {
             misleadingWarnings.push(`${it.name} on ${p.name} — it only boosts ${p.name}'s next basic attack after an ability, not ${teamSkill ? `${teamSkill.name}'s` : 'the'} team attacks.`)
           }
         }
+        // Dead passive (Dec 27, 2026 — Allen): an equipped item
+        // whose passive is a conditional trigger that can never fire
+        // for this pet's kit (Wizard Cape on Cringe — nothing in his
+        // kit is a periodic effect). Only when the pair has no real
+        // interaction and no matrix warning — a deliberate pick is
+        // never flagged.
+        if (!matrixInteractionFor(it, p, sig) && !mw) {
+          const dead = deadPassiveReason(it, p, sig)
+          if (dead && !misleadingWarnings.includes(dead)) misleadingWarnings.push(dead)
+        }
       })
       // Signature item check: the pet wears no matrix-interaction
       // item and the user owns one that isn't on another pet.
@@ -1959,8 +1981,9 @@ export default function App() {
       TEAM_CAPABILITIES.forEach((cap) => { if (cap.label !== 'Healing' && cap.test.test(text)) capPets[cap.label].push(p.name) })
       const chunks = [p.passive, ...((p.skills || []).map((s) => s.effect || '')), ...gearItems.map((it) => it.passive)].filter(Boolean)
       chunks.forEach((chunk) => {
-        if (HEAL_ALLY_RE.test(chunk)) capPets['Ally healing'].push(p.name)
-        else if (HEAL_RE.test(chunk)) capPets['Self-healing'].push(p.name)
+        const healTarget = healTargetOf(chunk, sig)
+        if (healTarget === 'ally') capPets['Ally healing'].push(p.name)
+        else if (healTarget === 'self') capPets['Self-healing'].push(p.name)
         const { debuffs, buffs } = parseTeamEffects(chunk)
         debuffs.forEach((d) => { (debuffPets[d] = debuffPets[d] || []).push(p.name) })
         buffs.forEach((b) => { (buffPets[b] = buffPets[b] || []).push(p.name) })
@@ -1986,6 +2009,15 @@ export default function App() {
       const allyHealers = strengths.find((s) => s.label === 'Ally healing')
       const selfHealers = strengths.find((s) => s.label === 'Self-healing')
       if (!allyHealers && selfHealers) weakSpots.push(`Self-healing only — ${selfHealers.pets.join(', ')} ${selfHealers.pets.length > 1 ? 'heal themselves' : 'heals itself'}; nothing heals the rest of the team.`)
+      // Burn partner (Dec 27, 2026 — Allen): a pet that scales off
+      // burn (Greed) with no teammate applying burns wants a burn
+      // applier — Dauntless or Panic first when owned.
+      const burnScaler = burnPartnerNeed(filled)
+      if (burnScaler) {
+        const prefNames = BURN_PARTNER_PREFERENCE.filter((id) => id !== burnScaler.id)
+          .map((id) => id.charAt(0).toUpperCase() + id.slice(1))
+        weakSpots.push(`${burnScaler.name} scales off burn, but no teammate applies it — a teammate adding burns${prefNames.length ? ` (${prefNames.join(' or ')})` : ''} would feed ${burnScaler.name === 'Greed' ? 'him' : 'it'}.`)
+      }
       critByPet.forEach(({ name, count }) => {
         if (count < 2) weakSpots.push(count === 0
           ? `${name} has no item with Crit Chance — every pet needs at least 2.`
@@ -2026,8 +2058,24 @@ export default function App() {
     const bestForRole = (roleList) => pool.filter((e) => roleList.includes(e.role)).sort(sortByTier)[0] || null
     const missingRole = roles.Tank === 0 ? 'Tank' : (roles.Healer === 0 && roles.Support === 0) ? 'Healer' : roles.Fighter < 2 ? 'Fighter' : null
     if (filled.length < 4) {
-      const pick = (missingRole ? bestForRole([missingRole]) : null) || pool.slice().sort(sortByTier)[0]
+      // Burn partner (Dec 27, 2026 — Allen): a burn scaler with no
+      // burn-applying teammate wants a burn applier in the open slot
+      // — Dauntless or Panic first when owned. It must still fit the
+      // missing role, if there is one.
+      const burnScaler = burnPartnerNeed(filled)
+      let burnPick = null
+      if (burnScaler) {
+        const partnerRank = (e) => {
+          const pref = BURN_PARTNER_PREFERENCE.indexOf(e.id)
+          return pref === -1 ? 2 : pref
+        }
+        const partners = pool.filter((e) => isBurnPartner(e) && (!missingRole || e.role === missingRole))
+          .sort((a, b) => partnerRank(a) - partnerRank(b) || sortByTier(a, b))
+        burnPick = partners[0] || null
+      }
+      const pick = burnPick || (missingRole ? bestForRole([missingRole]) : null) || pool.slice().sort(sortByTier)[0]
       if (!pick) return null
+      if (burnPick) return { action: 'add', pet: pick, reason: `${pick.name} applies the burn ${burnScaler.name} scales off — the best fit for the empty slot.` }
       return { action: 'add', pet: pick, reason: missingRole
         ? `Your team is missing a ${missingRole} — ${pick.name} is the strongest ${missingRole}${ownedCandidates.length ? ' you own' : ' available'}.`
         : `${pick.name} is the strongest pet${ownedCandidates.length ? ' you own' : ' available'} to fill the empty slot.` }
@@ -3474,14 +3522,19 @@ export default function App() {
                         {TEAM_ITEM_SLOTS.map((s) => {
                           const it = g[s] ? itemById[g[s]] : null
                           return (
-                            <button key={s} type="button" className={it ? 'gear-chip filled' : 'gear-chip'} onClick={() => { setGearSearch(''); setGearPicker({ petSlot: slotIdx, itemSlot: s }) }} title={it ? `${it.name} — tap to change` : `Equip a ${s} item`}>
-                              {it && it.image_url
-                                ? <img className={rarClass(it).trim()} src={it.image_url} alt={it.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                                : <span className="gear-slot-icon">{s === 'Head' ? '⛑' : s === 'Neck' ? '♦' : '✦'}</span>}
-                              <span className="gear-slot-label">{s}</span>
-                              <span className="gear-item-name">{it ? it.name : 'Empty'}</span>
-                              {it && statBadges(it)}
-                            </button>
+                            <div key={s} className="gear-chip-wrap">
+                              <button type="button" className={it ? 'gear-chip filled' : 'gear-chip'} onClick={() => { setGearSearch(''); setGearPicker({ petSlot: slotIdx, itemSlot: s }) }} title={it ? `${it.name} — tap to change` : `Equip a ${s} item`}>
+                                {it && it.image_url
+                                  ? <img className={rarClass(it).trim()} src={it.image_url} alt={it.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                  : <span className="gear-slot-icon">{s === 'Head' ? '⛑' : s === 'Neck' ? '♦' : '✦'}</span>}
+                                <span className="gear-slot-label">{s}</span>
+                                <span className="gear-item-name">{it ? it.name : 'Empty'}</span>
+                                {it && statBadges(it)}
+                              </button>
+                              {it && (
+                                <button type="button" className="gear-chip-remove" onClick={() => unequipItem(slotIdx, s)} aria-label={`Unequip ${it.name} from ${p.name}`}>×</button>
+                              )}
+                            </div>
                           )
                         })}
                       </div>

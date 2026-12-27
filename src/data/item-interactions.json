@@ -6,11 +6,11 @@
   "legendary-uber-interactions.md — Laser Chicken Hat corrected Dec 27 by Allen's in-game screenshot"
  ],
  "counts": {
-  "textPairs": 731,
+  "textPairs": 727,
   "webPairs": 196,
   "webNew": 176,
-  "warnings": 15,
-  "totalPairs": 902
+  "warnings": 17,
+  "totalPairs": 898
  },
  "pairs": {
   "adventure-buddy-hat": {
@@ -3820,11 +3820,6 @@
     "source": "text",
     "confidence": "high"
    },
-   "chastity": {
-    "line": "Sorrow Scarf makes Chastity's debuffs last a turn longer.",
-    "source": "text",
-    "confidence": "high"
-   },
    "cringe": {
     "line": "Sorrow Scarf makes Cringe's debuffs last a turn longer.",
     "source": "text",
@@ -3855,11 +3850,6 @@
     "source": "text",
     "confidence": "high"
    },
-   "devotion": {
-    "line": "Sorrow Scarf makes Devotion's debuffs last a turn longer.",
-    "source": "text",
-    "confidence": "high"
-   },
    "diligence": {
     "line": "Sorrow Scarf makes Diligence's debuffs last a turn longer.",
     "source": "text",
@@ -3885,18 +3875,8 @@
     "source": "text",
     "confidence": "high"
    },
-   "gluttony": {
-    "line": "Sorrow Scarf makes Gluttony's debuffs last a turn longer.",
-    "source": "text",
-    "confidence": "high"
-   },
    "greed": {
     "line": "Sorrow Scarf makes Greed's debuffs last a turn longer.",
-    "source": "text",
-    "confidence": "high"
-   },
-   "grumpy": {
-    "line": "Sorrow Scarf makes Grumpy's debuffs last a turn longer.",
     "source": "text",
     "confidence": "high"
    },
@@ -4669,6 +4649,10 @@
   },
   "envy-scarf": {
    "merry": "Envious Scarf doesn't work on Merry — her basic attack is Rejuvenate, a heal, so there's no counter."
+  },
+  "sorrow-scarf-dungeon": {
+   "wonder": "Sorrow Scarf is bad on Wonder — Big Dream is a delayed hit the game treats as a debuff, so the scarf pushes it from 2 turns to 3.",
+   "chastity": "Sorrow Scarf is bad on Chastity — Crimson Tithe is a debuff with a 2-turn detonation, so the scarf delays the payoff."
   }
  }
 }

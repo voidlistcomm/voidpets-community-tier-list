@@ -440,6 +440,13 @@ footer a:hover{color:var(--gold)}
 .team-gear{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:8px}
 .gear-chip{display:flex;flex-wrap:wrap;align-items:center;gap:7px;border:1px solid var(--line);background:var(--raised);padding:6px 8px;cursor:pointer;font:700 10px var(--font-body);color:var(--ink);text-align:left;width:100%;border-radius:8px}
 .gear-chip:hover{border-color:var(--gold)}
+/* Unequip × on a filled gear chip (Dec 27, 2026): a sibling of the
+chip button, not nested inside it — tapping it clears only that slot
+(the item stays owned, the other slots untouched). Empty slots get
+no ×. */
+.gear-chip-wrap{position:relative;width:100%}
+.gear-chip-remove{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:13px;line-height:1;cursor:pointer;padding:0;z-index:1}
+.gear-chip-remove:hover{border-color:var(--gold)}
 .gear-chip img{width:26px;height:26px;object-fit:contain;background:#17102a;border-radius:4px;flex-shrink:0}
 .gear-slot-icon{font-size:14px;width:26px;text-align:center;flex-shrink:0}
 .gear-slot-label{font-size:8px;letter-spacing:.1em;color:var(--ink-faint);font-weight:800}

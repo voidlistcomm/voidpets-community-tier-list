@@ -131,7 +131,7 @@ const joinList = (list) => list.length <= 1 ? list.join('') : list.length === 2 
 // Only the item's passive sentence counts: stat_effects text ("Crit
 // Chance") is NOT a passive, and an item whose passive says "No passive"
 // has none to match on.
-const passiveFit = (item, pet, sig) => {
+export const passiveFit = (item, pet, sig) => {
   const rawPassive = typeof item.passive === 'string' ? item.passive : ''
   if (!rawPassive || /^No passive/i.test(rawPassive)) return null
   const it = rawPassive
@@ -171,10 +171,28 @@ const passiveFit = (item, pet, sig) => {
   }
   // Debuff synergy only: immunity to debuffs (Doge Scarf) and removing
   // a debuff (Pearl Cloche Hat, caught by the cleanse rule below) are
-  // not the pet's own debuffs getting stronger.
+  // not the pet's own debuffs getting stronger. Duration extension
+  // (Sorrow Scarf: "Debuffs applied last 1 turn longer") only counts
+  // debuffs the game treats as debuffs for extension — Brittle does
+  // not count (Allen tested Dec 27, 2026), and a Brittle-only pet
+  // gets no extension fit at all (Gluttony: Brittle + Bleed is
+  // untested, so no claim is made either way).
   if (/\bdebuff/i.test(it) && sig.debuffs.length
     && !/immunity to/i.test(it) && !/remove a debuff/i.test(it)) {
-    return { bonus: 5, why: `Its passive plays off debuffs — ${pet.name} applies ${sig.debuffs.join(', ')}.` }
+    if (/\bdebuffs applied last/i.test(it)) {
+      const ext = sig.extensionDebuffs || []
+      // A delayed detonation (Chastity's Crimson Tithe) is delayed,
+      // not helped, by lasting longer — no extension fit at all; the
+      // pair is a warning in the matrix, not a synergy.
+      if ((sig.delayedDetonation || []).length) {
+        // No debuff fit — fall through to the later branches (none
+        // match a duration-extension item).
+      } else if (ext.length) {
+        return { bonus: 5, why: `Its passive makes debuffs last longer — ${pet.name} applies ${ext.join(', ')}.` }
+      }
+    } else {
+      return { bonus: 5, why: `Its passive plays off debuffs — ${pet.name} applies ${sig.debuffs.join(', ')}.` }
+    }
   }
   // An item that triggers on buffing an ALLY (Santa Hat: "Whenever
   // you buff an ally...") needs the pet to actually buff an ally — a
@@ -214,6 +232,105 @@ const passiveFit = (item, pet, sig) => {
   }
   if (/deal \d+% more damage/i.test(it) && pet.role === 'Fighter') {
     return { bonus: 4, why: `Its passive adds damage, which suits ${pet.name} as a Fighter.` }
+  }
+  return null
+}
+
+// Dead-passive check (Dec 27, 2026 — Allen: "it should tell me down
+// here that wizard cape has no effect on cringes passive or moves").
+// An equipped item whose passive is a CONDITIONAL trigger that can
+// never fire for this pet's kit is dead weight: the weak spots say so
+// plainly, in the style of the Blue Tie line. Only conditional
+// triggers are checked — a plain stat passive ("Gain 10% stamina")
+// always works, and anything with a matrix pair or a generic-rule
+// match is a deliberate pick (the caller gates on that) and is never
+// flagged here. Returns the weak-spot line, or null.
+export const deadPassiveReason = (item, pet, sig) => {
+  const rawPassive = typeof item?.passive === 'string' ? item.passive : ''
+  if (!rawPassive || /^No passive/i.test(rawPassive)) return null
+  const it = rawPassive
+  const noEffect = (why) => `${item.name} has no effect on ${pet.name} — ${why}.`
+  // Wizard Cape: "Periodic effects immediately trigger when applied"
+  // — needs a periodic effect in the kit (burn, bleed, damage/heal
+  // over time). A delayed hit ("After 2 turns, deal damage") is not
+  // periodic, so Cringe's Watermelon Seed does not count.
+  if (/periodic effects immediately trigger/i.test(it)) {
+    if (!sig.periodic) return noEffect(`nothing in ${pet.name}'s kit is a periodic effect`)
+    return null
+  }
+  // Sorrow Scarf: "Debuffs applied last 1 turn longer" — needs a
+  // debuff the game treats as a debuff for extension (Brittle does
+  // not count — Allen tested Dec 27, 2026; bleed is untested and
+  // still counts).
+  if (/\bdebuffs applied last/i.test(it)) {
+    if (!(sig.extendableDebuffs || []).length) return noEffect(`${pet.name} applies no debuffs the scarf can extend`)
+    return null
+  }
+  // Santa Hat: "Whenever you buff an ally, heal them" — needs the pet
+  // to actually buff an ally.
+  if (/whenever you buff an ally/i.test(it)) {
+    if (!(sig.allyBuffs || []).length) return noEffect(`${pet.name} never buffs an ally`)
+    return null
+  }
+  // Icy Tiara: "Healing an ally increases the damage of their next
+  // attack" — needs the pet to heal an ally.
+  if (/healing an ally/i.test(it)) {
+    if (!sig.allyHeals) return noEffect(`${pet.name} never heals an ally`)
+    return null
+  }
+  // Pearl Cloche Hat: "Healing effects remove a debuff from the
+  // affected allies" — needs the pet to heal allies.
+  if (/healing effects remove a debuff/i.test(it)) {
+    if (!sig.allyHeals) return noEffect(`${pet.name} never heals an ally`)
+    return null
+  }
+  // Bubblegum Scarf: "Buffs applied last 1 turn longer" — needs the
+  // pet to apply buffs. (Word boundary: Sorrow Scarf's "Debuffs
+  // applied last" must not match this branch.)
+  if (/\bbuffs applied last/i.test(it)) {
+    if (!(sig.buffs || []).length) return noEffect(`${pet.name} applies no buffs the scarf can extend`)
+    return null
+  }
+  // Construction Hat: "Shield effects heal for 100% of the shield
+  // value when applied" — needs the pet to shield.
+  if (/shield effects heal/i.test(it)) {
+    if (!sig.shields) return noEffect(`${pet.name} has no shields for it to heal`)
+    return null
+  }
+  // Cake Scarf: "Healing effects that heal past 100% health apply a
+  // shield" — needs the pet to heal at all.
+  if (/healing effects that heal past/i.test(it)) {
+    if (!sig.heals) return noEffect(`${pet.name} never heals`)
+    return null
+  }
+  // Cooldown hats (Lonely / Angler / Jester): the passive names
+  // ability cooldowns — needs the pet to have a skill with a cooldown.
+  if (/cooldown/i.test(it)) {
+    const hasCooldown = (pet.skills || []).some((s) => s.cooldown != null && s.cooldown > 0)
+    if (!hasCooldown) return noEffect(`${pet.name} has no ability cooldowns for it to touch`)
+    return null
+  }
+  // Forked Wrap: "Non-basic abilities that heal or buff a single
+  // target now affect one additional ally" — needs a single-target
+  // heal or buff in the kit.
+  if (/heal or buff a single target/i.test(it)) {
+    if (!sig.singleTargetSupport) return noEffect(`${pet.name} has no single-target heal or buff for it to extend`)
+    return null
+  }
+  // Lemon Dolphin Float / Legionnaire Hat: damage for each debuff the
+  // wearer places — needs the pet to apply debuffs (Brittle counts
+  // here: whether it counts as "placing a debuff" for these is
+  // untested, so the broad list is used, not the extension list).
+  if (/deal damage when applying debuffs|each debuff you place/i.test(it)) {
+    if (!(sig.debuffs || []).length) return noEffect(`${pet.name} applies no debuffs`)
+    return null
+  }
+  // Frog Hat: "Stat debuffs are 25% more effective" — needs a stat
+  // debuff (Attack / Defense / Speed Down) in the kit.
+  if (/stat debuffs are .* more effective/i.test(it)) {
+    const statDebuffs = (sig.debuffs || []).filter((d) => ['Attack Down', 'Defense Down', 'Speed Down'].includes(d))
+    if (!statDebuffs.length) return noEffect(`${pet.name} applies no stat debuffs for it to strengthen`)
+    return null
   }
   return null
 }
