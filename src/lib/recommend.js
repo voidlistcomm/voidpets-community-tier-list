@@ -194,14 +194,21 @@ const passiveFit = (item, pet, sig) => {
   return null
 }
 
-const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0) => {
+const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equippedCrit = 0) => {
   const weights = ROLE_STAT_WEIGHTS[pet.role] || ROLE_STAT_WEIGHTS.Fighter
+  // Crit counts as a key stat (+3) while the pet is below the 2-crit
+  // minimum (equipped + already picked) — Dec 27, 2026: a Tank's
+  // Crit weight is -2, so a crit trinket that suits a Tank (Crit +
+  // Stamina/Defense) could never beat a pure-Stamina one, and a Tank
+  // short on crit kept getting Stamina-only trinkets recommended.
+  // Once the pet is at 2, crit falls back to the role weight.
+  const effWeights = { ...weights, 'Crit Chance': (equippedCrit + critPicked < 2 ? 3 : weights['Crit Chance']) }
   const types = statTypesOf(item)
   let statScore = 0
-  types.forEach((t) => { statScore += weights[t] || 0 })
+  types.forEach((t) => { statScore += effWeights[t] || 0 })
   const numbers = parseItemNumbers(item)
   let numBonus = 0
-  Object.entries(numbers).forEach(([k, v]) => { numBonus += (weights[k] || 0) * v * 0.02 })
+  Object.entries(numbers).forEach(([k, v]) => { numBonus += (effWeights[k] || 0) * v * 0.02 })
   numBonus = Math.max(Math.min(numBonus, 1.5), -1.5)
   let score = statScore + numBonus
   // Predominance guard: an item whose boosted stats are predominantly
@@ -209,8 +216,8 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0) => {
   // interaction at all) never rescues it. A genuine non-defensive
   // interaction (debuffs, buffs, crit, extra actions, healing, ignoring
   // defense) is the item's real value, so it still counts.
-  const roleW = types.filter((t) => (weights[t] || 0) > 0).reduce((s, t) => s + weights[t], 0)
-  const offW = types.filter((t) => (weights[t] || 0) < 0).reduce((s, t) => s - weights[t], 0)
+  const roleW = types.filter((t) => (effWeights[t] || 0) > 0).reduce((s, t) => s + effWeights[t], 0)
+  const offW = types.filter((t) => (effWeights[t] || 0) < 0).reduce((s, t) => s - effWeights[t], 0)
   const predominantlyOffRole = offW > roleW
   const defensiveInteraction = interactionLine && /shield|defense|counter damage/i.test(interactionLine)
   if (predominantlyOffRole && (!interactionLine || defensiveInteraction)) {
@@ -238,10 +245,10 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0) => {
   types.forEach((t) => { if (kitStats.has(t)) kitBonus += 1 })
   score += Math.min(kitBonus, 2)
   // Crit preference (Dec 19, 2026): crit is valuable on every pet, so
-  // a crit-boosting item gets +1 — but only while the pet has fewer
-  // than 2 crit items already picked (critPicked, tracked by
-  // recommendItemsForPet), so crit never stacks in every slot.
-  if (types.includes('Crit Chance') && critPicked < 2) score += 1
+  // a crit-boosting item gets +1 — but only while the pet is still
+  // below the 2-crit minimum (equipped + already picked), so crit
+  // never stacks in every slot.
+  if (types.includes('Crit Chance') && equippedCrit + critPicked < 2) score += 1
   let why = null
   if (interactionLine) {
     score += 10
@@ -249,6 +256,9 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0) => {
   } else {
     const fit = passiveFit(item, pet, sig)
     if (fit) { score += fit.bonus; why = fit.why }
+  }
+  if (!why && types.includes('Crit Chance') && equippedCrit + critPicked < 2) {
+    why = `${item.name} adds the Crit Chance ${pet.name} needs — every pet needs at least 2.`
   }
   if (!why) {
     // Only on-role stats ever justify a recommendation — never credit
@@ -316,6 +326,9 @@ export const recommendItemsForPet = (pet, items, opts) => {
   // below. A non-crit item that is predominance-guard-rejected, like
   // Fluffy Pillow for a Fighter, must not block the escape hatch.)
   let critPicked = 0
+  // Equipped crit items count toward the 2-crit minimum too, so a pet
+  // already at 2 doesn't keep getting crit pushed at it (Dec 27, 2026).
+  const equippedCrit = opts.equippedCrit || 0
   const minScore = clearFitMinForRole(pet.role)
   return slots.map((slot) => {
     const poolSlot = slot.startsWith('Trinket') ? 'Trinket' : slot
@@ -327,7 +340,7 @@ export const recommendItemsForPet = (pet, items, opts) => {
       let best = null
       candidates.forEach((it) => {
         const interactionLine = opts.interactionFor ? opts.interactionFor(it, pet, sig) : null
-        const { score, why } = scoreItemForPet(it, pet, sig, interactionLine, critPicked)
+        const { score, why } = scoreItemForPet(it, pet, sig, interactionLine, critPicked, equippedCrit)
         if (score < minScore || !why) return
         const numbers = parseItemNumbers(it)
         const numTotal = Object.values(numbers).reduce((a, b) => a + b, 0)
@@ -349,7 +362,7 @@ export const recommendItemsForPet = (pet, items, opts) => {
       let best = null
       candidates.forEach((it) => {
         const interactionLine = opts.interactionFor ? opts.interactionFor(it, pet, sig) : null
-        const { score, why } = scoreItemForPet(it, pet, sig, interactionLine, critPicked)
+        const { score, why } = scoreItemForPet(it, pet, sig, interactionLine, critPicked, equippedCrit)
         if (score <= 0) return
         const reason = why || `Best owned Trinket for this slot — not a strong fit for a ${pet.role}.`
         const numbers = parseItemNumbers(it)

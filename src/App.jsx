@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import html2canvas from 'html2canvas'
 import { supabase } from './lib/supabase'
-import { recommendItemsForPet, statTypesOf, findCritMove } from './lib/recommend'
+import { recommendItemsForPet, statTypesOf, findCritMove, ROLE_STAT_WEIGHTS } from './lib/recommend'
 import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, sharedWeakness, suggestTeamSwap } from './lib/team-swap'
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
@@ -1856,10 +1856,36 @@ export default function App() {
     const HEAL_ALLY_RE = /\bheal\s+(an ally|all allies|allies|a teammate|teammates|your allies)\b/i
     const HEAL_RE = /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i
     const critByPet = []
+    // Gear warnings, shown at the bottom with the weak spots: equipped
+    // items whose stats are predominantly off-role for the pet, and
+    // items whose passive looks like a synergy but isn't one (Blue Tie
+    // on a team-attack pet). Items with a real interaction line for the
+    // pet are deliberate picks and are never warned about.
+    const offRoleByPet = new Map()
+    const misleadingWarnings = []
     teamPets.forEach((p, slotIdx) => {
       if (!p) return
       const gearItems = TEAM_ITEM_SLOTS.map((s) => team.gear?.[slotIdx]?.[s]).filter(Boolean).map((id) => itemById[id]).filter(Boolean)
-      critByPet.push({ name: p.name, count: gearItems.filter((it) => statTypesOf(it).includes('Crit Chance')).length })
+      const critCount = gearItems.filter((it) => statTypesOf(it).includes('Crit Chance')).length
+      critByPet.push({ name: p.name, count: critCount })
+      const sig = petEffectSignals(p)
+      const weights = ROLE_STAT_WEIGHTS[p.role] || ROLE_STAT_WEIGHTS.Fighter
+      const effW = { ...weights, 'Crit Chance': (critCount < 2 ? 3 : weights['Crit Chance']) }
+      gearItems.forEach((it) => {
+        const types = statTypesOf(it)
+        const roleW = types.filter((t) => (effW[t] || 0) > 0).reduce((s, t) => s + effW[t], 0)
+        const offW = types.filter((t) => (effW[t] || 0) < 0).reduce((s, t) => s - effW[t], 0)
+        if (offW > roleW && !itemPetInteraction(it, p, sig)) {
+          const entry = offRoleByPet.get(p.name) || { role: p.role, items: [], stats: new Set() }
+          entry.items.push(it.name)
+          types.forEach((t) => entry.stats.add(t))
+          offRoleByPet.set(p.name, entry)
+        }
+        if (/next basic attack to deal .* increased damage/i.test(it.passive || '') && sig.teamAttack) {
+          const teamSkill = (p.skills || []).find((s) => /basic attack/i.test(s.effect || ''))
+          misleadingWarnings.push(`${it.name} on ${p.name} — it only boosts ${p.name}'s next basic attack after an ability, not ${teamSkill ? `${teamSkill.name}'s` : 'the'} team attacks.`)
+        }
+      })
       const gearText = gearItems.map((it) => it.passive).filter(Boolean).join(' ')
       const text = [p.passive, ...((p.skills || []).map((s) => `${s.name} ${s.effect || ''}`)), gearText].filter(Boolean).join(' ')
       TEAM_CAPABILITIES.forEach((cap) => { if (cap.label !== 'Healing' && cap.test.test(text)) capPets[cap.label].push(p.name) })
@@ -1897,6 +1923,12 @@ export default function App() {
           ? `${name} has no item with Crit Chance — every pet needs at least 2.`
           : `${name} has only 1 item with Crit Chance — every pet needs at least 2.`)
       })
+      offRoleByPet.forEach(({ role, items, stats }, petName) => {
+        const roleStats = Object.entries(ROLE_STAT_WEIGHTS[role] || ROLE_STAT_WEIGHTS.Fighter).filter(([, w]) => w >= 3).map(([k]) => k).join(' and ')
+        const names = items.length === 1 ? items[0] : items.length === 2 ? `${items[0]} and ${items[1]}` : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+        weakSpots.push(`${names} ${items.length > 1 ? "don't" : "doesn't"} suit ${petName} — ${items.length > 1 ? 'they boost' : 'it boosts'} ${[...stats].join(' and ')} instead of ${roleStats}.`)
+      })
+      misleadingWarnings.forEach((w) => weakSpots.push(w))
       const typeWeak = sharedWeakness(filled)
       if (typeWeak) weakSpots.push(`${typeWeak.count} of your pets are weak to ${typeWeak.element} — one ${typeWeak.element} attacker hits them all for double damage.`)
       if (elements.length === 1 && filled.length > 1) weakSpots.push(`All one element (${elements[0]}) — a bad elemental matchup hits the whole team at once.`)
@@ -2090,6 +2122,7 @@ export default function App() {
       const recs = recommendItemsForPet(p, itemList, {
         owned,
         equippedElsewhere,
+        equippedCrit: equippedCritCount(slotIdx),
         signals: sigs[p.id],
         tierValue: (id) => TIER_VALUE[communityTier(id)] || 3,
         interactionFor: (item, pet, sig) => itemPetInteraction(item, pet, sig),
