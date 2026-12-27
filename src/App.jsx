@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import html2canvas from 'html2canvas'
 import { supabase } from './lib/supabase'
-import { recommendItemsForPet, statTypesOf } from './lib/recommend'
+import { recommendItemsForPet, statTypesOf, findCritMove } from './lib/recommend'
 import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, sharedWeakness, suggestTeamSwap } from './lib/team-swap'
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
@@ -240,7 +240,11 @@ const itemPetInteraction = (item, pet, sig) => {
   if (/critically strike increase your critical damage/i.test(it) && sig.crit) return `${name} builds ${pet.name}'s critical damage every time it crits.`
   if (/first ability you use each turn is treated as an extra action/i.test(it) && sig.extraAction) return `${name} gives ${pet.name} an extra action on its first ability each turn.`
   if (/basic attacks are repeated once/i.test(it) && sig.teamAttack) return `${name} repeats ${pet.name}'s team basic attacks.`
-  if (/next basic attack to deal .* increased damage/i.test(it) && sig.teamAttack) return `${name} powers up ${pet.name}'s team basic attacks.`
+  // No "next basic attack" rule: Blue Tie boosts the wearer's NEXT
+  // basic attack after using an ability — a team-attack skill's hits
+  // are part of the ability itself, not the next basic attack, so it
+  // never powers up the team attacks. (Dec 27, 2026: the old rule
+  // claimed "Blue Tie powers up Merry's team basic attacks" — wrong.)
   if (/attacks ignore .* of defense/i.test(it) && /ignor\w* .*defense/i.test(textOf(pet))) return `${name} stacks with ${pet.name}'s defense-ignoring attacks.`
   if (/deal damage when attacked based on defense/i.test(it) && pet.role === 'Tank') return `${name} turns ${pet.name}'s defense into counter damage.`
   return null
@@ -1808,6 +1812,20 @@ export default function App() {
     gear[petSlot] = { ...gearFor(petSlot), [itemSlot]: null }
     saveTeam({ ...team, gear })
   }
+  const moveItem = (fromPetSlot, fromSlot, toPetSlot, toSlot) => {
+    // Move an equipped item to another pet's slot; whatever was in the
+    // destination slot swaps back to the donor's freed slot (a clean
+    // move when the destination was empty).
+    const movingId = gearFor(fromPetSlot)[fromSlot]
+    if (!movingId) { setToast('That item is no longer equipped there.'); return }
+    const displacedId = gearFor(toPetSlot)[toSlot] || null
+    const gear = { ...team.gear }
+    gear[fromPetSlot] = { ...gearFor(fromPetSlot), [fromSlot]: displacedId }
+    gear[toPetSlot] = { ...gearFor(toPetSlot), [toSlot]: movingId }
+    saveTeam({ ...team, gear })
+    const it = itemById[movingId]
+    setToast(`${it ? it.name : 'Item'} moved to ${teamPets[toPetSlot]?.name || 'your team'}${displacedId && itemById[displacedId] ? ` — ${itemById[displacedId].name} moved to ${teamPets[fromPetSlot]?.name || 'the other pet'}` : ''}.`)
+  }
   const sortByTier = (a, b) => (TIER_VALUE[communityTier(b.id)] || 3) - (TIER_VALUE[communityTier(a.id)] || 3) || voteCount(b.id) - voteCount(a.id)
 
   // Live team analysis: roles, elements, average tier, capabilities
@@ -1837,9 +1855,11 @@ export default function App() {
     // a self-sustain tank read as team recovery.
     const HEAL_ALLY_RE = /\bheal\s+(an ally|all allies|allies|a teammate|teammates|your allies)\b/i
     const HEAL_RE = /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i
+    const critByPet = []
     teamPets.forEach((p, slotIdx) => {
       if (!p) return
       const gearItems = TEAM_ITEM_SLOTS.map((s) => team.gear?.[slotIdx]?.[s]).filter(Boolean).map((id) => itemById[id]).filter(Boolean)
+      critByPet.push({ name: p.name, count: gearItems.filter((it) => statTypesOf(it).includes('Crit Chance')).length })
       const gearText = gearItems.map((it) => it.passive).filter(Boolean).join(' ')
       const text = [p.passive, ...((p.skills || []).map((s) => `${s.name} ${s.effect || ''}`)), gearText].filter(Boolean).join(' ')
       TEAM_CAPABILITIES.forEach((cap) => { if (cap.label !== 'Healing' && cap.test.test(text)) capPets[cap.label].push(p.name) })
@@ -1872,6 +1892,11 @@ export default function App() {
       const allyHealers = strengths.find((s) => s.label === 'Ally healing')
       const selfHealers = strengths.find((s) => s.label === 'Self-healing')
       if (!allyHealers && selfHealers) weakSpots.push(`Self-healing only — ${selfHealers.pets.join(', ')} ${selfHealers.pets.length > 1 ? 'heal themselves' : 'heals itself'}; nothing heals the rest of the team.`)
+      critByPet.forEach(({ name, count }) => {
+        if (count < 2) weakSpots.push(count === 0
+          ? `${name} has no item with Crit Chance — every pet needs at least 2.`
+          : `${name} has only 1 item with Crit Chance — every pet needs at least 2.`)
+      })
       const typeWeak = sharedWeakness(filled)
       if (typeWeak) weakSpots.push(`${typeWeak.count} of your pets are weak to ${typeWeak.element} — one ${typeWeak.element} attacker hits them all for double damage.`)
       if (elements.length === 1 && filled.length > 1) weakSpots.push(`All one element (${elements[0]}) — a bad elemental matchup hits the whole team at once.`)
@@ -2050,6 +2075,12 @@ export default function App() {
       .sort((a, b) => equippedCritCount(a.slotIdx) - equippedCritCount(b.slotIdx) || a.slotIdx - b.slotIdx)
     const out = teamPets.map(() => null)
     const claimed = new Set()
+    // Crit donors: a teammate can spare a crit item only while it
+    // would still have 2+ afterwards. Tracked across the pets below
+    // so two moves never drain the same donor under 2.
+    const donorCritLeft = new Map()
+    teamPets.forEach((p, i) => { if (p) donorCritLeft.set(i, equippedCritCount(i)) })
+    const moveClaimed = new Set()
     order.forEach(({ p, slotIdx }) => {
       const equippedElsewhere = new Set(claimed)
       Object.entries(team.gear || {}).forEach(([idx, g]) => {
@@ -2067,6 +2098,32 @@ export default function App() {
         if (r && r.item) claimed.add(r.item.id)
       })
       out[slotIdx] = recs
+      // Crit moves (Dec 27, 2026): a pet needs at least 2 equipped
+      // Crit Chance items. When one is short, fill the gap from a
+      // teammate with spare crit — see findCritMove in lib/recommend.
+      const effGear = { ...gearFor(slotIdx) }
+      for (let m = 0; m < 2; m += 1) {
+        const effCrit = TEAM_ITEM_SLOTS.filter((s) => effGear[s] && statTypesOf(itemById[effGear[s]] || {}).includes('Crit Chance')).length
+        if (effCrit >= 2) break
+        const mv = findCritMove({
+          targetIdx: slotIdx, teamPets, targetGear: effGear, gearFor,
+          itemById, interactionFor: (item, pet, sig) => itemPetInteraction(item, pet, sig),
+          signals: sigs, donorCritLeft, moveClaimed,
+        })
+        if (!mv) break
+        const displaced = effGear[mv.destSlot] ? itemById[effGear[mv.destSlot]] : null
+        const donorName = teamPets[mv.fromPetIdx].name
+        out[slotIdx] = [...out[slotIdx], {
+          slot: mv.destSlot,
+          item: mv.item,
+          owned: true,
+          moveFrom: { petSlot: mv.fromPetIdx, petName: donorName, slot: mv.fromSlot },
+          why: `Move from ${donorName} — ${donorName} still has ${donorCritLeft.get(mv.fromPetIdx) - 1} Crit Chance items without it, and ${p.name} needs ${2 - effCrit} more to reach 2.${displaced ? ` Swaps with ${displaced.name}.` : ''}`,
+        }]
+        moveClaimed.add(mv.item.id)
+        donorCritLeft.set(mv.fromPetIdx, donorCritLeft.get(mv.fromPetIdx) - 1)
+        effGear[mv.destSlot] = mv.item.id
+      }
     })
     return out
   }, [team, entries, owned, votes])
@@ -3319,7 +3376,7 @@ export default function App() {
                             const equippedElsewhere = Object.entries(team.gear || {}).some(([idx, gg]) =>
                               gg && TEAM_ITEM_SLOTS.some((s) => (Number(idx) !== slotIdx || s !== rec.slot) && gg[s] === it.id))
                             return (
-                              <div key={rec.slot} className="rec-row">
+                              <div key={rec.moveFrom ? `move-${rec.slot}-${rec.item.id}` : rec.slot} className="rec-row">
                                 {it.image_url
                                   ? <img className={rarClass(it).trim()} src={it.image_url} alt={it.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                                   : <span className="gear-slot-icon">✦</span>}
@@ -3330,7 +3387,9 @@ export default function App() {
                                 </span>
                                 {equippedHere
                                   ? <span className="owned-mark">✓ Equipped</span>
-                                  : <button type="button" className="rec-equip" disabled={equippedElsewhere} onClick={() => equipItem(slotIdx, rec.slot, it.id)} title={equippedElsewhere ? 'Already equipped on this team' : `Equip ${it.name}`}>Equip</button>}
+                                  : rec.moveFrom
+                                    ? <button type="button" className="rec-equip" onClick={() => moveItem(rec.moveFrom.petSlot, rec.moveFrom.slot, slotIdx, rec.slot)} title={`Move ${it.name} from ${rec.moveFrom.petName}`}>Move</button>
+                                    : <button type="button" className="rec-equip" disabled={equippedElsewhere} onClick={() => equipItem(slotIdx, rec.slot, it.id)} title={equippedElsewhere ? 'Already equipped on this team' : `Equip ${it.name}`}>Equip</button>}
                               </div>
                             )
                           })}

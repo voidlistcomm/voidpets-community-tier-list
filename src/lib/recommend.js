@@ -405,3 +405,61 @@ export const recommendItemsForPet = (pet, items, opts) => {
     return out
   })
 }
+
+// Crit moves (Dec 27, 2026): every pet needs at least 2 equipped
+// items with Crit Chance. When one pet is short, a crit item can move
+// over from a teammate that would still have 2+ afterwards — trinkets
+// first (they're the most swappable), never an item the donor's build
+// depends on (an interaction line for the donor means it stays).
+//   targetIdx: index of the short pet in teamPets
+//   teamPets: array of pet entries (nulls for empty slots)
+//   targetGear: the target's working-copy gear, slot -> item id | null
+//     (updated by the caller after each assigned move)
+//   gearFor: (slotIdx) => { Head, Neck, 'Trinket 1', 'Trinket 2' }
+//   itemById: id -> item entry
+//   interactionFor: (item, pet, sig) => string | null
+//   signals: pet id -> petEffectSignals(pet)
+//   donorCritLeft: Map slotIdx -> crit items that donor can still spare
+//     (starts at the donor's equipped crit count; the caller decrements
+//     it after each assigned move)
+//   moveClaimed: Set of donor item ids already promised to a move
+// Returns { item, fromPetIdx, fromSlot, destSlot, displacedId } or null.
+// The destination slot is the same slot type on the target, empty or
+// holding a non-crit item (the displaced item swaps to the donor's
+// freed slot); a slot already holding a crit item is never a destination.
+export const findCritMove = ({ targetIdx, teamPets, targetGear, gearFor, itemById, interactionFor, signals, donorCritLeft, moveClaimed }) => {
+  const target = teamPets[targetIdx]
+  if (!target) return null
+  const slotRank = (s) => (s.startsWith('Trinket') ? 0 : s === 'Neck' ? 1 : 2)
+  const destFor = (donorSlot) => {
+    const destSlots = donorSlot.startsWith('Trinket') ? ['Trinket 1', 'Trinket 2'] : [donorSlot]
+    return destSlots.find((ds) => {
+      const cur = targetGear[ds]
+      if (!cur) return true
+      const curIt = itemById[cur]
+      return curIt && !statTypesOf(curIt).includes('Crit Chance')
+    }) || null
+  }
+  let best = null
+  teamPets.forEach((donor, donorIdx) => {
+    if (!donor || donorIdx === targetIdx) return
+    if ((donorCritLeft.get(donorIdx) || 0) <= 2) return
+    const dg = gearFor(donorIdx)
+    ;['Head', 'Neck', 'Trinket 1', 'Trinket 2'].forEach((s) => {
+      const id = dg[s]
+      if (!id || moveClaimed.has(id)) return
+      const it = itemById[id]
+      if (!it || !statTypesOf(it).includes('Crit Chance')) return
+      if (interactionFor && interactionFor(it, donor, signals[donor.id])) return
+      const destSlot = destFor(s)
+      if (!destSlot) return
+      const rank = slotRank(s)
+      const spare = donorCritLeft.get(donorIdx)
+      if (!best || rank < best.rank || (rank === best.rank && spare > best.spare)) {
+        best = { rank, spare, item: it, fromPetIdx: donorIdx, fromSlot: s, destSlot, displacedId: targetGear[destSlot] || null }
+      }
+    })
+  })
+  if (!best) return null
+  return { item: best.item, fromPetIdx: best.fromPetIdx, fromSlot: best.fromSlot, destSlot: best.destSlot, displacedId: best.displacedId }
+}
