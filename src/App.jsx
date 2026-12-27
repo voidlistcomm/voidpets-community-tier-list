@@ -1827,13 +1827,26 @@ export default function App() {
     if (roles.Healer + roles.Support < 1) classicMissing.push('a Healer/Support')
     const capPets = {}
     TEAM_CAPABILITIES.forEach((cap) => { capPets[cap.label] = [] })
+    capPets['Ally healing'] = []
+    capPets['Self-healing'] = []
     const debuffPets = {}
     const buffPets = {}
-    filled.forEach((p) => {
-      const text = [p.passive, ...((p.skills || []).map((s) => `${s.name} ${s.effect || ''}`))].filter(Boolean).join(' ')
-      TEAM_CAPABILITIES.forEach((cap) => { if (cap.test.test(text)) capPets[cap.label].push(p.name) })
-      const chunks = [p.passive, ...((p.skills || []).map((s) => s.effect || ''))].filter(Boolean)
+    // Healing is split by target: "Heal an ally" is team recovery,
+    // anything else ("heal for 15% HP", "Heal 3% of your max health")
+    // is the pet healing itself. The old single "Healing" label let
+    // a self-sustain tank read as team recovery.
+    const HEAL_ALLY_RE = /\bheal\s+(an ally|all allies|allies|a teammate|teammates|your allies)\b/i
+    const HEAL_RE = /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i
+    teamPets.forEach((p, slotIdx) => {
+      if (!p) return
+      const gearItems = TEAM_ITEM_SLOTS.map((s) => team.gear?.[slotIdx]?.[s]).filter(Boolean).map((id) => itemById[id]).filter(Boolean)
+      const gearText = gearItems.map((it) => it.passive).filter(Boolean).join(' ')
+      const text = [p.passive, ...((p.skills || []).map((s) => `${s.name} ${s.effect || ''}`)), gearText].filter(Boolean).join(' ')
+      TEAM_CAPABILITIES.forEach((cap) => { if (cap.label !== 'Healing' && cap.test.test(text)) capPets[cap.label].push(p.name) })
+      const chunks = [p.passive, ...((p.skills || []).map((s) => s.effect || '')), ...gearItems.map((it) => it.passive)].filter(Boolean)
       chunks.forEach((chunk) => {
+        if (HEAL_ALLY_RE.test(chunk)) capPets['Ally healing'].push(p.name)
+        else if (HEAL_RE.test(chunk)) capPets['Self-healing'].push(p.name)
         const { debuffs, buffs } = parseTeamEffects(chunk)
         debuffs.forEach((d) => { (debuffPets[d] = debuffPets[d] || []).push(p.name) })
         buffs.forEach((b) => { (buffPets[b] = buffPets[b] || []).push(p.name) })
@@ -1854,15 +1867,18 @@ export default function App() {
     else {
       if (filled.length < 4) weakSpots.push(`${4 - filled.length} empty slot${filled.length === 3 ? '' : 's'} — a full team of 4 is stronger than a partial one.`)
       if (roles.Tank === 0) weakSpots.push('No Tank — nothing to soak hits while your damage pets work.')
-      if (roles.Healer === 0 && roles.Support === 0) weakSpots.push('No Healer or Support — no recovery or team buffs if a fight drags on.')
+      if (roles.Healer === 0 && roles.Support === 0) weakSpots.push('No Healer or Support — no ally recovery or team buffs if a fight drags on.')
       if (roles.Fighter === 0) weakSpots.push('No Fighter — the team has no dedicated damage dealer.')
+      const allyHealers = strengths.find((s) => s.label === 'Ally healing')
+      const selfHealers = strengths.find((s) => s.label === 'Self-healing')
+      if (!allyHealers && selfHealers) weakSpots.push(`Self-healing only — ${selfHealers.pets.join(', ')} ${selfHealers.pets.length > 1 ? 'heal themselves' : 'heals itself'}; nothing heals the rest of the team.`)
       const typeWeak = sharedWeakness(filled)
       if (typeWeak) weakSpots.push(`${typeWeak.count} of your pets are weak to ${typeWeak.element} — one ${typeWeak.element} attacker hits them all for double damage.`)
       if (elements.length === 1 && filled.length > 1) weakSpots.push(`All one element (${elements[0]}) — a bad elemental matchup hits the whole team at once.`)
       if (avg != null && avg <= 3) weakSpots.push('Low average tier — most of this team sits at B tier or below in the community rankings.')
     }
     return { filled, roles, elements, missingElements: ALL_ELEMENTS.filter((e) => !elements.includes(e)), avg, avgTier, classicMissing, strengths, debuffs, buffs, weakSpots }
-  }, [team, votes])
+  }, [team, votes, itemById])
 
   // Suggest an add for an empty slot, or a swap for a full team.
   // Adds: fill the missing classic role first, else the strongest pet.
@@ -3388,7 +3404,7 @@ export default function App() {
               </ul>
               {teamSuggestion && (
                 <div className="suggest-box">
-                  <div className="detail-heading">SUGGESTED SWAP</div>
+                  <div className="detail-heading">{teamSuggestion.action === 'add' ? 'SUGGESTED ADD' : 'SUGGESTED SWAP'}</div>
                   <p>{teamSuggestion.reason}</p>
                   <button type="button" className="primary-btn" onClick={applySuggestion}>{teamSuggestion.action === 'add' ? `Add ${teamSuggestion.pet.name} ↗` : `Swap in ${teamSuggestion.pet.name} ↗`}</button>
                   {teamSuggestion.action === 'swap' && teamSuggestion.alternatives?.length > 0 && (
