@@ -196,13 +196,20 @@ const passiveFit = (item, pet, sig) => {
 
 const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equippedCrit = 0) => {
   const weights = ROLE_STAT_WEIGHTS[pet.role] || ROLE_STAT_WEIGHTS.Fighter
-  // Crit counts as a key stat (+3) while the pet is below the 2-crit
-  // minimum (equipped + already picked) — Dec 27, 2026: a Tank's
-  // Crit weight is -2, so a crit trinket that suits a Tank (Crit +
-  // Stamina/Defense) could never beat a pure-Stamina one, and a Tank
-  // short on crit kept getting Stamina-only trinkets recommended.
-  // Once the pet is at 2, crit falls back to the role weight.
-  const effWeights = { ...weights, 'Crit Chance': (equippedCrit + critPicked < 2 ? 3 : weights['Crit Chance']) }
+  // Crit counts as a key stat (+3) while the pet has fewer than 2 crit
+  // items EQUIPPED — Dec 27, 2026: a Tank's Crit weight is -2, so a
+  // crit trinket that suits a Tank (Crit + Stamina/Defense) could never
+  // beat a pure-Stamina one, and a Tank short on crit kept getting
+  // Stamina-only trinkets recommended. Gated on equipped crit only, not
+  // equipped + picked: after Allen equipped Peppermint Tea on
+  // Temperance (1 equipped), the Head pick (Wizard Hat, a crit item)
+  // spent the budget under the old equipped+picked rule, so the
+  // trinkets stopped valuing crit and Trinket 1 recommended Yoga Mat
+  // over the Peppermint Tea already equipped there — the recs told her
+  // to drop her only crit item. The 2-pick cap still lives in the pool
+  // restriction (restrictedToNonCrit, critPicked-based) in
+  // recommendItemsForPet, not here.
+  const effWeights = { ...weights, 'Crit Chance': (equippedCrit < 2 ? 3 : weights['Crit Chance']) }
   const types = statTypesOf(item)
   let statScore = 0
   types.forEach((t) => { statScore += effWeights[t] || 0 })
@@ -245,10 +252,9 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equipp
   types.forEach((t) => { if (kitStats.has(t)) kitBonus += 1 })
   score += Math.min(kitBonus, 2)
   // Crit preference (Dec 19, 2026): crit is valuable on every pet, so
-  // a crit-boosting item gets +1 — but only while the pet is still
-  // below the 2-crit minimum (equipped + already picked), so crit
-  // never stacks in every slot.
-  if (types.includes('Crit Chance') && equippedCrit + critPicked < 2) score += 1
+  // a crit-boosting item gets +1 — but only while the pet has fewer
+  // than 2 crit items equipped, so crit never stacks in every slot.
+  if (types.includes('Crit Chance') && equippedCrit < 2) score += 1
   let why = null
   if (interactionLine) {
     score += 10
@@ -257,7 +263,7 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equipp
     const fit = passiveFit(item, pet, sig)
     if (fit) { score += fit.bonus; why = fit.why }
   }
-  if (!why && types.includes('Crit Chance') && equippedCrit + critPicked < 2) {
+  if (!why && types.includes('Crit Chance') && equippedCrit < 2) {
     why = `${item.name} adds the Crit Chance ${pet.name} needs — every pet needs at least 2.`
   }
   if (!why) {
@@ -296,6 +302,10 @@ const compareKeys = (a, b) => {
 //     the team — those are never recommended (one item, one team). An
 //     item already equipped on THIS pet stays eligible, so a good pick
 //     shows up as already equipped instead of being swapped away.
+//   opts.equippedHere: { slot -> item id } for THIS pet — an item
+//     equipped on this pet in a DIFFERENT slot is never recommended
+//     for this slot (it can't be in two slots at once); the item
+//     equipped IN this slot stays eligible.
 //   opts.signals: petEffectSignals(pet) — the pet's kit, read from its
 //     own text (see App.jsx)
 //   opts.tierValue: (entryId) => 6..1 community tier value, for ties
@@ -329,13 +339,20 @@ export const recommendItemsForPet = (pet, items, opts) => {
   // Equipped crit items count toward the 2-crit minimum too, so a pet
   // already at 2 doesn't keep getting crit pushed at it (Dec 27, 2026).
   const equippedCrit = opts.equippedCrit || 0
+  // Items equipped on THIS pet in a different slot are never
+  // recommended for this slot — Dec 27, 2026: Temperance's Trinket 2
+  // rec was Peppermint Tea, already equipped in her Trinket 1. The
+  // item equipped IN this slot stays eligible, so a good pick still
+  // shows up as already equipped.
+  const gearHere = opts.equippedHere || {}
   const minScore = clearFitMinForRole(pet.role)
   return slots.map((slot) => {
     const poolSlot = slot.startsWith('Trinket') ? 'Trinket' : slot
     const pool = items.filter((it) => it.item_slot === poolSlot
       && opts.owned && opts.owned.has(it.id)
       && !used.has(it.id)
-      && !(opts.equippedElsewhere && opts.equippedElsewhere.has(it.id)))
+      && !(opts.equippedElsewhere && opts.equippedElsewhere.has(it.id))
+      && !Object.entries(gearHere).some(([s, id]) => s !== slot && id === it.id))
     const evalPool = (candidates) => {
       let best = null
       candidates.forEach((it) => {

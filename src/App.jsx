@@ -1869,6 +1869,11 @@ export default function App() {
       const critCount = gearItems.filter((it) => statTypesOf(it).includes('Crit Chance')).length
       critByPet.push({ name: p.name, count: critCount })
       const sig = petEffectSignals(p)
+      // S1 is a heal (not a damaging attack) — a "next basic attack"
+      // item like Blue Tie never boosts it. Dec 27, 2026: Allen —
+      // "Blue tie doesnt work with merrys s1 / At all" (Rejuvenate).
+      const firstSkill = (p.skills || [])[0]
+      const s1Heals = !!firstSkill && /heal/i.test(firstSkill.effect || '') && !/deal[^.]*damage|damage[^.]*enem/i.test(firstSkill.effect || '')
       const weights = ROLE_STAT_WEIGHTS[p.role] || ROLE_STAT_WEIGHTS.Fighter
       const effW = { ...weights, 'Crit Chance': (critCount < 2 ? 3 : weights['Crit Chance']) }
       gearItems.forEach((it) => {
@@ -1881,9 +1886,12 @@ export default function App() {
           types.forEach((t) => entry.stats.add(t))
           offRoleByPet.set(p.name, entry)
         }
-        if (/next basic attack to deal .* increased damage/i.test(it.passive || '') && sig.teamAttack) {
+        if (/next basic attack to deal .* increased damage/i.test(it.passive || '') && (sig.teamAttack || s1Heals)) {
           const teamSkill = (p.skills || []).find((s) => /basic attack/i.test(s.effect || ''))
-          misleadingWarnings.push(`${it.name} on ${p.name} — it only boosts ${p.name}'s next basic attack after an ability, not ${teamSkill ? `${teamSkill.name}'s` : 'the'} team attacks.`)
+          const notBoosted = []
+          if (s1Heals && firstSkill !== teamSkill) notBoosted.push(firstSkill.name)
+          if (sig.teamAttack) notBoosted.push(teamSkill ? `${teamSkill.name}'s team attacks` : 'the team attacks')
+          misleadingWarnings.push(`${it.name} on ${p.name} — it only boosts ${p.name}'s next basic attack after an ability, not ${notBoosted.join(' or ')}.`)
         }
       })
       const gearText = gearItems.map((it) => it.passive).filter(Boolean).join(' ')
@@ -2122,6 +2130,7 @@ export default function App() {
       const recs = recommendItemsForPet(p, itemList, {
         owned,
         equippedElsewhere,
+        equippedHere: team.gear[slotIdx] || {},
         equippedCrit: equippedCritCount(slotIdx),
         signals: sigs[p.id],
         tierValue: (id) => TIER_VALUE[communityTier(id)] || 3,
