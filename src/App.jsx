@@ -144,6 +144,11 @@ const HF_KITS = {
 }
 const TIERS = ['SS', 'S', 'A', 'B', 'C', 'D']
 const TIER_COLORS = { SS: '#ffd400', S: '#ff5a3c', A: '#b26bff', B: '#4da3ff', C: '#43c465', D: '#9aa0a6' }
+// Pet tile backdrop by element — suffix appended to the pet image/symbol classes.
+const elClass = (entry) => (entry && entry.category === 'pet' && entry.element ? ` el-${entry.element.toLowerCase()}` : '')
+const chipImgClass = (entry) => (entry.category === 'pet' ? `chip-image pet${elClass(entry)}` : 'chip-image')
+const chipSymbolClass = (entry) => (entry.category === 'pet' ? `chip-symbol pet${elClass(entry)}` : 'chip-symbol')
+const entryImgClass = (entry) => (entry.category === 'pet' ? `entry-image pet${elClass(entry)}` : 'entry-image')
 const TIER_VALUE = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 }
 
 // --- New Arrivals (Dec 19, 2026) --------------------------------------
@@ -2594,8 +2599,8 @@ export default function App() {
                   {g.list.map(({ entry }) => (
                     <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={entry.name}>
                       {entry.image_url
-                        ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                        : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                        ? <img className={chipImgClass(entry)} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                        : <span className={chipSymbolClass(entry)}>{entry.category === 'item' ? '✧' : '✿'}</span>}
                     </button>
                   ))}
                 </div>
@@ -2798,8 +2803,8 @@ export default function App() {
                             return (
                               <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
                                 {entry.image_url
-                                  ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                                  : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                                  ? <img className={chipImgClass(entry)} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                                  : <span className={chipSymbolClass(entry)}>{entry.category === 'item' ? '✧' : '✿'}</span>}
                                 {lean.higher > 0 && <span className="lean-mark lean-up" title={`${lean.higher} voted higher than you`}>+{lean.higher}</span>}
                                 {lean.lower > 0 && <span className="lean-mark lean-down" title={`${lean.lower} voted lower than you`}>−{lean.lower}</span>}
                               </button>
@@ -2841,8 +2846,8 @@ export default function App() {
                         <input type="checkbox" checked={isOwned(e.id)} onChange={() => toggleOwned(e.id)} aria-label={`I own ${e.name}`} />
                         <span className="collection-card-check" aria-hidden="true">{isOwned(e.id) ? '✓' : ''}</span>
                         {e.image_url
-                          ? <img className={e.category === 'pet' ? 'pet' : undefined} src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                          : <span className={e.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{e.category === 'item' ? '✧' : '✿'}</span>}
+                          ? <img className={e.category === 'pet' ? `pet${elClass(e)}` : undefined} src={e.image_url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          : <span className={chipSymbolClass(e)}>{e.category === 'item' ? '✧' : '✿'}</span>}
                         <span className="collection-card-name">{e.name}</span>
                         <span className="collection-card-meta">
                           {e.rarity}{e.role ? ` · ${e.role}` : ''}{e.item_slot ? ` · ${e.item_slot}` : ''}
@@ -3255,8 +3260,8 @@ export default function App() {
                     <>
                       <button type="button" className="team-slot-remove" onClick={() => removePetFromTeam(slotIdx)} aria-label={`Remove ${p.name} from team`}>×</button>
                       {p.image_url
-                        ? <img className="team-pet-img" src={p.image_url} alt={p.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                        : <span className="chip-symbol">✿</span>}
+                        ? <img className={`team-pet-img${elClass(p)}`} src={p.image_url} alt={p.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                        : <span className={`chip-symbol pet${elClass(p)}`}>✿</span>}
                       <b>{p.name}</b>
                       <small>{p.role} · {p.element} · Tier {communityTier(p.id)}</small>
                       {isOwned(p.id) && <span className="owned-mark" title="You own this">✓ Owned</span>}
@@ -3431,8 +3436,8 @@ export default function App() {
                     return (
                       <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
                         {e.image_url
-                          ? <img className="chip-image pet" src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                          : <span className="chip-symbol pet">✿</span>}
+                          ? <img className={`chip-image pet${elClass(e)}`} src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          : <span className={`chip-symbol pet${elClass(e)}`}>✿</span>}
                         <span>{e.name}</span>
                         <small>{e.rarity} · {e.role} · Tier {communityTier(e.id)}</small>
                         {isOwned(e.id) && <span className="owned-mark" title="You own this">✓</span>}
@@ -3518,8 +3523,8 @@ export default function App() {
                       {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
                       {hasUnreadNotes(entry.id) && <span className="unread-star" title="New field note you haven't opened yet">★</span>}
                       {entry.image_url
-                        ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                        : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                        ? <img className={chipImgClass(entry)} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                        : <span className={chipSymbolClass(entry)}>{entry.category === 'item' ? '✧' : '✿'}</span>}
                     </button>
                   )) : <span className="empty-tier">Nothing here yet — your vote could put the first one in.</span>}
                 </div>
@@ -3591,8 +3596,8 @@ export default function App() {
                 <button key={id} type="button" className="entry-chip arrival-chip" onClick={() => setSelected(entry)} title={`Open ${entry.name}`}>
                   <span className="arrival-badge">NEW</span>
                   {entry.image_url
-                    ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                    : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}
+                    ? <img className={chipImgClass(entry)} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                    : <span className={chipSymbolClass(entry)}>{entry.category === 'item' ? '✧' : '✿'}</span>}
                   <span>{entry.name}</span>
                   <small>{entry.rarity}{entry.role ? ` · ${entry.role}` : ''}{entry.item_slot ? ` · ${entry.item_slot}` : ''} · Tier {boardTier(entry.id)}</small>
                   {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
@@ -3648,7 +3653,7 @@ export default function App() {
             <button className="close" onClick={() => setSelected(null)}>×</button>
             <div className="eyebrow">FIELD ENTRY / {selected.category.toUpperCase()}</div>
             {selected.image_url
-              ? <img className={selected.category === 'pet' ? 'entry-image pet' : 'entry-image'} src={selected.image_url} alt={selected.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+              ? <img className={entryImgClass(selected)} src={selected.image_url} alt={selected.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
               : <div className="entry-emblem">{selected.category === 'item' ? '✧' : '✿'}</div>}
             <h2>{selected.name}</h2>
             {selected.rarity && <p className="muted">Rarity: <b>{selected.rarity}</b></p>}

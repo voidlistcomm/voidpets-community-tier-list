@@ -343,6 +343,12 @@ footer a:hover{color:var(--gold)}
 .entry-image.pet{background:#f2e6c8}
 .collection-card img.pet{background:#f2e6c8;box-shadow:inset 0 0 0 1px rgba(60,40,0,.28)}
 .chip-symbol.pet{width:63px;height:63px;display:grid;place-items:center;font-size:29px;background:#f2e6c8;color:#6d28a8}
+/* Pet backdrops tinted by element (overrides the parchment above) */
+.chip-image.pet.el-fire,.entry-image.pet.el-fire,.collection-card img.pet.el-fire,.chip-symbol.pet.el-fire,.team-pet-img.el-fire{background:#ffc9b0}
+.chip-image.pet.el-water,.entry-image.pet.el-water,.collection-card img.pet.el-water,.chip-symbol.pet.el-water,.team-pet-img.el-water{background:#bfe3ff}
+.chip-image.pet.el-wood,.entry-image.pet.el-wood,.collection-card img.pet.el-wood,.chip-symbol.pet.el-wood,.team-pet-img.el-wood{background:#c4e9b8}
+.chip-image.pet.el-earth,.entry-image.pet.el-earth,.collection-card img.pet.el-earth,.chip-symbol.pet.el-earth,.team-pet-img.el-earth{background:#e0c48d}
+.chip-image.pet.el-metal,.entry-image.pet.el-metal,.collection-card img.pet.el-metal,.chip-symbol.pet.el-metal,.team-pet-img.el-metal{background:#d5dbe5}
 /* Board chips are image-only (pets and items alike) at the same size */
 .tier-content .chip-image{width:63px;height:63px}
 .tier-content .chip-symbol{width:63px;height:63px;display:grid;place-items:center;font-size:29px}
