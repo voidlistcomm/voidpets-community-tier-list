@@ -401,6 +401,10 @@ footer a:hover{color:var(--gold)}
 .team-builder-teaser{padding:44px max(8vw,28px) 48px;border-top:1px solid var(--line);text-align:center}
 .team-builder-teaser .team-builder-open-btn{font-size:14px;padding:14px 26px}
 .team-builder-teaser p{margin:12px auto 0;max-width:520px}
+.team-builder-card{margin:0 5vw 20px;padding:58px 8%;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.team-builder-card h2{font-size:clamp(30px,4.4vw,48px);margin:14px 0}
+.team-builder-card h2 em{color:var(--gold)}
+.team-builder-card p{max-width:520px;color:var(--ink-dim);line-height:1.7;font-size:14px}
 .team-builder{padding:56px max(8vw,28px) 80px;border-top:1px solid var(--line)}
 .team-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
 .team-slot{position:relative;border:1px solid var(--line);background:var(--panel);padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:150px;border-radius:12px}

@@ -3469,12 +3469,14 @@ export default function App() {
           )}
         </section>
 
-        {(section === 'pets' || section === 'items') && TEAM_BUILDER_ENABLED && (<div id="team-builder">
-          <div className="team-builder-teaser">
-            <button type="button" className="primary-btn team-builder-open-btn" onClick={goToTeam}>Team Builder <span>↗</span></button>
-            <p className="muted">Pick up to four pets, gear them up, and see how the team holds together.</p>
-          </div>
-        </div>)}
+        {(section === 'pets' || section === 'items') && TEAM_BUILDER_ENABLED && (
+          <section className="team-builder-card" id="team-builder">
+            <div className="eyebrow">BUILD YOUR SQUAD</div>
+            <h2>Build your <em>team.</em></h2>
+            <p>Pick up to four pets, gear them up, and see how the team holds together.</p>
+            <button type="button" className="primary-btn" onClick={goToTeam}>Open Team Builder ↗</button>
+          </section>
+        )}
 
         {(section === 'pets' || section === 'items') && (
         <>
