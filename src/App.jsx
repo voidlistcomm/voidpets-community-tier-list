@@ -449,6 +449,10 @@ export default function App() {
   const [listBusy, setListBusy] = useState(false)
   const listCardTimerRef = useRef(null)
   const [descriptions, setDescriptions] = useState([])
+  // Comment reads (Dec 27, 2026): entryId -> last_read_at ISO string,
+  // own rows only, from public.entry_comment_reads. Powers the unread
+  // star on board entries (see hasUnreadNotes below).
+  const [commentReads, setCommentReads] = useState({})
   // Comment likes: one row per (comment, user) in public.comment_likes.
   // likesAvailable is false until that migration has been run — the Like
   // buttons then show 0 and stay disabled instead of crashing.
@@ -1313,11 +1317,12 @@ export default function App() {
       setLoading(false)
       return
     }
-    const [votesSettled, descsSettled, likesSettled, sub1kSettled] = await Promise.allSettled([
+    const [votesSettled, descsSettled, likesSettled, sub1kSettled, readsSettled] = await Promise.allSettled([
       timedQuery(supabase.from('entry_votes').select('*'), 'Votes'),
       timedQuery(supabase.from('entry_descriptions').select('*').order('created_at', { ascending: false }), 'Descriptions'),
       timedQuery(supabase.from('comment_likes').select('*'), 'Likes'),
       timedQuery(supabase.from('sub1k_votes').select('*'), 'Sub1K votes'),
+      timedQuery(user ? supabase.from('entry_comment_reads').select('entry_id,last_read_at').eq('user_id', user.id) : Promise.resolve({ data: [] }), 'Comment reads'),
     ])
     const votesRes = votesSettled.status === 'fulfilled' ? votesSettled.value : { error: votesSettled.reason }
     const descsRes = descsSettled.status === 'fulfilled' ? descsSettled.value : { error: descsSettled.reason }
@@ -1334,9 +1339,31 @@ export default function App() {
     // Sub 1K votes failing (table not created yet) is not fatal: the
     // Sub 1K board just shows the base tiers until the table exists.
     if (sub1kSettled.status === 'fulfilled' && !sub1kSettled.value.error && sub1kSettled.value.data) setSub1kVotes(sub1kSettled.value.data)
+    // Comment reads failing (migration not run yet) is not fatal: the
+    // unread stars just don't show until the table exists.
+    if (readsSettled.status === 'fulfilled' && !readsSettled.value.error && Array.isArray(readsSettled.value.data)) {
+      const map = {}
+      readsSettled.value.data.forEach((r) => { if (r.entry_id) map[r.entry_id] = r.last_read_at })
+      setCommentReads(map)
+    } else setCommentReads({})
     setLoading(false)
   }
   useEffect(() => { loadAll() }, [user])
+  // Mark an entry's notes read when its modal opens (Dec 27, 2026).
+  // One hook covers every way in (board, search, collection, lists,
+  // activity) since they all open through setSelected. The local map
+  // updates at once so the star clears immediately; the upsert runs
+  // in the background and is best-effort — if the migration hasn't
+  // been run yet the write just fails quietly and the star stays.
+  useEffect(() => {
+    if (!user || !selected || !supabase) return
+    const now = new Date().toISOString()
+    setCommentReads((prev) => ({ ...prev, [selected.id]: now }))
+    supabase.from('entry_comment_reads')
+      .upsert({ user_id: user.id, entry_id: selected.id, last_read_at: now }, { onConflict: 'user_id,entry_id' })
+      .then(({ error }) => { if (error) console.warn('mark notes read failed', error.message) })
+      .catch(() => {})
+  }, [selected, user])
   useEffect(() => { if (user) loadMyProfile(user); else { setMyUsername(''); setUsernameInput(''); setMyAvatar(''); setAvatarPreview(null); setIsAdmin(false); setIsModerator(false); setMyFloor(null); setFloorInput(''); setFloorPromptOpen(false); setBannedUsers([]); setAdminCounts(null); setAdminActivity([]); setAdminVisits([]); setAdminReports([]); setAdminAccounts([]); setAdminLoaded(false); setAdminError(''); setAdminSelectedUser(null); setAdminUserDetail(null) } }, [user])
   // Load profiles (username) for the authors of the notes
   // currently in view, in one batched query. Profiles rows are keyed
@@ -1364,6 +1391,32 @@ export default function App() {
   const boardVotes = boardMode === 'sub1k' ? sub1kVotes : votes
   const voteCount = (entryId, vs = boardVotes) => vs.filter((v) => v.entry_id === entryId).length
   const myVote = (entryId, vs = boardVotes) => vs.find((v) => v.entry_id === entryId && user && v.user_id === user.id)
+  // Unread field notes (Dec 27, 2026): an entry has unread notes when
+  // someone else left a visible note newer than the last time this
+  // account opened the entry. No read row yet means never opened, so
+  // every note counts — a brand-new account sees stars on every entry
+  // with notes until it opens each one. Own notes never flag, hidden
+  // notes never flag anyone but their author (excluded already, since
+  // the author is the viewer there), and signed-out visitors get no
+  // stars at all. latestVisibleNoteAt is recomputed from the notes
+  // loadAll already fetches, so this costs no extra query.
+  const latestVisibleNoteAt = useMemo(() => {
+    const map = {}
+    for (const d of descriptions) {
+      if (!d || d.hidden) continue
+      if (user && d.user_id === user.id) continue
+      if (!d.entry_id || !d.created_at) continue
+      if (!map[d.entry_id] || d.created_at > map[d.entry_id]) map[d.entry_id] = d.created_at
+    }
+    return map
+  }, [descriptions, user])
+  const hasUnreadNotes = (entryId) => {
+    if (!user) return false
+    const latest = latestVisibleNoteAt[entryId]
+    if (!latest) return false
+    const read = commentReads[entryId]
+    return !read || new Date(latest) > new Date(read)
+  }
   // How the community leans against my vote: how many voted a higher tier
   // than mine, how many a lower one. Same-tier votes agree — no counter.
   const voteLean = (entryId, vs = boardVotes) => {
@@ -3432,6 +3485,7 @@ export default function App() {
                   {row.entries.length ? row.entries.map((entry) => (
                     <button key={entry.id} className={isOwned(entry.id) ? 'entry-chip owned' : 'entry-chip'} onClick={() => { setSelected(entry); setToast('') }}>
                       {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
+                      {hasUnreadNotes(entry.id) && <span className="unread-star" title="New field note you haven't opened yet">★</span>}
                       {entry.image_url
                         ? <img className={entry.category === 'pet' ? 'chip-image pet' : 'chip-image'} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                         : <span className={entry.category === 'pet' ? 'chip-symbol pet' : 'chip-symbol'}>{entry.category === 'item' ? '✧' : '✿'}</span>}

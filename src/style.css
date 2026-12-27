@@ -126,6 +126,11 @@ button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .entry-chip small{font-size:9px;color:var(--ink-faint);margin-left:3px}
 .entry-chip.owned{border-color:var(--gold);background:#ffe9f2}
 .owned-mark{color:var(--gold);font-weight:800}
+/* Unread field-note star (Dec 27, 2026): a little gold star in the
+   top-right corner of a board entry with a note the account hasn't
+   opened yet. The chip is position:relative, so this sits over the
+   art; pointer-events:none keeps the chip itself clickable. */
+.unread-star{position:absolute;top:3px;right:5px;color:var(--gold);font-size:12px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.5);z-index:1;pointer-events:none}
 /* Lean badges on My rankings chips: green + when someone ranked it higher
    than you, red − when lower. */
 .lean-mark{position:absolute;font-size:9px;font-weight:800;line-height:1;padding:3px 5px;border-radius:8px;color:#14101c;pointer-events:none}
