@@ -1541,18 +1541,22 @@ export default function App() {
           skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
       : [entry]), [entries])
   // Modal swipe navigation (Dec 27, 2026): swipe left/right on an open
-  // entry flips to the next/previous entry in the board's current list
-  // (the tab and filters you are looking at, Higher Forms included),
-  // wrapping around at the ends. An entry opened from anywhere else
-  // (search, collection, a list, arrivals) flips through its own
-  // category in catalogue order instead. A half-typed field note and
-  // any note being edited are cleared on the flip, so they can never
-  // be published onto the wrong entry.
+  // entry flips to the next/previous entry AS SHOWN ON THE BOARD — tier
+  // rows top to bottom (SS first), catalogue order inside each row —
+  // wrapping around at the ends. (Catalogue order alone was wrong: the
+  // board shows Denial at the top of SS but Bummer, the next catalogue
+  // pet, sits in the B row far below — swiping Denial -> Bummer felt
+  // random. Now Denial -> HigherForm Lust, the next pet you actually
+  // see.) An entry opened from anywhere else (search, collection, a
+  // list, arrivals) flips through its own category in catalogue order
+  // instead. A half-typed field note and any note being edited are
+  // cleared on the flip, so they can never be published onto the wrong
+  // entry.
   const navList = useMemo(() => {
     if (!selected) return []
-    if (visible.some((e) => e.id === selected.id)) return visible
+    if (visible.some((e) => e.id === selected.id)) return tierRows.flatMap((r) => r.entries)
     return collectionEntries.filter((e) => e.category === selected.category)
-  }, [selected, visible, collectionEntries])
+  }, [selected, visible, tierRows, collectionEntries])
   const goToAdjacent = (dir) => {
     if (!selected || navList.length < 2) return
     const i = navList.findIndex((e) => e.id === selected.id)
