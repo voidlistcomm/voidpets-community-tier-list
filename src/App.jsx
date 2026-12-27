@@ -312,6 +312,12 @@ export default function App() {
   // yet, so a second tap would try a second insert and trip the
   // one-vote-per-user unique constraint.
   const voteBusyRef = useRef(false)
+  // Modal swipe navigation (Dec 27, 2026): modalRef is the entry modal's
+  // scroll container (scrolled back to top on each flip); swipeStartRef
+  // holds the touch point a swipe started at, so a horizontal drag can
+  // flip to the next/previous entry without hijacking vertical scrolling.
+  const modalRef = useRef(null)
+  const swipeStartRef = useRef(null)
   const [googleError, setGoogleError] = useState('')
   const [googleBusy, setGoogleBusy] = useState(false)
   const [toast, setToast] = useState('')
@@ -1534,6 +1540,27 @@ export default function App() {
           passive: (entry.higher_form || HF_KITS[entry.id] || {}).passive || entry.passive,
           skills: (entry.higher_form || HF_KITS[entry.id] || {}).skills || entry.skills }]
       : [entry]), [entries])
+  // Modal swipe navigation (Dec 27, 2026): swipe left/right on an open
+  // entry flips to the next/previous entry in the board's current list
+  // (the tab and filters you are looking at, Higher Forms included),
+  // wrapping around at the ends. An entry opened from anywhere else
+  // (search, collection, a list, arrivals) flips through its own
+  // category in catalogue order instead. A half-typed field note and
+  // any note being edited are cleared on the flip, so they can never
+  // be published onto the wrong entry.
+  const navList = useMemo(() => {
+    if (!selected) return []
+    if (visible.some((e) => e.id === selected.id)) return visible
+    return collectionEntries.filter((e) => e.category === selected.category)
+  }, [selected, visible, collectionEntries])
+  const goToAdjacent = (dir) => {
+    if (!selected || navList.length < 2) return
+    const i = navList.findIndex((e) => e.id === selected.id)
+    if (i < 0) return
+    setDescText(''); setEditingDesc(null); setEditingText('')
+    setSelected(navList[(i + dir + navList.length) % navList.length])
+    modalRef.current?.scrollTo({ top: 0 })
+  }
   // My rankings: every entry I voted on, grouped by my tier for the
   // personal tier list in the Account tab.
   const myRankings = useMemo(() => {
@@ -3592,7 +3619,28 @@ export default function App() {
 
       {selected && (
         <div className="overlay" onClick={() => setSelected(null)}>
-          <div className="modal entry-modal" onClick={(e) => e.stopPropagation()}>
+          {navList.length > 1 && (
+            <>
+              <button type="button" className="modal-nav prev" aria-label="Previous entry" title="Previous entry" onClick={(e) => { e.stopPropagation(); goToAdjacent(-1) }}>‹</button>
+              <button type="button" className="modal-nav next" aria-label="Next entry" title="Next entry" onClick={(e) => { e.stopPropagation(); goToAdjacent(1) }}>›</button>
+            </>
+          )}
+          <div className="modal entry-modal" ref={modalRef} onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => {
+              // Swipes starting in a text field are cursor moves, not navigation.
+              if (e.target.closest && e.target.closest('textarea, input')) { swipeStartRef.current = null; return }
+              const t = e.touches[0]
+              if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY }
+            }}
+            onTouchEnd={(e) => {
+              const s = swipeStartRef.current; swipeStartRef.current = null
+              if (!s) return
+              const t = e.changedTouches[0]; if (!t) return
+              const dx = t.clientX - s.x, dy = t.clientY - s.y
+              // A real swipe: clearly horizontal and longer than a tap's wobble.
+              // Anything mostly vertical is just scrolling the modal.
+              if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) goToAdjacent(dx < 0 ? 1 : -1)
+            }}>
             <button className="close" onClick={() => setSelected(null)}>×</button>
             <div className="eyebrow">FIELD ENTRY / {selected.category.toUpperCase()}</div>
             {selected.image_url
