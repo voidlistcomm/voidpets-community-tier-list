@@ -179,7 +179,14 @@ const passiveFit = (item, pet, sig) => {
   if (/extra action/i.test(it) && sig.extraAction) {
     return { bonus: 5, why: `Its passive gives an extra action, which ${pet.name}'s kit already uses.` }
   }
-  if (/basic attack/i.test(it) && sig.teamAttack) {
+  // "Next basic attack" items are excluded: Blue Tie boosts the
+  // wearer's NEXT basic attack after an ability — a team-attack
+  // skill's hits are part of the ability itself, not the next basic
+  // attack, so it never boosts them (Dec 27, 2026 — the same false
+  // rule deleted from itemPetInteraction, also found live in the
+  // interaction matrix audit). Rainbow Party Hat ("Basic attacks are
+  // repeated once") still counts: it repeats the team attacks.
+  if (/basic attack/i.test(it) && sig.teamAttack && !/next basic attack/i.test(it)) {
     return { bonus: 5, why: `Its passive boosts basic attacks — ${pet.name} calls the whole team to attack.` }
   }
   if (/cleanse|remove (a )?debuff/i.test(it) && /cleanse|remov\w* (a )?debuff/i.test(petText(pet))) {

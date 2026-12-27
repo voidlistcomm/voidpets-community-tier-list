@@ -1873,7 +1873,12 @@ export default function App() {
       // item like Blue Tie never boosts it. Dec 27, 2026: Allen —
       // "Blue tie doesnt work with merrys s1 / At all" (Rejuvenate).
       const firstSkill = (p.skills || [])[0]
-      const s1Heals = !!firstSkill && /heal/i.test(firstSkill.effect || '') && !/deal[^.]*damage|damage[^.]*enem/i.test(firstSkill.effect || '')
+      // S1 is a heal and nothing else — the skill text starts with
+      // "Heal" and deals no damage. (A skill that merely mentions
+      // healing, like Denial's Probe "Reduce their healing received",
+      // or an attack that also heals, like Patience's Blow Leaf, does
+      // not count.)
+      const s1Heals = !!firstSkill && /^\s*heal\b/i.test(firstSkill.effect || '') && !/attack an enemy|deal .* damage/i.test(firstSkill.effect || '')
       const weights = ROLE_STAT_WEIGHTS[p.role] || ROLE_STAT_WEIGHTS.Fighter
       const effW = { ...weights, 'Crit Chance': (critCount < 2 ? 3 : weights['Crit Chance']) }
       gearItems.forEach((it) => {
@@ -1886,12 +1891,16 @@ export default function App() {
           types.forEach((t) => entry.stats.add(t))
           offRoleByPet.set(p.name, entry)
         }
-        if (/next basic attack to deal .* increased damage/i.test(it.passive || '') && (sig.teamAttack || s1Heals)) {
-          const teamSkill = (p.skills || []).find((s) => /basic attack/i.test(s.effect || ''))
-          const notBoosted = []
-          if (s1Heals && firstSkill !== teamSkill) notBoosted.push(firstSkill.name)
-          if (sig.teamAttack) notBoosted.push(teamSkill ? `${teamSkill.name}'s team attacks` : 'the team attacks')
-          misleadingWarnings.push(`${it.name} on ${p.name} — it only boosts ${p.name}'s next basic attack after an ability, not ${notBoosted.join(' or ')}.`)
+        if (/next basic attack to deal .* increased damage/i.test(it.passive || '')) {
+          if (s1Heals) {
+            // Allen, Dec 27, 2026: "Just say that blue ties effect
+            // doesnt work with merry" — Rejuvenate IS Merry's basic
+            // attack, a heal, so the +100% damage boosts nothing at all.
+            misleadingWarnings.push(`${it.name} doesn't work with ${p.name} — ${p.name}'s basic attack is ${firstSkill.name}, a heal.`)
+          } else if (sig.teamAttack) {
+            const teamSkill = (p.skills || []).find((s) => /basic attack/i.test(s.effect || ''))
+            misleadingWarnings.push(`${it.name} on ${p.name} — it only boosts ${p.name}'s next basic attack after an ability, not ${teamSkill ? `${teamSkill.name}'s` : 'the'} team attacks.`)
+          }
         }
       })
       const gearText = gearItems.map((it) => it.passive).filter(Boolean).join(' ')
