@@ -424,12 +424,17 @@ footer a:hover{color:var(--gold)}
 .team-full-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--panel);padding:10px 12px;font:600 12px var(--font-body);color:var(--ink);width:100%;border-radius:8px}
 .team-search{margin-bottom:14px}
 .team-picker{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:26px}
+.team-add-section{margin:22px 0 8px}
+.team-add-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.team-add-head .detail-heading{margin:0}
+.team-picker-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.team-picker-filters .class-buttons{margin:0}
 .team-pick.on-team{opacity:.5;cursor:default}
 .team-rating{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .rating-card{border:1px solid var(--line);background:var(--panel);padding:20px;border-radius:12px}
 .role-counts{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
 .role-count{border:1px solid var(--line);background:var(--raised);padding:6px 10px;font-size:11px;color:var(--ink-dim);border-radius:8px}
-.role-count.has{border-color:var(--gold);background:#2b2210;color:var(--ink);font-weight:800}
+.role-count.has{border-color:var(--gold);background:#2b2210;color:var(--bg-2);font-weight:800}
 .team-avg{font-size:16px}
 .strength-list,.weak-list{margin:6px 0 12px;padding-left:18px;font-size:12px;line-height:1.9;color:var(--ink-dim)}
 .strength-list b{color:var(--ink)}

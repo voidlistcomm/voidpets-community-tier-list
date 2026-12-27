@@ -20,10 +20,15 @@
 //       debuff/buff pressure when the team applies none at all —
 //       without losing a role and without losing any capability only
 //       the outgoing pet provides, and without dropping in tier.
+//   (syn) Complete a synergy the team almost has — a pet whose debuffs
+//       feed a teammate's consume/detonate, or that stretches debuffs
+//       the team already applies (or applies debuffs a teammate
+//       stretches) — same guards as (b).
 //   (c) Same-role upgrade only: swap a pet for another pet of the SAME
 //       role at a strictly higher community tier.
-//   (d) A missing element is only ever a bonus mentioned in the reason,
-//       never the reason for a swap on its own.
+//   (d) A missing element, or cutting the team's worst shared type
+//       weakness, is only ever a bonus mentioned in the reason, never
+//       the reason for a swap on its own.
 // If none of (a)-(c) applies, suggest nothing — the team is solid.
 
 // Team strengths are detected ONLY from the picked pets' own passive +
@@ -144,6 +149,29 @@ export const petEffectSignals = (pet) => {
 const TIER_VALUE = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 }
 const ALL_ELEMENTS = ['Fire', 'Water', 'Wood', 'Earth', 'Metal']
 
+// Element chart (Voidpet wiki "Element Energy", Dec 26, 2026,
+// corroborated by TV Tropes and NamuWiki): a five-way cycle,
+// Wood > Earth > Water > Fire > Metal > Wood. Strong = 2x damage,
+// weak = 0.5x. A pet is weak to the element that is strong against
+// its own element — so Wood pets are weak to Metal, Earth pets to
+// Wood, Water pets to Earth, Fire pets to Water, Metal pets to Fire.
+export const ELEMENT_STRONG_AGAINST = { Wood: 'Earth', Earth: 'Water', Water: 'Fire', Fire: 'Metal', Metal: 'Wood' }
+export const ELEMENT_WEAK_AGAINST = { Wood: 'Metal', Earth: 'Wood', Water: 'Earth', Fire: 'Water', Metal: 'Fire' }
+
+// How many of these pets are weak to element X (X deals 2x to them)?
+export const countWeakTo = (pets, element) =>
+  pets.filter((p) => p.element && ELEMENT_WEAK_AGAINST[p.element] === element).length
+// The team's worst shared weakness — { element, count } — or null
+// when no single element threatens 2+ pets.
+export const sharedWeakness = (pets) => {
+  let worst = null
+  ALL_ELEMENTS.forEach((el) => {
+    const n = countWeakTo(pets, el)
+    if (n >= 2 && (!worst || n > worst.count)) worst = { element: el, count: n }
+  })
+  return worst
+}
+
 // Classic shape minimums: 1 Tank, 2 Fighters, 1 Healer-or-Support
 // (Healer and Support share one slot — either covers it).
 const ROLE_GROUPS = [
@@ -200,7 +228,10 @@ const CAPABILITY_PRIORITY = ['Healing', 'Shields', 'Cleansing', 'Hits all enemie
 //   ownedIds: a Set of entry ids the user owns (My Collection)
 //   tierOf: (entryId) => community tier string ('SS'..'D')
 //   voteCountOf: (entryId) => number of community votes
-// Returns { action: 'swap', pet, out, reason } or null.
+// Returns { action: 'swap', pet, out, reason, alternatives } or null.
+// `alternatives` is up to 3 other pets of the pick's role, strictly
+// higher tier than the team's best pet of that role, that the user owns
+// — a shortlist of same-type upgrades, not a single name.
 export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCountOf }) {
   const filled = (teamPets || []).filter(Boolean)
   if (filled.length !== 4) return null
@@ -216,6 +247,18 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
   const missingElements = ALL_ELEMENTS.filter((e) => !elements.includes(e))
   const elementBonus = (pick) => (pick.element && missingElements.includes(pick.element)
     ? ` It also adds ${pick.element}, an element the team is missing.` : '')
+  // Type bonus: when a swap cuts the team's worst shared weakness
+  // (2+ pets weak to the same element), say so.
+  const typeBonus = (pick, out) => {
+    const before = sharedWeakness(filled)
+    if (!before) return ''
+    const after = sharedWeakness(filled.filter((p) => p.id !== out.id).concat([pick]))
+    if (!after) return ` It also clears the team's shared weakness to ${before.element}.`
+    if (after.element === before.element && after.count < before.count)
+      return ` It also cuts the team's shared weakness to ${before.element} (${before.count} pets weak \u2192 ${after.count}).`
+    return ''
+  }
+  const bonus = (pick, out) => elementBonus(pick) + typeBonus(pick, out)
   const teamCaps = new Set()
   filled.forEach((p) => petCapabilities(p).forEach((c) => teamCaps.add(c)))
   const capsOf = new Map(filled.map((p) => [p.id, petCapabilities(p)]))
@@ -234,6 +277,30 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
     .sort((a, b) => tierVal(a) - tierVal(b)
       || (uniqueCapsOf(a).filter((c) => !petCapabilities(pick).has(c)).length
         - uniqueCapsOf(b).filter((c) => !petCapabilities(pick).has(c)).length))
+  // Same-type alternatives to the main pick: other pets of the pick's
+  // role, strictly higher tier than the team's best pet of that role
+  // (or than the outgoing pet, when the team has none of that role),
+  // that the user owns. Unlike the main pick they are NOT required to
+  // preserve every capability only the outgoing pet provides — the
+  // main pick is the safe one; these are options, ranked by tier,
+  // with capability-preserving ones first.
+  const alternativesFor = ({ out, pet }) => {
+    const sameRole = filled.filter((q) => q.role === pet.role)
+    const barPet = sameRole.slice().sort((a, b) => tierVal(b) - tierVal(a))[0]
+    const bar = barPet ? tierVal(barPet) : tierVal(out)
+    const list = pool
+      .filter((e) => e.role === pet.role && e.id !== pet.id && tierVal(e) > bar)
+      .sort((a, b) => tierVal(b) - tierVal(a)
+        || (losesNothing(out, b) ? 0 : 1) - (losesNothing(out, a) ? 0 : 1)
+        || (voteCountOf(b.id) - voteCountOf(a.id)))
+      .slice(0, 3)
+      .map((e) => ({ id: e.id, name: e.name, tier: tierOf(e.id) }))
+    return { list, role: pet.role, barName: barPet ? barPet.name : out.name }
+  }
+  const withAlts = (s) => {
+    const a = alternativesFor(s)
+    return { ...s, alternatives: a.list, alternativesRole: a.role, alternativesBar: a.barName }
+  }
 
   // (a) Fill a missing classic role. The outgoing pet must come from a
   // role the team can spare — never the only Tank / Healer / Support.
@@ -252,10 +319,10 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
         const missingPhrase = have === 0
           ? `Your team has no ${missingGroup.key}.`
           : `Your team only has ${have} ${missingGroup.key} — it needs ${missingGroup.min}.`
-        return {
+        return withAlts({
           action: 'swap', pet: pick, out,
-          reason: `${missingPhrase} Swap out ${out.name} for ${pick.name} — ${pick.name} fills the missing ${missingGroup.key} role${ownedPool.length ? ` and is the strongest ${missingGroup.key}${ownedNote}` : ''}.${elementBonus(pick)}`,
-        }
+          reason: `${missingPhrase} Swap out ${out.name} for ${pick.name} — ${pick.name} fills the missing ${missingGroup.key} role${ownedPool.length ? ` and is the strongest ${missingGroup.key}${ownedNote}` : ''}.${bonus(pick, out)}`,
+        })
       }
     }
   }
@@ -271,10 +338,10 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
         .filter((p) => swapKeepsRoles(filled, p, pick) && tierVal(pick) >= tierVal(p) && losesNothing(p, pick))
         .sort((a, b) => tierVal(a) - tierVal(b))[0]
       if (out) {
-        return {
+        return withAlts({
           action: 'swap', pet: pick, out,
-          reason: `Swap out ${out.name} for ${pick.name} — ${pick.name} adds ${CAPABILITY_PHRASE[cap]} the team lacks, and keeps every role covered.${elementBonus(pick)}`,
-        }
+          reason: `Swap out ${out.name} for ${pick.name} — ${pick.name} adds ${CAPABILITY_PHRASE[cap]} the team lacks, and keeps every role covered.${bonus(pick, out)}`,
+        })
       }
     }
   }
@@ -294,11 +361,51 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
         .filter((p) => swapKeepsRoles(filled, p, pick) && tierVal(pick) >= tierVal(p) && losesNothing(p, pick))
         .sort((a, b) => tierVal(a) - tierVal(b))[0]
       if (out) {
-        return {
+        return withAlts({
           action: 'swap', pet: pick, out,
-          reason: `Swap out ${out.name} for ${pick.name} — ${pick.name} adds ${caps[0].slice(prefix.length)} (${phrase} the team doesn't apply), and keeps every role covered.${elementBonus(pick)}`,
-        }
+          reason: `Swap out ${out.name} for ${pick.name} — ${pick.name} adds ${caps[0].slice(prefix.length)} (${phrase} the team doesn't apply), and keeps every role covered.${bonus(pick, out)}`,
+        })
       }
+    }
+  }
+
+  // (syn) Complete a synergy the team almost has. A candidate counts
+  // when its debuffs feed a teammate's consume/detonate, when a
+  // teammate's debuffs feed ITS consume/detonate, or when it stretches
+  // debuffs the team applies (or applies debuffs a teammate stretches).
+  // Same guards as (b): roles kept, no tier drop, nothing lost.
+  const synergyLine = (pick) => {
+    const pickSig = petEffectSignals(pick)
+    for (const mate of filled) {
+      const mateSig = petEffectSignals(mate)
+      for (const d of pickSig.debuffs) {
+        const how = mateSig.consumes && mateSig.consumes[d]
+        if (how === 'damage') return `${pick.name}'s ${d} feeds ${mate.name} — ${mate.name} hits enemies carrying ${d} harder.`
+        if (how === 'consume') return `${pick.name}'s ${d} feeds ${mate.name} — ${mate.name} consumes it for a bonus.`
+        if (how === 'detonate') return `${pick.name}'s ${d} feeds ${mate.name} — ${mate.name} detonates it.`
+      }
+      for (const d of mateSig.debuffs) {
+        const how = pickSig.consumes && pickSig.consumes[d]
+        if (how === 'damage') return `${mate.name}'s ${d} feeds ${pick.name} — ${pick.name} hits enemies carrying ${d} harder.`
+        if (how === 'consume') return `${mate.name}'s ${d} feeds ${pick.name} — ${pick.name} consumes it for a bonus.`
+        if (how === 'detonate') return `${mate.name}'s ${d} feeds ${pick.name} — ${pick.name} detonates it.`
+      }
+      if (pickSig.extendsDebuffs && mateSig.debuffs.length) return `${pick.name} stretches ${mate.name}'s ${mateSig.debuffs.join(' and ')} out longer.`
+      if (mateSig.extendsDebuffs && pickSig.debuffs.length) return `${mate.name} stretches ${pick.name}'s ${pickSig.debuffs.join(' and ')} out longer.`
+    }
+    return null
+  }
+  for (const pick of pool.slice().sort(sortByTier)) {
+    const syn = synergyLine(pick)
+    if (!syn) continue
+    const out = filled
+      .filter((p) => swapKeepsRoles(filled, p, pick) && tierVal(pick) >= tierVal(p) && losesNothing(p, pick))
+      .sort((a, b) => tierVal(a) - tierVal(b))[0]
+    if (out) {
+      return withAlts({
+        action: 'swap', pet: pick, out,
+        reason: `Swap out ${out.name} for ${pick.name} — ${syn} It keeps every role covered.${bonus(pick, out)}`,
+      })
     }
   }
 
@@ -316,10 +423,10 @@ export function suggestTeamSwap({ teamPets, candidates, ownedIds, tierOf, voteCo
     }
   }
   if (best) {
-    return {
+    return withAlts({
       action: 'swap', pet: best.pick, out: best.out,
-      reason: `Swap in ${best.pick.name} for ${best.out.name} — same ${best.out.role} role, higher tier (${tierOf(best.pick.id)} vs ${tierOf(best.out.id)}).${elementBonus(best.pick)}`,
-    }
+      reason: `Swap in ${best.pick.name} for ${best.out.name} — same ${best.out.role} role, higher tier (${tierOf(best.pick.id)} vs ${tierOf(best.out.id)}).${bonus(best.pick, best.out)}`,
+    })
   }
 
   // (d) A missing element is only ever a bonus on a swap above, never

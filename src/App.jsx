@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import html2canvas from 'html2canvas'
 import { supabase } from './lib/supabase'
 import { recommendItemsForPet, statTypesOf } from './lib/recommend'
-import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, suggestTeamSwap } from './lib/team-swap'
+import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, sharedWeakness, suggestTeamSwap } from './lib/team-swap'
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
@@ -1660,9 +1660,13 @@ export default function App() {
   }
   const [team, setTeam] = useState(loadTeam)
   const [teamSearch, setTeamSearch] = useState('')
-  const [showPickerWhenFull, setShowPickerWhenFull] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerRole, setPickerRole] = useState('all')
+  const [pickerElement, setPickerElement] = useState('all')
+  const [pickerOwned, setPickerOwned] = useState(false)
   const [gearPicker, setGearPicker] = useState(null) // { petSlot, itemSlot } | null
   const [gearSearch, setGearSearch] = useState('')
+  const [gearOwnedOnly, setGearOwnedOnly] = useState(false)
   useEffect(() => {
     try { window.localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(team)) } catch {}
   }, [team])
@@ -1694,7 +1698,6 @@ export default function App() {
     pets[slotIdx] = null
     const gear = { ...team.gear }
     delete gear[slotIdx]
-    setShowPickerWhenFull(false)
     saveTeam({ pets, gear })
   }
   const equipItem = (petSlot, itemSlot, itemId) => {
@@ -1761,6 +1764,8 @@ export default function App() {
       if (roles.Tank === 0) weakSpots.push('No Tank — nothing to soak hits while your damage pets work.')
       if (roles.Healer === 0 && roles.Support === 0) weakSpots.push('No Healer or Support — no recovery or team buffs if a fight drags on.')
       if (roles.Fighter === 0) weakSpots.push('No Fighter — the team has no dedicated damage dealer.')
+      const typeWeak = sharedWeakness(filled)
+      if (typeWeak) weakSpots.push(`${typeWeak.count} of your pets are weak to ${typeWeak.element} — one ${typeWeak.element} attacker hits them all for double damage.`)
       if (elements.length === 1 && filled.length > 1) weakSpots.push(`All one element (${elements[0]}) — a bad elemental matchup hits the whole team at once.`)
       if (avg != null && avg <= 3) weakSpots.push('Low average tier — most of this team sits at B tier or below in the community rankings.')
     }
@@ -1793,6 +1798,16 @@ export default function App() {
     }
     return suggestTeamSwap({ teamPets: filled, candidates, ownedIds: owned, tierOf: communityTier, voteCountOf: voteCount })
   }, [team, votes, owned])
+  const applySwap = (petId, petName, outId, outName) => {
+    const pets = [...team.pets]
+    const idx = pets.indexOf(outId)
+    if (idx === -1) return
+    pets[idx] = petId
+    const gear = { ...team.gear }
+    delete gear[idx]
+    saveTeam({ pets, gear })
+    setToast(`${petName} swapped in for ${outName}.`)
+  }
   const applySuggestion = () => {
     if (!teamSuggestion) return
     const pets = [...team.pets]
@@ -1803,13 +1818,7 @@ export default function App() {
       saveTeam({ ...team, pets })
       setToast(`${teamSuggestion.pet.name} added to your team.`)
     } else {
-      const idx = pets.indexOf(teamSuggestion.out.id)
-      if (idx === -1) return
-      pets[idx] = teamSuggestion.pet.id
-      const gear = { ...team.gear }
-      delete gear[idx]
-      saveTeam({ pets, gear })
-      setToast(`${teamSuggestion.pet.name} swapped in for ${teamSuggestion.out.name}.`)
+      applySwap(teamSuggestion.pet.id, teamSuggestion.pet.name, teamSuggestion.out.id, teamSuggestion.out.name)
     }
   }
 
@@ -1984,7 +1993,11 @@ export default function App() {
   const clearTeam = () => { saveTeam({ pets: [null, null, null, null], gear: {} }); setToast('Team cleared.') }
 
   const teamPickerPets = collectionEntries.filter((e) =>
-    e.category === 'pet' && e.name.toLowerCase().includes(teamSearch.toLowerCase()))
+    e.category === 'pet'
+    && e.name.toLowerCase().includes(teamSearch.toLowerCase())
+    && (pickerRole === 'all' || e.role === pickerRole)
+    && (pickerElement === 'all' || e.element === pickerElement)
+    && (!pickerOwned || owned.has(e.id)))
   const gearPickerItems = gearPicker
     ? entries.filter((e) => e.category === 'item' && e.item_slot === slotItemSlot(gearPicker.itemSlot) && e.name.toLowerCase().includes(gearSearch.toLowerCase()))
         .sort((a, b) => (owned.has(b.id) ? 1 : 0) - (owned.has(a.id) ? 1 : 0) || (TIER_VALUE[communityTier(b.id)] || 3) - (TIER_VALUE[communityTier(a.id)] || 3) || a.name.localeCompare(b.name))
@@ -3217,7 +3230,7 @@ export default function App() {
                       )}
                     </>
                   ) : (
-                    <button type="button" className="team-slot-empty-btn" onClick={() => document.getElementById('team-pet-search')?.focus()}>
+                    <button type="button" className="team-slot-empty-btn" onClick={() => { setPickerOpen(true); setTimeout(() => document.getElementById('team-picker-section')?.scrollIntoView({ behavior: 'smooth' }), 60) }}>
                       <span>+</span> Empty slot — pick a pet below
                     </button>
                   )}
@@ -3226,37 +3239,6 @@ export default function App() {
             })}
           </div>
 
-          {teamFull && !showPickerWhenFull ? (
-            <div className="team-full-bar">
-              <span>Team full — remove a pet to pick another.</span>
-              <button type="button" className="text-btn" onClick={() => setShowPickerWhenFull(true)}>Show picker</button>
-            </div>
-          ) : (
-            <>
-              <label className="searchbox team-search"><span>⌕</span>
-                <input id="team-pet-search" value={teamSearch} onChange={(e) => setTeamSearch(e.target.value)} placeholder="Search pets to add to your team..." />
-              </label>
-              <div className="team-picker">
-                {teamPickerPets.map((e) => {
-                  const onTeam = team.pets.includes(e.id)
-                  return (
-                    <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
-                      {e.image_url
-                        ? <img className="chip-image pet" src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-                        : <span className="chip-symbol pet">✿</span>}
-                      <span>{e.name}</span>
-                      <small>{e.rarity} · {e.role} · Tier {communityTier(e.id)}</small>
-                      {isOwned(e.id) && <span className="owned-mark" title="You own this">✓</span>}
-                    </button>
-                  )
-                })}
-                {!teamPickerPets.length && <p className="muted">No pets match that search.</p>}
-              </div>
-              {teamFull && (
-                <button type="button" className="text-btn" onClick={() => setShowPickerWhenFull(false)}>Hide picker</button>
-              )}
-            </>
-          )}
 
           <div className="team-rating">
             <div className="rating-card">
@@ -3317,6 +3299,11 @@ export default function App() {
                   <div className="detail-heading">SUGGESTED SWAP</div>
                   <p>{teamSuggestion.reason}</p>
                   <button type="button" className="primary-btn" onClick={applySuggestion}>{teamSuggestion.action === 'add' ? `Add ${teamSuggestion.pet.name} ↗` : `Swap in ${teamSuggestion.pet.name} ↗`}</button>
+                  {teamSuggestion.action === 'swap' && teamSuggestion.alternatives?.length > 0 && (
+                    <p className="muted">Also consider — other {teamSuggestion.alternativesRole}s you own, ranked higher than {teamSuggestion.alternativesBar}: {teamSuggestion.alternatives.map((a, i) => (
+                      <span key={a.id}>{i > 0 ? ', ' : ''}<button type="button" className="text-btn inline" onClick={() => applySwap(a.id, a.name, teamSuggestion.out.id, teamSuggestion.out.name)}>{a.name} ({a.tier})</button></span>
+                    ))}</p>
+                  )}
                 </div>
               )}
               {!teamSuggestion && teamAnalysis.filled.length === 4 && <p className="muted">No swap suggested — this team looks solid on roles and tiers.</p>}
@@ -3329,6 +3316,51 @@ export default function App() {
             <button type="button" className="text-btn inline" onClick={clearTeam}>Clear team</button>
           </div>
           {!owned.size && <p className="muted">“Best team from my collection” needs pets in My Collection — tick what you own in the Account tab first.</p>}
+          <div className="team-add-section" id="team-picker-section">
+            {!pickerOpen ? (
+              <button type="button" className="primary-btn" onClick={() => { setPickerOpen(true); setTimeout(() => document.getElementById('team-pet-search')?.focus(), 60) }}>Add pets to your team ↗</button>
+            ) : (
+              <>
+                <div className="team-add-head">
+                  <div className="detail-heading">ADD PETS TO YOUR TEAM</div>
+                  <button type="button" className="text-btn" onClick={() => setPickerOpen(false)}>Hide</button>
+                </div>
+                <label className="searchbox team-search"><span>⌕</span>
+                  <input id="team-pet-search" value={teamSearch} onChange={(e) => setTeamSearch(e.target.value)} placeholder="Search pets to add to your team..." />
+                </label>
+                <div className="team-picker-filters">
+                  <div className="class-buttons" role="group" aria-label="Filter pets by role">
+                    {['all', 'Tank', 'Fighter', 'Healer', 'Support'].map((r) => (
+                      <button key={r} type="button" className={pickerRole === r ? 'active' : ''} aria-pressed={pickerRole === r} onClick={() => setPickerRole(r)}>{r === 'all' ? 'All roles' : r}</button>
+                    ))}
+                  </div>
+                  <div className="class-buttons" role="group" aria-label="Filter pets by element">
+                    {['all', 'Fire', 'Water', 'Wood', 'Earth', 'Metal'].map((el) => (
+                      <button key={el} type="button" className={pickerElement === el ? 'active' : ''} aria-pressed={pickerElement === el} onClick={() => setPickerElement(el)}>{el === 'all' ? 'All elements' : el}</button>
+                    ))}
+                  </div>
+                  <label className="owned-check"><input type="checkbox" checked={pickerOwned} onChange={(e) => setPickerOwned(e.target.checked)} aria-label="Show only pets you own" /> Only mine</label>
+                </div>
+                <div className="team-picker">
+                  {teamPickerPets.map((e) => {
+                    const onTeam = team.pets.includes(e.id)
+                    return (
+                      <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
+                        {e.image_url
+                          ? <img className="chip-image pet" src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          : <span className="chip-symbol pet">✿</span>}
+                        <span>{e.name}</span>
+                        <small>{e.rarity} · {e.role} · Tier {communityTier(e.id)}</small>
+                        {isOwned(e.id) && <span className="owned-mark" title="You own this">✓</span>}
+                      </button>
+                    )
+                  })}
+                  {!teamPickerPets.length && <p className="muted">No pets match those filters.</p>}
+                </div>
+                {teamFull && <p className="muted">Team full — remove a pet to add another.</p>}
+              </>
+            )}
+          </div>
         </section>
           ) : (
           <>{listsView && listsView !== 'sub1k' ? renderListsPage() : (<>
@@ -3641,6 +3673,7 @@ export default function App() {
             <label className="searchbox collection-search"><span>⌕</span>
               <input value={gearSearch} onChange={(e) => setGearSearch(e.target.value)} placeholder={`Search ${gearPicker.itemSlot} items...`} />
             </label>
+            <label className="owned-check"><input type="checkbox" checked={gearOwnedOnly} onChange={(e) => setGearOwnedOnly(e.target.checked)} aria-label="Show only items you own" /> Only mine</label>
             {gearPickerItems.filter((e) => owned.has(e.id)).length > 0 && (
               <>
                 <div className="detail-heading">FROM YOUR COLLECTION</div>
@@ -3649,11 +3682,15 @@ export default function App() {
                 </div>
               </>
             )}
-            <div className="detail-heading">FULL CATALOGUE{owned.size ? ' — NOT IN YOUR COLLECTION' : ''}</div>
-            <div className="collection-list">
-              {gearPickerItems.filter((e) => !owned.has(e.id)).map((e) => gearRow(e))}
-            </div>
-            {!gearPickerItems.length && <p className="muted">No {gearPicker.itemSlot} items match that search.</p>}
+            {!gearOwnedOnly && (
+              <>
+                <div className="detail-heading">FULL CATALOGUE{owned.size ? ' — NOT IN YOUR COLLECTION' : ''}</div>
+                <div className="collection-list">
+                  {gearPickerItems.filter((e) => !owned.has(e.id)).map((e) => gearRow(e))}
+                </div>
+              </>
+            )}
+            {!gearPickerItems.filter((e) => !gearOwnedOnly || owned.has(e.id)).length && <p className="muted">No {gearPicker.itemSlot} items match that search.</p>}
             {gearFor(gearPicker.petSlot)[gearPicker.itemSlot] && (
               <div className="collection-actions">
                 <button type="button" className="text-btn" onClick={() => { unequipItem(gearPicker.petSlot, gearPicker.itemSlot); setGearPicker(null) }}>Remove equipped item</button>
