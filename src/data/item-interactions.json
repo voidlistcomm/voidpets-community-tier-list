@@ -1,0 +1,4674 @@
+{
+ "generated": "2026-12-27",
+ "sources": [
+  "matrix-space-data.json — text-pass matrix (site INTERACTIONS / per-skill / Focus table / recommender)",
+  "research_notes/voidpet-item-pet-interactions-20261227-1124/report.md §1/§2/§3 — web layer",
+  "legendary-uber-interactions.md — Laser Chicken Hat corrected Dec 27 by Allen's in-game screenshot"
+ ],
+ "counts": {
+  "textPairs": 731,
+  "webPairs": 196,
+  "webNew": 176,
+  "warnings": 15,
+  "totalPairs": 902
+ },
+ "pairs": {
+  "adventure-buddy-hat": {
+   "ambition": {
+    "line": "Extra S1 use stacks Undertow +50% other-skill damage, stacks to 5 faster.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "anger": {
+    "line": "Adventure Buddy Hat gives Anger an extra action on its first ability each turn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Extra multi-hit S1/S2 feeds its 3%-max-HP-per-hit passive.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Adventure Buddy Hat gives Determination an extra action on its first ability each turn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Extra multi-hit S1/S2 feeds its 3%-max-HP-per-hit passive.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "down-bad": {
+    "line": "Adventure Buddy Hat gives Down Bad an extra action on its first ability each turn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Extra multi-hit S1/S2 feeds its 3%-max-HP-per-hit passive.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Extra multi-hit S1/S2 feeds its 3%-max-HP-per-hit passive.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Extra action chains with its on-kill extra action.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Extra Ding Dong/Cleanse per turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Adventure Buddy Hat gives Mischief an extra action on its first ability each turn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Extra ability use per turn advances Double Down toward the 4× third hit faster.",
+    "source": "community",
+    "confidence": "medium"
+   },
+   "rejection": {
+    "line": "Adventure Buddy Hat gives Rejection an extra action on its first ability each turn.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "alkali-alienation-scarf": {
+   "charity": {
+    "line": "Its passive boosts healing — Charity heals with Nip.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Its passive boosts healing — Chastity heals with Crimson Tithe.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Its passive boosts healing — Cringe heals with Watermelon Seed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Its passive boosts healing — Joy heals with Cauterize.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Its passive boosts healing — Lonely heals with Mend.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Its passive boosts healing — Merry heals with Rejuvenate.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its own passive already heals all allies at turn start, so the scarf doubles the turn-start sustain.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Its passive boosts healing — Patience heals with Blow Leaf.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Its passive boosts healing — Persistence heals with Whirlpool.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Its passive boosts healing, and Pride's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Its passive boosts healing — Sonder heals with Restore.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Its passive boosts healing — Wonder heals with Germinate.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "anger-scarf": {
+   "ambition": {
+    "line": "Any high-damage fighter that kills before being hit.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Any high-damage fighter that kills before being hit.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "down-bad": {
+    "line": "Any high-damage fighter that kills before being hit.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "jealous": {
+    "line": "Any high-damage fighter that kills before being hit.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Any high-damage fighter that kills before being hit.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Any high-damage fighter that kills before being hit.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "Any high-damage fighter that kills before being hit.",
+    "source": "derived",
+    "confidence": "high"
+   }
+  },
+  "angler-hat": {
+   "desperate": {
+    "line": "S2 re-hits ≤30% HP targets.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "Kill → S3 unlocks and all cooldowns reset, chaining wipes.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "jealous": {
+    "line": "Angler adds cooldown reset on top).",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Kill → S3 unlocks and all cooldowns reset, chaining wipes.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "Kill → S3 unlocks and all cooldowns reset, chaining wipes.",
+    "source": "derived",
+    "confidence": "high"
+   }
+  },
+  "anxiety-scarf-dungeon": {
+   "anxious": {
+    "line": "Anxious's passive gains +50% attack proportional to speed.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "down-bad": {
+    "line": "Each turn's +3% speed directly raises S2 damage.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Any pet whose kit scales with speed.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Healing grows each turn — more turns = more healing.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Anger equipped with rainbow party hat and anxiety scarf serves as a reliable core damage dealer against metal bosses.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "balance-scarf": {
+   "abandonment": {
+    "line": "Attack 21 lowest — the scarf's own stat line is attack/defence, so it patches its damage.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Patches the dump stat while the −12% hits a stat the pet does not need.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Patches the dump stat while the −12% hits a stat the pet does not need.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "+12% of attack/speed/stamina).",
+    "source": "community",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "Stamina 21 is its lowest by far — +12% of its high attack/speed/defence each.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "black-cat-scarf": {
+   "desperate": {
+    "line": "Passive +40% attack when enemy ≤50% HP.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "S2 re-hits ≤30% HP — the two thresholds stack into a finisher).",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "HF passive auto-casts S1 when enemy drops below 10% HP.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "HF passive auto-casts S1 when enemy drops below 10% HP.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Passive resets cooldown if a skill deals >50% max HP — Black Cat helps cross that threshold vs bosses at 10%.",
+    "source": "derived",
+    "confidence": "high"
+   }
+  },
+  "blue-tie-dungeon": {
+   "ambition": {
+    "line": "Ambition's S1 stacks Undertow (+50% other-skill damage, to 5×) — Blue Tie makes the stacking hit itself hit harder.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "anger": {
+    "line": "Anger's S1 gains +10% damage per hit and its S3 grants an extra action — Blue Tie makes the stacking hit a real nuke.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Apathy's S1 reduces defence by 30% — Blue Tie makes the defence-shred hit a real hit.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "down-bad": {
+    "line": "S2's 2-turn CD means the S1→S2→S1 loop keeps Blue Tie permanently active.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "S2 CD2 → S1 double every other turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Blue Tie makes the stacking hit itself hit harder).",
+    "source": "community",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Rapture's 3-2-1 cycle puts the 4× Double Down hit on S1, and Blue Tie doubles it again → 8×.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "wistful": {
+    "line": "S2 CD2 → S1 double every other turn.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "bubblegum-scarf-dungeon": {
+   "abandonment": {
+    "line": "Bubblegum Scarf makes Abandonment's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anger": {
+    "line": "Bubblegum Scarf makes Anger's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Bubblegum Scarf makes Anxious's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Bubblegum Scarf makes Charity's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Bubblegum Scarf makes Chastity's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Bubblegum Scarf makes Dauntless's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Bubblegum Scarf makes Defiance's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "desperate": {
+    "line": "Bubblegum Scarf makes Desperate's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Bubblegum Scarf makes Devotion's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Bubblegum Scarf makes Disdain's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "down-bad": {
+    "line": "S3 team +30% speed 2 turns → 3.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Bubblegum Scarf makes Estrangement's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Bubblegum Scarf makes Glee's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Bubblegum Scarf makes Greed's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Bubblegum Scarf makes Grumpy's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Bubblegum Scarf makes Joy's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "S3 stacking wood-damage buff — duration matters less, it stacks without limit.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Bubblegum Scarf makes Lust's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Bubblegum Scarf makes Merry's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Bubblegum Scarf makes Nostalgia's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Bubblegum Scarf makes Pain's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Bubblegum Scarf makes Pride's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Bubblegum Scarf makes Rancor's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Bubblegum Scarf makes Scorn's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Bubblegum Scarf makes Sloth's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Bubblegum Scarf makes Temperance's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "buster-scarf": {
+   "defiance": {
+    "line": "S2 already deals double damage to bosses/tanks, Buster stacks multiplicatively on the same targets.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "3% max HP per hit vs tanks.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "S2 already deals double damage to bosses/tanks, Buster stacks multiplicatively on the same targets.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "cake-hat": {
+   "denial": {
+    "line": "Cake Hat on Merry saves her from Spite's turn-1 assassination).",
+    "source": "community",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Cake Hat specifically answers Spite's turn-1 assassination of Merry.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "cake-scarf": {
+   "abandonment": {
+    "line": "Cake Scarf turns Abandonment's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Cake Scarf turns Charity's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Cake Scarf turns Chastity's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Its passive plays off shields — Conviction shields allies with Steel Jaw.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Cake Scarf turns Cringe's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Cake Scarf turns Determination's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Cake Scarf turns Devotion's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Cake Scarf turns Diligence's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Disdain's passive enemy gaining a shield triggers +20% attack + free Stab — so Cake Scarf on your team does not trigger Disdain, but enemy Cake Scarf/shields do.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Its passive plays off shields — Glee shields allies with Earth Ward.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Cake Scarf turns Joy's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Its passive plays off shields — Kind shields allies with Guardian's Vigil.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Cake Scarf turns Lonely's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Cake Scarf turns Merry's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Cake Scarf turns Nostalgia's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Cake Scarf turns Patience's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Cake Scarf turns Persistence's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Cake Scarf turns Petulance's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Cake Scarf turns Pride's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Cake Scarf turns Rejection's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Its passive plays off shields — Resistance shields allies with Repurpose.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Its passive plays off shields — Salty shields allies with Hard Crust.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Cake Scarf turns Sonder's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Cake Scarf turns Temperance's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Cake Scarf turns Wonder's overhealing into a shield.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "checkered-scarf-dungeon": {
+   "conviction": {
+    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Go with the Checker Scarf to utilize its very high attack power — comparable to that of an attacker with 64.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Defence ∝ attack — the two scale each other.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "chef-hat": {
+   "abandonment": {
+    "line": "Its passive boosts healing — Abandonment heals with Spiked Shell.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Its passive boosts healing — Charity heals with Nip.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Its passive boosts healing — Chastity heals with Crimson Tithe.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Its passive boosts healing — Cringe heals with Watermelon Seed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Its passive boosts healing — Determination heals with Flame Gobble.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Its passive boosts healing — Devotion heals with Vow of Courage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Its passive boosts healing — Diligence heals with Feeding Frenzy.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive boosts healing — Disdain heals with Toxify.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Its passive boosts healing — Joy heals with Cauterize.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Its passive boosts healing — Lonely heals with Mend.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Its passive boosts healing — Merry heals with Rejuvenate.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive boosts healing, and Nostalgia's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Its passive boosts healing — Patience heals with Blow Leaf.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Its passive boosts healing — Persistence heals with Whirlpool.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Its passive boosts healing — Petulance heals with Recharge.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Its passive boosts healing, and Pride's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Tanks that take chip damage every turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Its passive boosts healing — Rejection heals with Hydro Gulp.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Tanks that take chip damage every turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Tanks that take chip damage every turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Its passive boosts healing — Sonder heals with Restore.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Its passive boosts healing — Temperance heals with Tidal Reclamation.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Its passive boosts healing — Wonder heals with Germinate.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "construction-hat": {
+   "abandonment": {
+    "line": "Its passive boosts healing — Abandonment heals with Spiked Shell.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Construction Hat makes Charity's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Construction Hat makes Chastity's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Construction Hat makes Conviction's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Its passive boosts healing — Cringe heals with Watermelon Seed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Its passive boosts healing — Determination heals with Flame Gobble.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Its passive boosts healing — Devotion heals with Vow of Courage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Its passive boosts healing — Diligence heals with Feeding Frenzy.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Construction Hat makes Disdain's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Construction Hat makes Glee's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Its passive boosts healing — Joy heals with Cauterize.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Construction Hat makes Kind's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Its passive boosts healing — Lonely heals with Mend.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Its passive boosts healing — Merry heals with Rejuvenate.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Construction Hat makes Nostalgia's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Its passive boosts healing — Patience heals with Blow Leaf.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Its passive boosts healing — Persistence heals with Whirlpool.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Construction Hat makes Petulance's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Its passive boosts healing, and Pride's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Its passive boosts healing — Rejection heals with Hydro Gulp.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Construction Hat makes Resistance's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Construction Hat makes Salty's shields heal when they are applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Its passive boosts healing — Sonder heals with Restore.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Its passive boosts healing — Temperance heals with Tidal Reclamation.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Its passive boosts healing — Wonder heals with Germinate.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "doge-scarf": {
+   "determination": {
+    "line": "The current item also grants 20% DR on a debuff attempt, stacking with their mitigation.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Any frontline tank whose turn is stolen by stun/slow.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "On floors where she must Cleanse Discord notes Doge on Merry vs Sloth floor 2510.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Any frontline tank whose turn is stolen by stun/slow.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Any frontline tank whose turn is stolen by stun/slow.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Any frontline tank whose turn is stolen by stun/slow.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Any frontline tank whose turn is stolen by stun/slow.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "The current item also grants 20% DR on a debuff attempt, stacking with their mitigation.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "envy-scarf": {
+   "abandonment": {
+    "line": "S2 already has a counterattack mechanism — Namu calls Envious combination for it.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Passive attack-down on being hit.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Passive already attacks at end of enemy turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "Counter is the S1, so the counter is AoE.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Counter deals no damage; it builds an Immersion stack toward the 30% shield.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "S1 shield ∝ defence + passive +3% defence when hit.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Passive bleeds attacker when hit.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "S3 Shock Preparedness boosts S2 retaliation.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Passive +25% attack when hit + S1.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "Counter is the S1, so the counter is AoE.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "felt-fedora": {
+   "abandonment": {
+    "line": "Its passive boosts healing — Abandonment heals with Spiked Shell.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Its passive boosts healing — Charity heals with Nip.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Its passive boosts healing — Chastity heals with Crimson Tithe.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Its passive boosts healing — Cringe heals with Watermelon Seed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Its passive boosts healing — Determination heals with Flame Gobble.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Its passive boosts healing — Devotion heals with Vow of Courage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Its passive boosts healing — Diligence heals with Feeding Frenzy.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive boosts healing — Disdain heals with Toxify.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Its passive boosts healing — Joy heals with Cauterize.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Its passive boosts healing — Lonely heals with Mend.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Its passive boosts healing — Merry heals with Rejuvenate.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive boosts healing, and Nostalgia's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Its passive boosts healing — Patience heals with Blow Leaf.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Its passive boosts healing — Persistence heals with Whirlpool.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Its passive boosts healing — Petulance heals with Recharge.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Its passive boosts healing, and Pride's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Its passive boosts healing — Rejection heals with Hydro Gulp.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "S1/S2 scale with defence, healing 20% of that damage.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Its passive boosts healing — Sonder heals with Restore.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Its passive boosts healing — Temperance heals with Tidal Reclamation.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Its passive boosts healing — Wonder heals with Germinate.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "floral-crochet-hat": {
+   "abandonment": {
+    "line": "Its passive boosts healing — Abandonment heals with Spiked Shell.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Its passive boosts healing — Charity heals with Nip.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Its passive boosts healing — Chastity heals with Crimson Tithe.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Its passive boosts healing — Cringe heals with Watermelon Seed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Its passive boosts healing — Determination heals with Flame Gobble.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Its passive boosts healing — Devotion heals with Vow of Courage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Its passive boosts healing — Diligence heals with Feeding Frenzy.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive boosts healing — Disdain heals with Toxify.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Its passive boosts healing — Joy heals with Cauterize.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Its passive boosts healing — Lonely heals with Mend.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Its passive boosts healing — Merry heals with Rejuvenate.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive boosts healing, and Nostalgia's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Its passive boosts healing — Patience heals with Blow Leaf.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Its passive boosts healing — Persistence heals with Whirlpool.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Its passive boosts healing — Petulance heals with Recharge.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Its passive boosts healing, and Pride's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Its passive boosts healing — Rejection heals with Hydro Gulp.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Passive +defence when hit.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Hit → attack-down on enemy.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Pets that are hit constantly tanks.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Its passive boosts healing — Sonder heals with Restore.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Its passive boosts healing — Temperance heals with Tidal Reclamation.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Its passive boosts healing — Wonder heals with Germinate.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "focus-scarf": {
+   "bummer": {
+    "line": "Focus Scarf on Bummer: S3 Lingering Malaise — Spread is still AOE.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Focus Scarf on Charity: S3 Flamebud — Stronger single flamebud.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Focus Scarf on Chastity: S3 Crimson Tithe — Apply to all enemies. Heal one random ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Focus Scarf on Cringe: S2 Watermelon Seed — Damage random single target.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Focus Scarf on Dauntless: S3 Mass Ignition — Buff AoE/Damage and burn single target.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Focus Scarf on Defiance: S3 Dragon Breath — Damage single target/Statuses AoE.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "denial": {
+    "line": "Focus Scarf on Denial: S3 Quicksand — Damage single target/Statuses AoE.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Focus Scarf on Disdain: S3 Toxify — Damage single target/Statuses AoE.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Focus Scarf on Estrangement: S2 Ice Breath — Single target damage/burn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Focus Scarf on Gluttony: S2 Ravage — Damage single target/Brittle AoE.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Focus Scarf on Greed: S3 Firestorm — Damage and burn single target/Def down AoE.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Focus Scarf on Grumpy: S3 Stomp — Damage single target.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "Focus Scarf on Humble: S1 Ripple — Damage single target/Passive picks at random.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "jealous": {
+    "line": "Focus Scarf on Jealous: S2 Fragment Burst — Damage and fragment removal single target.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Focus Scarf on Judgement: S3 Steel Whirl — Damage single target.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Focus Scarf on Kind: S3 Nature's Gift — Stronger single Nature's Gift.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Focus Scarf on Malice: S3A Tear Asunder — Debuff all, dmg single target.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Focus Scarf on Nostalgia: S3 Warm Dream — Single target shield/AoE defense buff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Focus Scarf on Pain: S2 Self Sabotage — Damage single target.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Focus Scarf on Persistence: S3 Whirlpool — Damage single target, heal only top ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Focus Scarf on Pride: S3 Steel Fury — single target damage and heal, AoE attack boost….",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Focus Scarf on Rancor: S3 Barbed Whirl — Single target damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Focus Scarf on Rapture: S1 Belly Roll — Overkill damage random single target.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Focus Scarf on Sadge: S3 Latent Misery — single target debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Focus Scarf on Sanctimony: S3 Fracture — single target damage, AoE defense reduction.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Focus Scarf on Sloth: S3 Shockwave — single target damage, AoE stun.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Focus Scarf on Sonder: S3 Meaning of Life — single target buff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Focus Scarf on Temperance: S3 Tidal Reclamation — single target damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wistful": {
+    "line": "Focus Scarf on Wistful: S2 Leaf Tornado — single target damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "Focus Scarf on Wrath: S1 Inferno Slice — single target damage.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "forked-wrap": {
+   "abandonment": {
+    "line": "Its passive plays off buffs — Abandonment provides Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anger": {
+    "line": "Its passive plays off buffs — Anger provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Its passive plays off buffs — Anxious provides Attack Up, Speed Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Forked Wrap on Charity: Passive — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Forked Wrap on Chastity: S2 Sacred Barrier — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Its passive boosts healing — Cringe heals with Watermelon Seed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Its passive plays off buffs — Dauntless provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Its passive plays off buffs — Defiance provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "desperate": {
+    "line": "Its passive plays off buffs — Desperate provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Its passive plays off buffs — Devotion provides Attack Up, Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive plays off buffs — Disdain provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Its passive plays off buffs — Estrangement provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Forked Wrap on Glee: S3 Earth Ward — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Its passive plays off buffs — Greed provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Its passive plays off buffs — Grumpy provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Forked Wrap on Joy: S2 Cauterize — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Forked Wrap on Kind: S2 Guardian's Vigil — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Forked Wrap on Lonely: S2 Mend — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Its passive plays off buffs — Lust provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Forked Wrap on Merry: S1 Rejuvenate — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive boosts healing, and Nostalgia's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Its passive plays off buffs — Pain provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Forked Wrap on Patience: S2 Lifeburst — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Its passive boosts healing — Persistence heals with Whirlpool.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Its passive boosts healing, and Pride's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Its passive plays off buffs — Rancor provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Its passive plays off buffs — Scorn provides Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Its passive plays off buffs — Sloth provides Attack Up, Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Forked Wrap on Sonder: S2 Restore — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Its passive plays off buffs — Temperance provides Fortify.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Forked Wrap on Wonder: S3 Germinate — now affects one additional ally.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "frog-hat": {
+   "abandonment": {
+    "line": "Frog Hat makes Abandonment's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "ambition": {
+    "line": "Frog Hat makes Ambition's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Frog Hat makes Anxious's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Frog Hat makes Apathy's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "bummer": {
+    "line": "Frog Hat makes Bummer's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Frog Hat makes Chastity's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Frog Hat makes Cringe's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "curious": {
+    "line": "Its passive plays off debuffs — Curious applies Bleed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Its passive plays off debuffs — Dauntless applies Burn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Frog Hat makes Defiance's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "denial": {
+    "line": "Frog Hat makes Denial's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Its passive plays off debuffs — Determination applies Burn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Its passive plays off debuffs — Devotion applies Brittle.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Its passive plays off debuffs — Diligence applies Burn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive plays off debuffs — Disdain applies Healing Down.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "Its passive plays off debuffs — Envy applies Burn.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Frog Hat makes Estrangement's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Frog Hat makes Glee's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Its passive plays off debuffs — Gluttony applies Brittle, Bleed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Frog Hat makes Greed's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Its passive plays off debuffs — Grumpy applies Brittle.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Its passive plays off debuffs — Judgement applies Stun.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Frog Hat makes Malice's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Frog Hat makes Mischief's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive plays off debuffs — Nostalgia applies Debuff (unnamed).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Frog Hat makes Pain's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Frog Hat makes Panic's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Its passive plays off debuffs — Paranoia applies Bleed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Frog Hat makes Persistence's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Needs debuffs for S2 defence-ignore and S3 double hits — Frog makes each debuff stronger, but does not add debuffs.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Its passive plays off debuffs — Rapture applies Bleed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Its passive plays off debuffs — Rejection applies Stun.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "Frog Hat makes Sad's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Its passive plays off debuffs — Sadge applies Debuff (unnamed).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Its passive plays off debuffs — Salty applies Bleed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Frog Hat makes Sanctimony's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Frog Hat makes Scorn's stat debuffs stronger.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Its passive plays off debuffs — Sloth applies Stun.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "Its passive plays off debuffs — Spite applies Healing Down.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "golden-halo": {
+   "abandonment": {
+    "line": "Its passive boosts healing — Abandonment heals with Spiked Shell.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Its passive boosts healing — Charity heals with Nip.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Its passive boosts healing — Chastity heals with Crimson Tithe.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Its passive boosts healing — Determination heals with Flame Gobble.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Its passive boosts healing — Devotion heals with Vow of Courage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Its passive boosts healing — Diligence heals with Feeding Frenzy.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive boosts healing — Disdain heals with Toxify.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Its passive boosts healing — Joy heals with Cauterize.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Its passive boosts healing — Lonely heals with Mend.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Its passive boosts healing — Merry heals with Rejuvenate.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive boosts healing, and Nostalgia's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Its passive boosts healing — Patience heals with Blow Leaf.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Its passive boosts healing — Persistence heals with Whirlpool.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Its passive boosts healing — Petulance heals with Recharge.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Its passive boosts healing, and Pride's kit heals allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Its passive boosts healing — Rejection heals with Hydro Gulp.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Its passive boosts healing — Sonder heals with Restore.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Its passive boosts healing — Temperance heals with Tidal Reclamation.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Its passive boosts healing — Wonder heals with Germinate.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "golden-rabbit-scarf": {
+   "ambition": {
+    "line": "The item and the kit scale off the same number, multiplicatively.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "desperate": {
+    "line": "Rip to Shreds damage ∝ target max HP.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "The item and the kit scale off the same number, multiplicatively.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "The item and the kit scale off the same number, multiplicatively.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "The item and the kit scale off the same number, multiplicatively.",
+    "source": "derived",
+    "confidence": "high"
+   }
+  },
+  "ice-cream-hat-dungeon": {
+   "abandonment": {
+    "line": "Ice Cream Hat turns Abandonment's healing into damage on a random enemy.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Ice Cream Hat on Charity: S1 Nip — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Ice Cream Hat on Chastity: S3 Crimson Tithe — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Ice Cream Hat on Cringe: S2 Watermelon Seed — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Ice Cream Hat on Determination: S1 Flame Gobble — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Ice Cream Hat on Devotion: S3 Vow of Courage — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Ice Cream Hat on Diligence: S2 Feeding Frenzy — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Ice Cream Hat turns Disdain's healing into damage on a random enemy.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Ice Cream Hat on Joy: S2 Cauterize — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Ice Cream Hat on Lonely: S2 Mend — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Ice Cream Hat on Merry: S1 Rejuvenate — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Ice Cream Hat on Nostalgia: Passive — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Ice Cream Hat on Patience: S1 Blow Leaf — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Ice Cream Hat on Persistence: S3 Whirlpool — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Ice Cream Hat on Petulance: S2 Recharge — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Ice Cream Hat on Pride: Passive Hero's Radiance — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Ice Cream Hat on Rejection: S1 Hydro Gulp — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Ice Cream Hat on Sonder: S2 Restore — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Ice Cream Hat on Temperance: S3 Tidal Reclamation — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Ice Cream Hat on Wonder: S3 Germinate — healing also deals damage to a random enemy, based on the amount healed.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "ice-tiara": {
+   "charity": {
+    "line": "Icy Tiara makes Charity's healing power up an ally's next attack.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Icy Tiara on Chastity: S3 Crimson Tithe — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Icy Tiara on Cringe: Passive — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Icy Tiara on Joy: S2 Cauterize — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Icy Tiara on Lonely: S2 Mend — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Icy Tiara on Merry: S1 Rejuvenate — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Icy Tiara on Nostalgia: Passive — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Icy Tiara on Patience: S2 Lifeburst — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Icy Tiara on Persistence: S3 Whirlpool — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Icy Tiara on Pride: Passive Hero's Radiance — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Icy Tiara on Sonder: S2 Restore — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Icy Tiara on Wonder: S3 Germinate — healing an ally increases their next attack damage by 20%.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "jellyfish-scarf-dungeon": {
+   "abandonment": {
+    "line": "Jellyfish Scarf on Abandonment: S1 Cold Shoulder — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "ambition": {
+    "line": "Jellyfish Scarf on Ambition: S2 Water Blade — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anger": {
+    "line": "Jellyfish Scarf on Anger: S1 Scorching Strike — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Jellyfish Scarf on Anxious: S1 Poke — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Apathy S3 becomes an AoE stun; Wonder's Big Dream becomes instant AoE on <40% HP targets; Cringe's Watermelon Seeds hits the whole team 4×.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "bummer": {
+    "line": "Jellyfish Scarf on Bummer: S1 Numbskull — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Jellyfish Scarf on Charity: S1 Nip — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Jellyfish Scarf on Chastity: S1 Ribbon Lash — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Jellyfish Scarf on Conviction: S1 Steel Jaw — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Apathy S3 becomes an AoE stun; Wonder's Big Dream becomes instant AoE on <40% HP targets; Cringe's Watermelon Seeds hits the whole team 4×.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "curious": {
+    "line": "Jellyfish Scarf on Curious: S1 Scratch — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Jellyfish Scarf on Dauntless: S1 Flare — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Jellyfish Scarf on Defiance: S1 Tail Spike — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "denial": {
+    "line": "Jellyfish Scarf on Denial: S1 Probe — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "desperate": {
+    "line": "Jellyfish Scarf on Desperate: S1 Smooth Swipe — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Jellyfish Scarf on Determination: S1 Flame Gobble — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Jellyfish Scarf on Devotion: S1 Ripclaw — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Jellyfish Scarf on Diligence: S1 Twin Mandibles — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Jellyfish Scarf on Disdain: S1 Corrosive Blast — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "Jellyfish Scarf on Envy: S1 Dark Blast — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Jellyfish Scarf on Estrangement: S1 Icebolt — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Jellyfish Scarf on Glee: S1 Mud Blast — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Jellyfish Scarf on Gluttony: S1 Slash — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Jellyfish Scarf on Greed: S1 Firebolt — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Jellyfish Scarf on Grumpy: S1 Smack — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "Jellyfish Scarf on Humble: S2 Gravity Beam — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "jealous": {
+    "line": "Jellyfish Scarf on Jealous: S1 Leaf Volley — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Jellyfish Scarf on Joy: S1 Spark — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Jellyfish Scarf on Judgement: S1 Tail Lash — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Jellyfish Scarf on Kind: S1 Glimmerbolt — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Jellyfish Scarf on Lonely: S1 Soak — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Jellyfish Scarf on Lust: S1 Alloy Burst — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Jellyfish Scarf on Malice: S1 Scrape — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Jellyfish Scarf on Merry: S1 Rejuvenate — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Jellyfish Scarf on Mischief: S1 Thorn Strike — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Jellyfish Scarf on Nostalgia: S1 Bile — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Jellyfish Scarf on Pain: S1 Flame Lance — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Jellyfish Scarf on Panic: S1 Peck — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Jellyfish Scarf on Paranoia: S1 Conspiracy Theory — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Jellyfish Scarf on Patience: S1 Blow Leaf — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Jellyfish Scarf on Persistence: S1 Neck Slap — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Jellyfish Scarf on Pride: S1 Pierce — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Jellyfish Scarf on Rancor: S1 Pincer Strike — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Jellyfish Scarf on Rapture: S1 Belly Roll — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Jellyfish Scarf on Rejection: S1 Hydro Gulp — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Jellyfish Scarf on Resistance: S1 Repurpose — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "Jellyfish Scarf on Sad: S1 Water Bolt — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Jellyfish Scarf on Sadge: S1 Icicle — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Jellyfish Scarf on Salty: S1 Shell Strike — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Jellyfish Scarf on Sanctimony: S1 Stone Slash — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Jellyfish Scarf on Scorn: S1 Scathing Slice — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Jellyfish Scarf on Sloth: S1 Whack — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Jellyfish Scarf on Sonder: S1 Tackle — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "Jellyfish Scarf on Spite: S1 Iron Claw — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Jellyfish Scarf on Temperance: S1 Cold Snap — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wistful": {
+    "line": "Jellyfish Scarf on Wistful: S1 Gust — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Apathy S3 becomes an AoE stun; Wonder's Big Dream becomes instant AoE on <40% HP targets; Cringe's Watermelon Seeds hits the whole team 4×.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "jester-hat": {
+   "apathy": {
+    "line": "S3 stun — open with it, use it again 3 turns later without waiting.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Open S2 Supernova, then S2 again — but S3 needs a kill first.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "S3 AoE burn + slow, 4-turn CD.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "S2 stun + defence-down, or S3 buff-steal.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "S3 AoE burn + slow, 4-turn CD.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "S3 AoE stun, 4-turn CD — Jester lets it fire twice in quick succession.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "Open S2 Supernova, then S2 again — but S3 needs a kill first.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "jewel-pink-scarf": {
+   "abandonment": {
+    "line": "Bejeweled Pink Scarf makes Abandonment's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Bejeweled Pink Scarf makes Charity's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Bejeweled Pink Scarf makes Chastity's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Bejeweled Pink Scarf makes Cringe's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Bejeweled Pink Scarf makes Determination's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Bejeweled Pink Scarf makes Devotion's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Bejeweled Pink Scarf makes Diligence's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Bejeweled Pink Scarf makes Disdain's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Bejeweled Pink Scarf makes Joy's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Bejeweled Pink Scarf makes Lonely's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Bejeweled Pink Scarf makes Merry's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Bejeweled Pink Scarf makes Nostalgia's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Bejeweled Pink Scarf makes Patience's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Bejeweled Pink Scarf makes Persistence's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Bejeweled Pink Scarf makes Petulance's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Bejeweled Pink Scarf makes Pride's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Bejeweled Pink Scarf makes Rejection's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Bejeweled Pink Scarf makes Sonder's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Bejeweled Pink Scarf makes Temperance's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Bejeweled Pink Scarf makes Wonder's healing stronger on low-health allies.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "karen-hair": {
+   "defiance": {
+    "line": "Non-tanks become valid targets and valid Buster Scarf targets; Defiance's bruiser kit is built for it.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "denial": {
+    "line": "Non-tanks become valid targets and valid Buster Scarf targets; Defiance's bruiser kit is built for it.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Non-tanks become valid targets and valid Buster Scarf targets; Defiance's bruiser kit is built for it.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Non-tanks become valid targets and valid Buster Scarf targets; Defiance's bruiser kit is built for it.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "57 defence, heals team on damage.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "57 defence, heals team on damage.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "laser-chicken-hat": {
+   "diligence": {
+    "line": "Crit chance over 100% gives you a chance to double crit — Diligence's multi-hit kit rolls the double-crit chance most often.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Crit chance over 100% gives you a chance to double crit — Paranoia's +45% crit stacks over 100% most easily.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "legionnaire-hat": {
+   "abandonment": {
+    "line": "Legionnaire Hat boosts Abandonment's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "ambition": {
+    "line": "Legionnaire Hat boosts Ambition's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Legionnaire Hat boosts Anxious's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Legionnaire Hat boosts Apathy's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "bummer": {
+    "line": "Legionnaire Hat boosts Bummer's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Legionnaire Hat boosts Chastity's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Legionnaire Hat boosts Cringe's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "curious": {
+    "line": "Legionnaire Hat boosts Curious's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Legionnaire Hat boosts Dauntless's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Legionnaire Hat boosts Defiance's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "denial": {
+    "line": "Legionnaire Hat boosts Denial's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Legionnaire Hat boosts Determination's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Legionnaire Hat boosts Devotion's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Legionnaire Hat boosts Diligence's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Legionnaire Hat boosts Disdain's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "Legionnaire Hat boosts Envy's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Legionnaire Hat boosts Estrangement's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Legionnaire Hat boosts Glee's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Legionnaire Hat boosts Gluttony's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Legionnaire Hat boosts Greed's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Legionnaire Hat boosts Grumpy's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Legionnaire Hat boosts Judgement's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Legionnaire Hat boosts Malice's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Legionnaire Hat boosts Mischief's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Legionnaire Hat boosts Nostalgia's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Legionnaire Hat boosts Pain's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Legionnaire Hat boosts Panic's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Legionnaire Hat boosts Paranoia's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Legionnaire Hat boosts Persistence's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Needs debuffs anyway for S2/S3 — Legionnaire rewards the same setup.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Legionnaire Hat boosts Rapture's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Legionnaire Hat boosts Rejection's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "Legionnaire Hat boosts Sad's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Legionnaire Hat boosts Sadge's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Legionnaire Hat boosts Salty's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Legionnaire Hat boosts Sanctimony's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Legionnaire Hat boosts Scorn's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Legionnaire Hat boosts Sloth's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "Legionnaire Hat boosts Spite's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "lemon-dolphin-float-dungeon": {
+   "abandonment": {
+    "line": "Lemon Dolphin Float on Abandonment: S1 Cold Shoulder — applying Speed Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "ambition": {
+    "line": "Lemon Dolphin Float on Ambition: S1 Undertow — applying Defense Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Lemon Dolphin Float on Anxious: S3 Restless Strike — applying Speed Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Lemon Dolphin Float on Apathy: S1 Hoof Strike — applying Defense Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "bummer": {
+    "line": "Lemon Dolphin Float on Bummer: S2 Deflate — applying Defense Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Lemon Dolphin Float on Chastity: S3 Crimson Tithe — applying a debuff deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Lemon Dolphin Float on Cringe: S3 Constricting Vines — applying Speed Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "curious": {
+    "line": "Lemon Dolphin Float on Curious: S2 Claw — applying Bleed deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Lemon Dolphin Float on Dauntless: S1 Flare — applying Burn deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Lemon Dolphin Float on Defiance: S3 Dragon Breath — applying Burn, Attack Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "denial": {
+    "line": "Lemon Dolphin Float on Denial: S1 Probe — applying Healing Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Lemon Dolphin Float on Determination: S2 Unwavering Flame — applying Burn deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Lemon Dolphin Float on Devotion: S2 Vow of Reckoning — applying Brittle deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Lemon Dolphin Float on Diligence: S3 Acid Burn — applying Burn deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Lemon Dolphin Float on Disdain: S3 Toxify — applying Healing Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "Lemon Dolphin Float on Envy: S3 Shadowflame — applying Burn deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Lemon Dolphin Float on Estrangement: S2 Ice Breath — applying Burn deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Lemon Dolphin Float on Glee: S2 Stone Surge — applying Attack Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Lemon Dolphin Float on Gluttony: S1 Slash — applying Bleed deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Lemon Dolphin Float on Greed: S2 Festering Flame — applying Burn deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Lemon Dolphin Float on Grumpy: S2 Primal Charge — applying Brittle deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Lemon Dolphin Float on Judgement: S2 Vertical Plummet — applying Stun deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Lemon Dolphin Float on Malice: S1 Scrape — applying Bleed deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Lemon Dolphin Float on Mischief: S2 Ambush — applying Stun, Defense Down, Brittle deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Lemon Dolphin Float on Nostalgia: S2 Dissolve — applying a debuff deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Lemon Dolphin Float on Pain: S1 Flame Lance — applying Attack Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Lemon Dolphin Float on Panic: S2 Fireball — applying Burn, Speed Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Lemon Dolphin Float on Paranoia: Passive Razor Blade Tip — applying Bleed deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Lemon Dolphin Float on Persistence: S2 Washout — applying Attack Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Lemon Dolphin Float on Rapture: S2 Big Tooth — applying Bleed deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Lemon Dolphin Float on Rejection: S2 Rip Current — applying Stun deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "Lemon Dolphin Float on Sad: S2 Bubble Blast — applying Attack Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Lemon Dolphin Float on Sadge: S3 Latent Misery — applying a debuff deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "For later content.The Lemon Dolphin Tube deals significant damage proportional to HP whenever Skill 2 or Skill 3 is used\" on.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Lemon Dolphin Float on Sanctimony: S2 Earth Blast — applying Healing Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Lemon Dolphin Float on Scorn: S1 Scathing Slice — applying Speed Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Lemon Dolphin Float on Sloth: S3 Shockwave — applying Stun deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "Lemon Dolphin Float on Spite: S2 Laser — applying Healing Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "lonely-hat": {
+   "down-bad": {
+    "line": "HFDB can S3-buff + S2 every turn; Merry Ding Dongs every 2 turns instead of 3.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "HFDB can S3-buff + S2 every turn; Merry Ding Dongs every 2 turns instead of 3.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "mermaid-scarf": {
+   "abandonment": {
+    "line": "Mermaid Scarf makes Abandonment's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Mermaid Scarf makes Charity's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Mermaid Scarf makes Chastity's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Pride ping-pongs both halves every turn; Temperance S3 does both in one skill.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Mermaid Scarf makes Cringe's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Mermaid Scarf makes Determination's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Mermaid Scarf makes Devotion's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Mermaid Scarf makes Diligence's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Mermaid Scarf makes Disdain's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Mermaid Scarf makes Joy's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Mermaid Scarf makes Lonely's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Mermaid Scarf makes Merry's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Mermaid Scarf makes Nostalgia's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Mermaid Scarf makes Patience's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Mermaid Scarf makes Persistence's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Mermaid Scarf makes Petulance's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Incredibly well, as if it were made for pride\" Pride deals damage and heals all allies with its passive, so it ping-pongs both halves every turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Mermaid Scarf makes Rejection's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Mermaid Scarf makes Sonder's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Mermaid Scarf makes Temperance's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Mermaid Scarf makes Wonder's heals stronger after it deals damage, and its attacks stronger after it heals.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "paisley-cowboy-scarf-dungeon": {
+   "charity": {
+    "line": "Its passive plays off shields — Charity shields allies with Inferno Veil.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Its passive plays off shields — Chastity shields allies with Sacred Barrier.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Its passive plays off shields — Conviction shields allies with Steel Jaw.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive plays off shields — Disdain shields allies with Skewer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Its passive plays off shields — Glee shields allies with Earth Ward.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Its passive plays off shields — Kind shields allies with Guardian's Vigil.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive plays off shields — Nostalgia shields allies with Warm Dream.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Its passive plays off shields, which Petulance's kit provides.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Its passive plays off shields — Resistance shields allies with Repurpose.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Its passive plays off shields — Salty shields allies with Hard Crust.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "parasite-scarf": {
+   "abandonment": {
+    "line": "Parasite Scarf on Abandonment: S1 Cold Shoulder — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "ambition": {
+    "line": "Parasite Scarf on Ambition: S2 Water Blade — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anger": {
+    "line": "Parasite Scarf on Anger: S1 Scorching Strike — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Parasite Scarf on Anxious: S1 Poke — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Parasite Scarf on Apathy: S1 Hoof Strike — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "bummer": {
+    "line": "Parasite Scarf on Bummer: S1 Numbskull — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Parasite Scarf on Charity: S1 Nip — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Parasite Scarf on Chastity: S1 Ribbon Lash — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Parasite Scarf on Conviction: S1 Steel Jaw — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Parasite Scarf on Cringe: S1 Tendril Slap — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "curious": {
+    "line": "Parasite Scarf on Curious: S1 Scratch — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Parasite Scarf on Dauntless: S1 Flare — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Parasite Scarf on Defiance: S1 Tail Spike — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "denial": {
+    "line": "Parasite Scarf on Denial: S1 Probe — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "desperate": {
+    "line": "Parasite Scarf on Desperate: S1 Smooth Swipe — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Parasite Scarf on Determination: S1 Flame Gobble — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Parasite Scarf on Devotion: S1 Ripclaw — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Parasite Scarf on Diligence: S1 Twin Mandibles — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Parasite Scarf on Disdain: S1 Corrosive Blast — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "Parasite Scarf on Envy: S1 Dark Blast — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Parasite Scarf on Estrangement: S1 Icebolt — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Parasite Scarf on Glee: S1 Mud Blast — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Parasite Scarf on Gluttony: S1 Slash — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Parasite Scarf on Greed: S1 Firebolt — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Parasite Scarf on Grumpy: S1 Smack — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "jealous": {
+    "line": "Parasite Scarf on Jealous: S1 Leaf Volley — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Parasite Scarf on Joy: S1 Spark — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Parasite Scarf on Judgement: S1 Tail Lash — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Parasite Scarf on Kind: S1 Glimmerbolt — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Parasite Scarf on Lonely: S1 Soak — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Parasite Scarf on Lust: S1 Alloy Burst — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Parasite Scarf on Malice: S1 Scrape — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Parasite Scarf on Merry: S1 Rejuvenate — now affects all allies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Parasite Scarf on Mischief: S1 Thorn Strike — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Parasite Scarf on Nostalgia: S1 Bile — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Parasite Scarf on Pain: S1 Flame Lance — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Parasite Scarf on Panic: S1 Peck — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Parasite Scarf on Paranoia: S1 Conspiracy Theory — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Parasite Scarf on Patience: S1 Blow Leaf — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Parasite Scarf on Persistence: S1 Neck Slap — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Parasite Scarf on Pride: S1 Pierce — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Parasite Scarf on Rancor: S1 Pincer Strike — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Parasite Scarf on Rapture: S1 Belly Roll — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Parasite Scarf on Rejection: S1 Hydro Gulp — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Parasite Scarf on Resistance: S1 Repurpose — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "Parasite Scarf on Sad: S1 Water Bolt — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Parasite Scarf on Sadge: S1 Icicle — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Parasite Scarf on Salty: S1 Shell Strike — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Parasite Scarf on Sanctimony: S1 Stone Slash — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Parasite Scarf on Scorn: S1 Scathing Slice — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Parasite Scarf on Sloth: S1 Whack — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Parasite Scarf on Sonder: S1 Tackle — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "Parasite Scarf on Spite: S1 Iron Claw — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Parasite Scarf on Temperance: S1 Cold Snap — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wistful": {
+    "line": "Parasite Scarf on Wistful: S1 Gust — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Parasite Scarf on Wonder: S1 Sylvan Pulse — now hits all enemies.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "pearl-cloche-hat": {
+   "apathy": {
+    "line": "Its passive cleanses debuffs, matching Apathy's cleansing kit.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Pearl Cloche Hat lets Charity's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Pearl Cloche Hat lets Chastity's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Pearl Cloche Hat lets Cringe's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Pearl Cloche Hat lets Joy's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Pearl Cloche Hat lets Lonely's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "S2 Cleanse is already AoE — Pearl is redundant on her S2 but adds cleanse to her S1 heal.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Pearl Cloche Hat lets Nostalgia's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Pearl Cloche Hat lets Patience's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Pearl Cloche Hat lets Persistence's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Pearl Cloche Hat lets Pride's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Pearl Cloche Hat lets Sonder's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Pearl Cloche Hat lets Wonder's healing also cleanse a debuff.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "pinwheel-hat": {
+   "anger": {
+    "line": "Passive: attack = half of lost HP% — Pinwheel stacks a second missing-HP scaling on top.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "desperate": {
+    "line": "Passive +40% attack when enemy ≤50% HP — Pinwheel rewards your low HP, Desperate rewards enemy low HP.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Passive +40% attack when an ally dies — it survives at low HP while buffed.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "76 stamina but 34 defence — takes big chunks.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Passive +40% attack when an ally dies — it survives at low HP while buffed.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "The two stack in long fights).",
+    "source": "derived",
+    "confidence": "high"
+   }
+  },
+  "pirate-hat-dungeon": {
+   "apathy": {
+    "line": "Build Deter with Pirate alongside Checkered or Envious, using only its first skill to sustain and maintain constant slow.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Being hit repeatedly is the turn engine for slow tanks with strong S3s.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Since Confidence's speed is the lowest in the game and extremely slow, the Pirate Hat… fits well with it.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Being hit repeatedly is the turn engine for slow tanks with strong S3s.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Being hit repeatedly is the turn engine for slow tanks with strong S3s.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "S3 defence buff feeds S2 retaliation.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Pirate hat is widely used as a standard item for tanks like.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "prince-collar-dungeon": {
+   "charity": {
+    "line": "Its passive plays off shields — Charity shields allies with Inferno Veil.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Its passive plays off shields — Chastity shields allies with Sacred Barrier.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Its passive plays off shields — Conviction shields allies with Steel Jaw.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive plays off shields — Disdain shields allies with Skewer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Its passive plays off shields — Glee shields allies with Earth Ward.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Its passive plays off shields — Kind shields allies with Guardian's Vigil.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive plays off shields — Nostalgia shields allies with Warm Dream.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Its passive plays off shields, which Petulance's kit provides.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Its passive plays off shields — Resistance shields allies with Repurpose.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Its passive plays off shields — Salty shields allies with Hard Crust.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "High-stamina wearers shield scales with wearer's max HP.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "pumpkin-hat": {
+   "humble": {
+    "line": "The buff is consumed by one attack, so single-big-hit S2s gain most; multi-hit pets waste it.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "The buff is consumed by one attack, so single-big-hit S2s gain most; multi-hit pets waste it.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "38 speed, waits while enemies act, then S2 retaliation hits harder.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "38 speed, waits while enemies act, then S2 retaliation hits harder.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "The buff is consumed by one attack, so single-big-hit S2s gain most; multi-hit pets waste it.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "rainbow-party-hat-dungeon": {
+   "bummer": {
+    "line": "Repeated basics trigger Kind S3 (Nature's Gift) multiple times per turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Rainbow Party Hat repeats Dauntless's team basic attacks.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Each basic is 2 hits → 4 hits/turn → 4 × 3% max-HP passive procs.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "down-bad": {
+    "line": "Kind S3 triggers per attack.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "jealous": {
+    "line": "S1 grants 3 fragments × 2.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "You operate by hitting with the Rainbow Party Hat four times with normal attacks while building up stats with the Spider Necklace.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Repeated basics trigger Kind S3 (Nature's Gift) multiple times per turn.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Each basic is 2 hits → 4 hits/turn → 4 × 3% max-HP passive procs.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "wistful": {
+    "line": "Echo repeats abilities, RPH doubles S1.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "red-horns": {
+   "conviction": {
+    "line": "Red Horns makes Conviction's critical strikes hit harder.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Red Horns makes Diligence's critical strikes hit harder.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Red Horns makes Judgement's critical strikes hit harder.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Red Horns makes Paranoia's critical strikes hit harder.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Red Horns makes Sloth's critical strikes hit harder.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "Namu notes crit stacking to 100%).",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "rubber-ring-donut": {
+   "patience": {
+    "line": "Healing grows each turn — by turn 15 it is enormous.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Healing grows each turn — by turn 15 it is enormous.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Healing grows each turn — by turn 15 it is enormous.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Glee's speed/crit helps Resistance reach turn 15 faster — the synergy is via a teammate.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "+100% attack → +100% stamina gain, \"effectively double its health\".",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "ruby-necklace": {
+   "anger": {
+    "line": "S2 double damage vs tanks — Ruby helps it punch through tank defence.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Ruby Collar stacks with Apathy's defense-ignoring attacks.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Ruby Collar stacks with Defiance's defense-ignoring attacks.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "S2 double damage vs tanks — Ruby helps it punch through tank defence.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Ruby Collar stacks with Lust's defense-ignoring attacks.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Ruby Collar stacks with Rancor's defense-ignoring attacks.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "santa-hat": {
+   "charity": {
+    "line": "Santa Hat heals allies whenever Charity buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Santa Hat heals allies whenever Chastity buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Santa Hat heals allies whenever Dauntless buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "S2/S3 self-buffs — does include self? Unconfirmed.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "down-bad": {
+    "line": "Santa Hat heals allies whenever Down Bad buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Santa Hat heals allies whenever Estrangement buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Santa Hat heals allies whenever Joy buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Santa Hat heals allies whenever Kind buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Santa Hat heals allies whenever Merry buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Santa Hat heals allies whenever Nostalgia buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Santa Hat heals allies whenever Patience buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Santa Hat heals allies whenever Pride buffs them.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Santa Hat heals allies whenever Resistance buffs them.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "silk-top-hat": {
+   "ambition": {
+    "line": "The extra action lets the pet fire its setup skill and its payoff skill on turn 1.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "The extra action lets the pet fire its setup skill and its payoff skill on turn 1.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "The extra action lets the pet fire its setup skill and its payoff skill on turn 1.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "The extra action lets the pet fire its setup skill and its payoff skill on turn 1.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "The extra action lets the pet fire its setup skill and its payoff skill on turn 1.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "jealous": {
+    "line": "The extra action lets the pet fire its setup skill and its payoff skill on turn 1.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Extra action ≠ extra turn: burn effects do not trigger twice.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "The extra action lets the pet fire its setup skill and its payoff skill on turn 1.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "The extra action lets the pet fire its setup skill and its payoff skill on turn 1.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "sorrow-scarf-dungeon": {
+   "abandonment": {
+    "line": "Sorrow Scarf makes Abandonment's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "ambition": {
+    "line": "Sorrow Scarf makes Ambition's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Sorrow Scarf makes Anxious's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Sorrow Scarf makes Apathy's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "bummer": {
+    "line": "Sorrow Scarf makes Bummer's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Sorrow Scarf makes Chastity's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Sorrow Scarf makes Cringe's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "curious": {
+    "line": "Sorrow Scarf makes Curious's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Sorrow Scarf makes Dauntless's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Sorrow Scarf makes Defiance's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "denial": {
+    "line": "S3 slow + debuff extension — Sorrow extends the debuffs Denial extends.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Sorrow Scarf makes Determination's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Sorrow Scarf makes Devotion's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Sorrow Scarf makes Diligence's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Sorrow Scarf makes Disdain's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "Sorrow Scarf makes Envy's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Sorrow Scarf makes Estrangement's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Sorrow Scarf makes Glee's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Sorrow Scarf makes Gluttony's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Sorrow Scarf makes Greed's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Sorrow Scarf makes Grumpy's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Sorrow Scarf makes Judgement's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Sorrow Scarf makes Malice's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "mischief": {
+    "line": "Sorrow Scarf makes Mischief's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Sorrow Scarf makes Nostalgia's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Sorrow Scarf makes Pain's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Sorrow Scarf makes Panic's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Sorrow Scarf makes Paranoia's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Sorrow Scarf makes Persistence's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Sorrow Scarf makes Rapture's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Sorrow Scarf makes Rejection's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "Sorrow Scarf makes Sad's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Sorrow Scarf makes Sadge's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Sorrow Scarf makes Salty's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Sorrow Scarf makes Sanctimony's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Sorrow Scarf makes Scorn's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Sorrow Scarf makes Sloth's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "Sorrow Scarf makes Spite's debuffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "special-top-hat-dungeon": {
+   "anger": {
+    "line": "Triggering overkill on a kill with Anger nukes the entire floor.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "apathy": {
+    "line": "Use Special Top Hat on Apathy and aim for the least-HP minion.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "desperate": {
+    "line": "Desperate's S3 on a low minion alongside Disdain AoE attempts a wipe with Special Top Hat.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "down-bad": {
+    "line": "Special Top Hat alone is effective on Down Bad.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "Against mob bosses, Special Top Hat clears out the mobs.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Lust is a single-target nuker — overkill damage spills to all remaining enemies in multi-enemy fights.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Special Top Hat + S2 on Malice enables high turn-one burst and bleed damage.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Rancor's single-target nukes spill overkill damage to all remaining enemies.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Special Top Hat doubles Rapture's S1 overkill splash and extends overkill to S2 and S3 kills.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "spite": {
+    "line": "Special Top Hat + Jellyfish Scarf is effective when clearing early stages.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "Wrath's Supernova overkill spills to all remaining enemies.",
+    "source": "derived",
+    "confidence": "high"
+   }
+  },
+  "spider-necklace-dungeon": {
+   "conviction": {
+    "line": "Spider Necklace builds Conviction's critical damage every time it crits.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "For the neck item, the Spider Necklace, which increases damage with every critical hit, is practically a dedicated item [for.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "jealous": {
+    "line": "Area-of-effect damage triggers Spider Neck per target, granting around 4% damage per turn on WrathFor the neck item, the Spider Necklace, which increases damage with every critical hit, is practically a dedicated item [f.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "judgement": {
+    "line": "Spider Necklace builds Judgement's critical damage every time it crits.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Spider Necklace builds Paranoia's critical damage every time it crits.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "HF passive explodes every 6 hits — Spider stacks per crit hit.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "S1 2 hits, S3 double-hits debuffed.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Spider Necklace builds Sloth's critical damage every time it crits.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "Area-of-effect damage triggers Spider Neck per target, granting around 4% damage per turn on WrathFor the neck item, the Spider Necklace, which increases damage with every critical hit, is practically a dedicated item [f.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "squid-hat": {
+   "bummer": {
+    "line": "Bummer's passive AoE damage at turn start counts as an for Squid Hat, shredding all enemies' defence every turn without using a turn, and per Discord that damage also triggers.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "One skill reaches the −8% cap; the shred benefits the whole team.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "humble": {
+    "line": "AoE S1 hits all → −2% to all per turn.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Kind's S3 Nature's Gift additional wood damage on allies' attacks.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "wrath": {
+    "line": "One skill reaches the −8% cap; the shred benefits the whole team.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "titanium-tiara": {
+   "abandonment": {
+    "line": "Titanium Tiara turns Abandonment's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "conviction": {
+    "line": "Titanium Tiara turns Conviction's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Titanium Tiara turns Cringe's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Titanium Tiara turns Determination's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Titanium Tiara turns Devotion's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Titanium Tiara turns Pain's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Titanium Tiara turns Petulance's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Titanium Tiara turns Rejection's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "resistance": {
+    "line": "Titanium Tiara turns Resistance's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Titanium Tiara turns Salty's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sanctimony": {
+    "line": "Damage ∝ stamina, but Titanium gives it damage when hit.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Titanium Tiara turns Scorn's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "S2 thorns already damage attackers — Titanium adds a second thorns effect).",
+    "source": "community",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Titanium Tiara turns Temperance's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "turkey-scarf": {
+   "cringe": {
+    "line": "Dies → heals team 20% + gives the Turkey wearer +50% turn progress.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "An ally's death buys the slow tank a turn to fire its fight-winning AoE stun.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Passive +40% attack when an ally dies — the same death feeds both.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "S3 damage immunity — fire it after the first ally dies to save the rest.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "S3 damage immunity — fire it after the first ally dies to save the rest.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Is the primary member of Turkey to force crucial turns and eliminate tanksTurkey grants turns on ally deaths, making it effective at higher floors to counter high enemy speed and triple AoE wipeoutsEquipping turkey scarf.",
+    "source": "community",
+    "confidence": "high"
+   }
+  },
+  "turtle-hat": {
+   "abandonment": {
+    "line": "Its passive plays off buffs — Abandonment provides Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anger": {
+    "line": "Its passive plays off buffs — Anger provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "anxious": {
+    "line": "Its passive plays off buffs — Anxious provides Attack Up, Speed Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Its passive plays off buffs — Charity provides Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Its passive plays off buffs — Chastity provides Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Its passive plays off buffs — Dauntless provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Its passive plays off buffs — Defiance provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "desperate": {
+    "line": "Its passive plays off buffs — Desperate provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Its passive plays off buffs — Devotion provides Attack Up, Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Its passive plays off buffs — Disdain provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Its passive plays off buffs — Estrangement provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "glee": {
+    "line": "Its passive plays off buffs — Glee provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Its passive plays off buffs — Greed provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "grumpy": {
+    "line": "Its passive plays off buffs — Grumpy provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Its passive plays off buffs — Joy provides Speed Up, Fire damage on hits.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "kind": {
+    "line": "Its passive plays off buffs — Kind provides Wood damage on hits.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lust": {
+    "line": "Its passive plays off buffs — Lust provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Its passive plays off buffs — Merry provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Its passive plays off buffs — Nostalgia provides Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pain": {
+    "line": "Its passive plays off buffs — Pain provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Its passive plays off buffs — Pride provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rancor": {
+    "line": "Its passive plays off buffs — Rancor provides Attack Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "scorn": {
+    "line": "Its passive plays off buffs — Scorn provides Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sloth": {
+    "line": "Its passive plays off buffs — Sloth provides Attack Up, Defense Up.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Its passive plays off buffs — Temperance provides Fortify.",
+    "source": "text",
+    "confidence": "high"
+   }
+  },
+  "wizard-cape-dungeon": {
+   "bummer": {
+    "line": "Wizard Cape front-loads one tick of the damage-over-time when it's applied — about a 33% boost to that effect.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "curious": {
+    "line": "Wizard Cape on Curious: S2 Claw — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Wizard Cape on Dauntless: S1 Flare — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Wizard Cape on Defiance: S3 Dragon Breath — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Wizard Cape on Determination: S2 Unwavering Flame — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Wizard Cape on Diligence: S3 Acid Burn — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "Wizard Cape on Envy: S3 Shadowflame — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Wizard Cape on Estrangement: S2 Ice Breath — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Wizard Cape on Gluttony: S1 Slash — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Wizard Cape on Greed: S2 Festering Flame — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Wizard Cape front-loads one tick of the healing-over-time when it's applied — about a 33% boost to that effect.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Wizard Cape on Malice: S1 Scrape — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Wizard Cape front-loads one tick of the damage-over-time when it's applied — about a 33% boost to that effect.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Wizard Cape on Panic: S2 Fireball — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Wizard Cape on Paranoia: Passive Razor Blade Tip — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "Wizard Cape front-loads one tick of the healing-over-time when it's applied — about a 33% boost to that effect.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Wizard Cape on Persistence: Passive Lifeline — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Wizard Cape on Rapture: S2 Big Tooth — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "Wizard Cape front-loads one tick of the damage-over-time when it's applied — about a 33% boost to that effect.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Wizard Cape front-loads one tick of the damage-over-time when it's applied — about a 33% boost to that effect.",
+    "source": "derived",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Wizard Cape on Salty: Passive — periodic effect triggers immediately when applied.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Wizard Cape front-loads one tick of the healing-over-time when it's applied — about a 33% boost to that effect.",
+    "source": "derived",
+    "confidence": "high"
+   }
+  },
+  "wizard-hat": {
+   "abandonment": {
+    "line": "Wizard Hat increases Abandonment's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "bummer": {
+    "line": "Wizard Hat on Bummer: S3 Lingering Malaise — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "charity": {
+    "line": "Wizard Hat increases Charity's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chastity": {
+    "line": "Wizard Hat increases Chastity's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "cringe": {
+    "line": "Wizard Hat increases Cringe's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "curious": {
+    "line": "Wizard Hat on Curious: S2 Claw — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "dauntless": {
+    "line": "Wizard Hat on Dauntless: S1 Flare — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "defiance": {
+    "line": "Wizard Hat on Defiance: S3 Dragon Breath — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "determination": {
+    "line": "Wizard Hat on Determination: S2 Unwavering Flame — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "devotion": {
+    "line": "Wizard Hat increases Devotion's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "diligence": {
+    "line": "Wizard Hat on Diligence: S3 Acid Burn — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "disdain": {
+    "line": "Wizard Hat increases Disdain's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "envy": {
+    "line": "Wizard Hat on Envy: S3 Shadowflame — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "estrangement": {
+    "line": "Wizard Hat on Estrangement: S2 Ice Breath — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "gluttony": {
+    "line": "Wizard Hat on Gluttony: S1 Slash — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "greed": {
+    "line": "Wizard Hat on Greed: S2 Festering Flame — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "joy": {
+    "line": "Wizard Hat on Joy: S2 Cauterize — periodic healing +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "lonely": {
+    "line": "Wizard Hat increases Lonely's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "malice": {
+    "line": "Wizard Hat on Malice: S1 Scrape — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "merry": {
+    "line": "Wizard Hat increases Merry's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "nostalgia": {
+    "line": "Wizard Hat on Nostalgia: S2 Dissolve — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "panic": {
+    "line": "Wizard Hat on Panic: S2 Fireball — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "paranoia": {
+    "line": "Wizard Hat on Paranoia: Passive Razor Blade Tip — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "patience": {
+    "line": "S2 heal over 5 hits — if counted as periodic healing, +30%.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "persistence": {
+    "line": "Wizard Hat on Persistence: Passive Lifeline — periodic healing +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "petulance": {
+    "line": "Wizard Hat increases Petulance's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "pride": {
+    "line": "Wizard Hat increases Pride's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rapture": {
+    "line": "Wizard Hat on Rapture: S2 Big Tooth — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "rejection": {
+    "line": "Wizard Hat increases Rejection's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sad": {
+    "line": "Wizard Hat on Sad: S3 Isolate — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sadge": {
+    "line": "Wizard Hat on Sadge: S3 Latent Misery — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "salty": {
+    "line": "Wizard Hat on Salty: Passive — periodic damage +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "sonder": {
+    "line": "Wizard Hat on Sonder: S3 Meaning of Life — periodic healing +30%.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "temperance": {
+    "line": "Wizard Hat increases Temperance's healing.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "wonder": {
+    "line": "Wizard Hat increases Wonder's healing.",
+    "source": "text",
+    "confidence": "high"
+   }
+  }
+ },
+ "warnings": {
+  "blue-tie-dungeon": {
+   "merry": "Blue Tie doesn't work with Merry — Merry's basic attack is Rejuvenate, a heal.",
+   "petulance": "Blue Tie doesn't work with Petulance — its basic attack only builds an Immersion stack, no damage to boost.",
+   "devotion": "Blue Tie doesn't work with Devotion — its basic attack is rarely pressed; S2 and S3 are the kit."
+  },
+  "golden-halo": {
+   "wrath": "Golden Halo prevents lethal damage, so Wrath's on-death attack never fires.",
+   "cringe": "Golden Halo prevents lethal damage, so Cringe's on-death heal never fires."
+  },
+  "silk-top-hat": {
+   "kind": "Silk Top Hat does nothing on Kind — Kind's passive already grants Double Action at battle start."
+  },
+  "jellyfish-scarf-dungeon": {
+   "down-bad": "Jellyfish Scarf does nothing on Down Bad — Down Bad's passive already grants the Jellyfish effect."
+  },
+  "parasite-scarf": {
+   "wrath": "Parasite Scarf is wasted on Wrath — its skills are already AoE.",
+   "humble": "Parasite Scarf is wasted on Humble — its skills are already AoE.",
+   "down-bad": "Parasite Scarf is wasted on Down Bad — its skills are already AoE."
+  },
+  "rainbow-party-hat-dungeon": {
+   "merry": "Rainbow Party Hat repeats Merry's healing basic attack and locks out Ding Dong and Cleanse.",
+   "petulance": "Rainbow Party Hat repeats Petulance's basic attack, which only builds an Immersion stack.",
+   "devotion": "Rainbow Party Hat locks out Devotion's S2 and S3, which are its kit."
+  },
+  "lonely-hat": {
+   "rapture": "Lonely Hat does nothing on Rapture — Rapture has no cooldowns."
+  },
+  "envy-scarf": {
+   "merry": "Envious Scarf doesn't work on Merry — her basic attack is Rejuvenate, a heal, so there's no counter."
+  }
+ }
+}

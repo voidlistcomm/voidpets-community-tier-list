@@ -471,7 +471,7 @@ footer a:hover{color:var(--gold)}
 .suggest-box p{font-size:12px;line-height:1.7;color:var(--ink-dim)}
 .team-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
 .team-actions .text-btn{margin:0}
-.gear-pick-row{width:100%;text-align:left}
+.gear-pick-row{width:100%;text-align:left;flex-wrap:wrap}
 .gear-pick-row:disabled{opacity:.5;cursor:not-allowed}
 .gear-pick-row .muted{margin-left:8px;font-size:10px;white-space:nowrap}
 .team-recs{width:100%;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;text-align:left}
@@ -488,6 +488,13 @@ footer a:hover{color:var(--gold)}
 .rec-equip:hover:not(:disabled){background:rgba(255,197,61,.22)}
 .rec-equip:disabled{opacity:.5;cursor:not-allowed}
 .rec-none{font-size:10px;color:var(--ink-dim)}
+/* Matrix synergy + anti-synergy (Dec 27, 2026): a synergy item gets a
+gold badge next to its name; a warned pairing gets a red line under
+the reason, in the gear picker and in the recommendations. */
+.rec-synergy{display:inline-block;background:#ffc53d;color:#1c1300;font-size:8px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:4px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.rec-warning{font-size:10px;line-height:1.5;color:#b3261e}
+.gear-synergy{flex-basis:100%;font-size:10px;line-height:1.5;color:#8a6d2b}
+.gear-warning{flex-basis:100%;font-size:10px;line-height:1.5;color:#b3261e}
 
 /* --- Print the collection sheet as a clean one-or-two-page PDF --- */
 @media print{
@@ -581,8 +588,9 @@ footer a:hover{color:var(--gold)}
   .rec-name small{display:block;margin-top:2px}
   .rec-row .stat-badges{grid-column:1 / -1;grid-row:2;margin-left:0}
   .rec-why{grid-column:1 / -1;grid-row:3}
-  .rec-row .owned-mark{grid-column:2;grid-row:4;justify-self:end;align-self:center}
-  .rec-equip{grid-column:2;grid-row:4;justify-self:end}
+  .rec-warning{grid-column:1 / -1;grid-row:4}
+  .rec-row .owned-mark{grid-column:2;grid-row:5;justify-self:end;align-self:center}
+  .rec-equip{grid-column:2;grid-row:5;justify-self:end}
   .rec-row.rec-none{display:block}
   .toast{left:12px;right:12px;transform:none;text-align:center}
 }
@@ -632,6 +640,8 @@ html.dark-mode .light-btn{background:var(--ink);color:#1c1300;box-shadow:0 3px 0
 html.dark-mode .google-btn{background:var(--ink);border:1px solid var(--ink);color:#1c1300}
 html.dark-mode .entry-chip.owned,html.dark-mode .collection-row.owned,html.dark-mode .collection-card.owned{background:#2b2210}
 html.dark-mode .admin-panel{background:#2a1418}
+html.dark-mode .rec-warning,html.dark-mode .gear-warning{color:#ff9a92}
+html.dark-mode .gear-synergy{color:#ffc53d}
 html.dark-mode .contribute{background:linear-gradient(135deg,#2b1b4d,#1d1233);border:1px solid #4a3480}
 html.dark-mode .modal-nav{background:rgba(31,24,48,.92)}
 html.dark-mode .modal-nav:active{background:#2a2140}

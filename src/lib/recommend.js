@@ -5,6 +5,23 @@
 // passive / skills. Nothing is invented: a recommendation's "why" names
 // the item's real effect and the pet's real skill, passive or role.
 //
+// Matrix synergy (Dec 27, 2026): the caller passes the confirmed
+// interaction line for (item, pet) — from src/data/item-interactions.json
+// (the generated Legendary/Uber matrix: text-pass pairs plus the web
+// layer) or the existing Interactions matcher — as `interactionLine`.
+// The bonus is tiered by how the pair was confirmed, so an explicitly
+// documented pairing beats a class-level inference when the stats are
+// close (Dec 27, 2026: Blue Tie is Rapture's signature item — the 8×
+// Double Down — but Angry Scarf's Attack 19 outscored it at a flat
+// +10, because Angry Scarf also holds a derived pair for "any
+// high-damage fighter"): community +14, text/regex-matcher +12,
+// derived +10. The line becomes the reason either way, so a synergy
+// item beats a stat-equivalent item without one. A warning line (an
+// anti-synergy from the same matrix, e.g. Blue Tie on Merry) costs −6
+// and is carried through as `warning` so the UI can show it; a warning
+// overrides a synergy for the same pair (the two never coexist in the
+// data, but the scoring must not reward a warned pairing).
+//
 // Scoring, per item in the slot's pool:
 //   +10  the item has a real interaction with the pet (the existing
 //        Interactions matching — itemPetInteraction, passed in)
@@ -201,7 +218,8 @@ const passiveFit = (item, pet, sig) => {
   return null
 }
 
-const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equippedCrit = 0) => {
+const SYNERGY_BONUS = { community: 14, text: 12, derived: 10 }
+const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equippedCrit = 0, warning = null, synergySource = null) => {
   const weights = ROLE_STAT_WEIGHTS[pet.role] || ROLE_STAT_WEIGHTS.Fighter
   // Crit counts as a key stat (+3) while the pet has fewer than 2 crit
   // items EQUIPPED — Dec 27, 2026: a Tank's Crit weight is -2, so a
@@ -233,8 +251,11 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equipp
   const roleW = types.filter((t) => (effWeights[t] || 0) > 0).reduce((s, t) => s + effWeights[t], 0)
   const offW = types.filter((t) => (effWeights[t] || 0) < 0).reduce((s, t) => s - effWeights[t], 0)
   const predominantlyOffRole = offW > roleW
-  const defensiveInteraction = interactionLine && /shield|defense|counter damage/i.test(interactionLine)
-  if (predominantlyOffRole && (!interactionLine || defensiveInteraction)) {
+  // A warning overrides a synergy for the same pair (Dec 27, 2026):
+  // a warned item never gets the interaction rescue below, or the +10.
+  const synergyLine = warning ? null : interactionLine
+  const defensiveInteraction = synergyLine && /shield|defense|counter damage/i.test(synergyLine)
+  if (predominantlyOffRole && (!synergyLine || defensiveInteraction)) {
     return { score: 0, why: null, types }
   }
   // Tank-stat veto (Dec 21, 2026): for every role except Tank, an item
@@ -248,7 +269,7 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equipp
   // them. (Pearl Cloche Hat / Bubblegum Scarf keep their rescue for
   // Merry: their interaction lines for her are non-defensive.)
   if (pet.role !== 'Tank' && types.some((t) => t === 'Defense' || t === 'Stamina')
-    && (!interactionLine || defensiveInteraction)) {
+    && (!synergyLine || defensiveInteraction)) {
     return { score: 0, why: null, types }
   }
   // Kit-stat bonus (Dec 19, 2026): an item boosting a stat this pet's
@@ -263,13 +284,18 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equipp
   // than 2 crit items equipped, so crit never stacks in every slot.
   if (types.includes('Crit Chance') && equippedCrit < 2) score += 1
   let why = null
-  if (interactionLine) {
-    score += 10
-    why = interactionLine
+  if (synergyLine) {
+    // Tiered by confirmation source (see the header): a line from the
+    // regex matcher carries no source and counts as text (+12).
+    score += SYNERGY_BONUS[synergySource] || 12
+    why = synergyLine
   } else {
     const fit = passiveFit(item, pet, sig)
     if (fit) { score += fit.bonus; why = fit.why }
   }
+  // Anti-synergy (Dec 27, 2026): a warned pairing costs −6 and is
+  // carried through so the UI can show the warning line.
+  if (warning) score -= 6
   if (!why && types.includes('Crit Chance') && equippedCrit < 2) {
     why = `${item.name} adds the Crit Chance ${pet.name} needs — every pet needs at least 2.`
   }
@@ -288,7 +314,7 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equipp
       why = `${joinList(onRole)} fit${onRole.length === 1 ? 's' : ''} ${pet.name}'s ${pet.role} role.`
     }
   }
-  return { score, why, types }
+  return { score, why, types, synergy: !!synergyLine, warning: warning || null }
 }
 
 const compareKeys = (a, b) => {
@@ -317,7 +343,13 @@ const compareKeys = (a, b) => {
 //     own text (see App.jsx)
 //   opts.tierValue: (entryId) => 6..1 community tier value, for ties
 //   opts.interactionFor: (item, pet, sig) => string | null — the
-//     existing Interactions matcher (itemPetInteraction in App.jsx)
+//     existing Interactions matcher (itemPetInteraction in App.jsx),
+//     or the generated matrix line — see matrixInteractionFor in App.jsx
+//   opts.warningFor: (item, pet) => string | null — the matrix
+//     anti-synergy line for the pair, if any (matrixWarning in App.jsx)
+//   opts.interactionSourceFor: (item, pet) => 'community' | 'text' |
+//     'derived' | null — how the pair was confirmed, for the tiered
+//     synergy bonus (matrixPair in App.jsx); null for a regex line
 // Trinket 1 and Trinket 2 share the Trinket pool; the Trinket 1 pick is
 // excluded from Trinket 2 so the same item is never recommended twice.
 // Trinket fallback (Dec 21, 2026): when no owned trinket clears the
@@ -364,13 +396,15 @@ export const recommendItemsForPet = (pet, items, opts) => {
       let best = null
       candidates.forEach((it) => {
         const interactionLine = opts.interactionFor ? opts.interactionFor(it, pet, sig) : null
-        const { score, why } = scoreItemForPet(it, pet, sig, interactionLine, critPicked, equippedCrit)
+        const warningLine = opts.warningFor ? opts.warningFor(it, pet) : null
+        const synergySource = interactionLine && opts.interactionSourceFor ? opts.interactionSourceFor(it, pet) : null
+        const { score, why, synergy, warning } = scoreItemForPet(it, pet, sig, interactionLine, critPicked, equippedCrit, warningLine, synergySource)
         if (score < minScore || !why) return
         const numbers = parseItemNumbers(it)
         const numTotal = Object.values(numbers).reduce((a, b) => a + b, 0)
         const key = [score, opts.tierValue ? opts.tierValue(it.id) : 3, RARITY_VALUE[it.rarity] || 0, numTotal]
         if (!best || compareKeys(key, best.key) > 0 || (compareKeys(key, best.key) === 0 && it.name.localeCompare(best.item.name) < 0)) {
-          best = { item: it, score, why, key }
+          best = { item: it, score, why, key, synergy, warning }
         }
       })
       return best
@@ -386,14 +420,16 @@ export const recommendItemsForPet = (pet, items, opts) => {
       let best = null
       candidates.forEach((it) => {
         const interactionLine = opts.interactionFor ? opts.interactionFor(it, pet, sig) : null
-        const { score, why } = scoreItemForPet(it, pet, sig, interactionLine, critPicked, equippedCrit)
+        const warningLine = opts.warningFor ? opts.warningFor(it, pet) : null
+        const synergySource = interactionLine && opts.interactionSourceFor ? opts.interactionSourceFor(it, pet) : null
+        const { score, why, synergy, warning } = scoreItemForPet(it, pet, sig, interactionLine, critPicked, equippedCrit, warningLine, synergySource)
         if (score <= 0) return
         const reason = why || `Best owned Trinket for this slot — not a strong fit for a ${pet.role}.`
         const numbers = parseItemNumbers(it)
         const numTotal = Object.values(numbers).reduce((a, b) => a + b, 0)
         const key = [score, opts.tierValue ? opts.tierValue(it.id) : 3, RARITY_VALUE[it.rarity] || 0, numTotal]
         if (!best || compareKeys(key, best.key) > 0 || (compareKeys(key, best.key) === 0 && it.name.localeCompare(best.item.name) < 0)) {
-          best = { item: it, score, why: reason, key }
+          best = { item: it, score, why: reason, key, synergy, warning }
         }
       })
       return best
@@ -437,7 +473,7 @@ export const recommendItemsForPet = (pet, items, opts) => {
     if (!best) return { slot, item: null, why: null, owned: false }
     used.add(best.item.id)
     if (statTypesOf(best.item).includes('Crit Chance')) critPicked += 1
-    const out = { slot, item: best.item, why: best.why, owned: !!(opts.owned && opts.owned.has(best.item.id)), score: best.score }
+    const out = { slot, item: best.item, why: best.why, owned: !!(opts.owned && opts.owned.has(best.item.id)), score: best.score, synergy: !!best.synergy, warning: best.warning || null }
     if (fallback) out.fallback = true
     return out
   })
@@ -455,6 +491,8 @@ export const recommendItemsForPet = (pet, items, opts) => {
 //   gearFor: (slotIdx) => { Head, Neck, 'Trinket 1', 'Trinket 2' }
 //   itemById: id -> item entry
 //   interactionFor: (item, pet, sig) => string | null
+//   warningFor: (item, pet) => string | null — the matrix warning for
+//     the pair, if any; a warned item is never moved to the target
 //   signals: pet id -> petEffectSignals(pet)
 //   donorCritLeft: Map slotIdx -> crit items that donor can still spare
 //     (starts at the donor's equipped crit count; the caller decrements
@@ -464,7 +502,7 @@ export const recommendItemsForPet = (pet, items, opts) => {
 // The destination slot is the same slot type on the target, empty or
 // holding a non-crit item (the displaced item swaps to the donor's
 // freed slot); a slot already holding a crit item is never a destination.
-export const findCritMove = ({ targetIdx, teamPets, targetGear, gearFor, itemById, interactionFor, signals, donorCritLeft, moveClaimed }) => {
+export const findCritMove = ({ targetIdx, teamPets, targetGear, gearFor, itemById, interactionFor, signals, donorCritLeft, moveClaimed, warningFor }) => {
   const target = teamPets[targetIdx]
   if (!target) return null
   const slotRank = (s) => (s.startsWith('Trinket') ? 0 : s === 'Neck' ? 1 : 2)
@@ -488,6 +526,11 @@ export const findCritMove = ({ targetIdx, teamPets, targetGear, gearFor, itemByI
       const it = itemById[id]
       if (!it || !statTypesOf(it).includes('Crit Chance')) return
       if (interactionFor && interactionFor(it, donor, signals[donor.id])) return
+      // Never move an item the matrix warns against for the TARGET pet
+      // (Dec 27, 2026) — a crit item that doesn't work on the target
+      // is no help there. A warning for the DONOR is fine: moving it
+      // away only helps the donor.
+      if (warningFor && warningFor(it, target)) return
       const destSlot = destFor(s)
       if (!destSlot) return
       const rank = slotRank(s)

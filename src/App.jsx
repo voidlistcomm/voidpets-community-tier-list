@@ -8,6 +8,7 @@ import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
 import { getOrCreateSessionId, mergeActivity, aggregateVisits, mergeUserActivity, matchReportsByEmail, compressActivity } from './lib/admin-dashboard'
 import catalogue from './data/catalogue.json'
+import itemInteractions from './data/item-interactions.json'
 
 // Team Builder hidden Dec 21, 2026 at Allen's request until the item
 // recommendations are ironed out — set to true to bring it back. The
@@ -235,7 +236,10 @@ const itemPetInteraction = (item, pet, sig) => {
   if (/all healing deals damage/i.test(it) && sig.heals) return `${name} turns ${pet.name}'s healing into damage on a random enemy.`
   if (/dealing damage increases the healing of your next heal/i.test(it) && sig.heals) return `${name} makes ${pet.name}'s heals stronger after it deals damage, and its attacks stronger after it heals.`
   if (/healing (is )?increased|periodic healing/i.test(it) && sig.heals) return `${name} increases ${pet.name}'s healing.`
-  if (/gain 100% crit chance/i.test(it) && sig.crit) return `${name} gives ${pet.name} guaranteed crits at the start of battle, feeding its crit-based skills.`
+  // NOTE: no "gain 100% crit chance" rule — the old Laser Chicken Hat
+  // text ("Gain 100% crit chance for 3 turns") was corrected Dec 27,
+  // 2026 to "Crit chance over 100% gives you a chance to double
+  // crit", and the matrix owns its pairs now (Diligence, Paranoia).
   if (/critical strikes deal .* more damage/i.test(it) && sig.crit) return `${name} makes ${pet.name}'s critical strikes hit harder.`
   if (/critically strike increase your critical damage/i.test(it) && sig.crit) return `${name} builds ${pet.name}'s critical damage every time it crits.`
   if (/first ability you use each turn is treated as an extra action/i.test(it) && sig.extraAction) return `${name} gives ${pet.name} an extra action on its first ability each turn.`
@@ -249,6 +253,19 @@ const itemPetInteraction = (item, pet, sig) => {
   if (/deal damage when attacked based on defense/i.test(it) && pet.role === 'Tank') return `${name} turns ${pet.name}'s defense into counter damage.`
   return null
 }
+
+// The generated Legendary/Uber interaction matrix (Dec 27, 2026):
+// src/data/item-interactions.json — 809 text-pass pairs (from the
+// site's own matchers) plus 168 web pairs the text pass missed
+// (community/derived), with 15 anti-synergies as warnings. Built by
+// ~/workspace/voidpets-project/build-interactions.mjs from the matrix
+// doc + the web research report.
+const matrixPair = (item, pet) => itemInteractions?.pairs?.[item.id]?.[pet.id] || null
+const matrixInteraction = (item, pet) => matrixPair(item, pet)?.line || null
+const matrixWarning = (item, pet) => itemInteractions?.warnings?.[item.id]?.[pet.id] || null
+// Matrix first (specific, sourced mechanism lines), regex matcher as
+// fallback for pairs the matrix doesn't cover.
+const matrixInteractionFor = (item, pet, sig) => matrixInteraction(item, pet) || itemPetInteraction(item, pet, sig)
 
 // Pet↔pet interaction lines for one ordered pair (a, b): a's kit feeding
 // b's kit, from their actual texts. Returns [] when nothing real links them.
@@ -1868,6 +1885,11 @@ export default function App() {
     // pet are deliberate picks and are never warned about.
     const offRoleByPet = new Map()
     const misleadingWarnings = []
+    // Signature items (Dec 27, 2026): the matrix knows which items
+    // actually work with each pet. One entry per pet that wears none
+    // of its signature items while the user owns one that isn't on
+    // another pet — { pet, item, line }.
+    const signatureMissing = []
     teamPets.forEach((p, slotIdx) => {
       if (!p) return
       const gearItems = TEAM_ITEM_SLOTS.map((s) => team.gear?.[slotIdx]?.[s]).filter(Boolean).map((id) => itemById[id]).filter(Boolean)
@@ -1890,14 +1912,21 @@ export default function App() {
         const types = statTypesOf(it)
         const roleW = types.filter((t) => (effW[t] || 0) > 0).reduce((s, t) => s + effW[t], 0)
         const offW = types.filter((t) => (effW[t] || 0) < 0).reduce((s, t) => s - effW[t], 0)
-        if (offW > roleW && !itemPetInteraction(it, p, sig)) {
+        if (offW > roleW && !matrixInteractionFor(it, p, sig)) {
           const entry = offRoleByPet.get(p.name) || { role: p.role, items: [], stats: new Set() }
           entry.items.push(it.name)
           types.forEach((t) => entry.stats.add(t))
           offRoleByPet.set(p.name, entry)
         }
+        // Matrix anti-synergy for this pair (Dec 27, 2026): the
+        // matrix line is the sharper one, so it replaces the generic
+        // "next basic attack" warning below for the same pair.
+        const mw = matrixWarning(it, p)
+        if (mw && !misleadingWarnings.includes(mw)) misleadingWarnings.push(mw)
         if (/next basic attack to deal .* increased damage/i.test(it.passive || '')) {
-          if (s1Heals) {
+          if (mw) {
+            // Already warned above, sharper — don't double up.
+          } else if (s1Heals) {
             // Allen, Dec 27, 2026: "Just say that blue ties effect
             // doesnt work with merry" — Rejuvenate IS Merry's basic
             // attack, a heal, so the +100% damage boosts nothing at all.
@@ -1908,6 +1937,23 @@ export default function App() {
           }
         }
       })
+      // Signature item check: the pet wears no matrix-interaction
+      // item and the user owns one that isn't on another pet.
+      if (!gearItems.some((it) => matrixInteraction(it, p))) {
+        const equippedTeamIds = new Set()
+        teamPets.forEach((_, i) => { TEAM_ITEM_SLOTS.forEach((s) => { const id = team.gear?.[i]?.[s]; if (id) equippedTeamIds.add(id) }) })
+        const SRC_RANK = { community: 0, text: 1, derived: 2 }
+        const slotFree = (it) => {
+          const slots = it.item_slot === 'Trinket' ? ['Trinket 1', 'Trinket 2'] : [it.item_slot]
+          return slots.some((s) => {
+            const cur = team.gear?.[slotIdx]?.[s]
+            return !cur || !matrixInteraction(itemById[cur], p)
+          })
+        }
+        const cands = entries.filter((e) => e.category === 'item' && owned.has(e.id) && matrixPair(e, p) && !equippedTeamIds.has(e.id))
+        cands.sort((a, b) => (slotFree(b) - slotFree(a)) || (SRC_RANK[matrixPair(a, p).source] - SRC_RANK[matrixPair(b, p).source]) || a.name.localeCompare(b.name))
+        if (cands.length) signatureMissing.push({ pet: p.name, item: cands[0].name, line: matrixInteraction(cands[0], p) })
+      }
       const gearText = gearItems.map((it) => it.passive).filter(Boolean).join(' ')
       const text = [p.passive, ...((p.skills || []).map((s) => `${s.name} ${s.effect || ''}`)), gearText].filter(Boolean).join(' ')
       TEAM_CAPABILITIES.forEach((cap) => { if (cap.label !== 'Healing' && cap.test.test(text)) capPets[cap.label].push(p.name) })
@@ -1956,8 +2002,8 @@ export default function App() {
       if (elements.length === 1 && filled.length > 1) weakSpots.push(`All one element (${elements[0]}) — a bad elemental matchup hits the whole team at once.`)
       if (avg != null && avg <= 3) weakSpots.push('Low average tier — most of this team sits at B tier or below in the community rankings.')
     }
-    return { filled, roles, elements, missingElements: ALL_ELEMENTS.filter((e) => !elements.includes(e)), avg, avgTier, classicMissing, strengths, debuffs, buffs, weakSpots }
-  }, [team, votes, itemById])
+    return { filled, roles, elements, missingElements: ALL_ELEMENTS.filter((e) => !elements.includes(e)), avg, avgTier, classicMissing, strengths, debuffs, buffs, weakSpots, signatureMissing }
+  }, [team, votes, itemById, entries, owned])
 
   // Suggest an add for an empty slot, or a swap for a full team.
   // Adds: fill the missing classic role first, else the strongest pet.
@@ -2071,7 +2117,7 @@ export default function App() {
         rows.forEach((row) => push(`${item.name} on ${pet.name}: ${row.label} — ${row.effect}`))
         return
       }
-      push(itemPetInteraction(item, pet, sigs[pet.id]))
+      push(matrixInteraction(item, pet) || itemPetInteraction(item, pet, sigs[pet.id]))
     })
     // Focus Scarf: when a pet wears it, its table effects go in as
     // lines here, one per skill/passive row (see src/lib/focus-scarf.js).
@@ -2148,7 +2194,9 @@ export default function App() {
         equippedCrit: equippedCritCount(slotIdx),
         signals: sigs[p.id],
         tierValue: (id) => TIER_VALUE[communityTier(id)] || 3,
-        interactionFor: (item, pet, sig) => itemPetInteraction(item, pet, sig),
+        interactionFor: (item, pet, sig) => matrixInteractionFor(item, pet, sig),
+        interactionSourceFor: (item, pet) => matrixPair(item, pet)?.source || null,
+        warningFor: (item, pet) => matrixWarning(item, pet),
       })
       recs.forEach((r) => {
         if (r && r.item) claimed.add(r.item.id)
@@ -2163,7 +2211,8 @@ export default function App() {
         if (effCrit >= 2) break
         const mv = findCritMove({
           targetIdx: slotIdx, teamPets, targetGear: effGear, gearFor,
-          itemById, interactionFor: (item, pet, sig) => itemPetInteraction(item, pet, sig),
+          itemById, interactionFor: (item, pet, sig) => matrixInteractionFor(item, pet, sig),
+          warningFor: (item, pet) => matrixWarning(item, pet),
           signals: sigs, donorCritLeft, moveClaimed,
         })
         if (!mv) break
@@ -2219,15 +2268,26 @@ export default function App() {
     && (pickerRole === 'all' || e.role === pickerRole)
     && (pickerElement === 'all' || e.element === pickerElement)
     && (!pickerOwned || owned.has(e.id)))
+  // The pet the gear picker is open for, and its kit signals —
+  // synergy sorting and per-row synergy/warning lines read these.
+  const gearPickerPet = gearPicker ? teamPets[gearPicker.petSlot] : null
+  const gearPickerSig = gearPickerPet ? petEffectSignals(gearPickerPet) : null
   const gearPickerItems = gearPicker
     ? entries.filter((e) => e.category === 'item' && e.item_slot === slotItemSlot(gearPicker.itemSlot) && e.name.toLowerCase().includes(gearSearch.toLowerCase()))
-        .sort((a, b) => (owned.has(b.id) ? 1 : 0) - (owned.has(a.id) ? 1 : 0) || (TIER_VALUE[communityTier(b.id)] || 3) - (TIER_VALUE[communityTier(a.id)] || 3) || a.name.localeCompare(b.name))
+        .sort((a, b) => (owned.has(b.id) ? 1 : 0) - (owned.has(a.id) ? 1 : 0)
+          || ((gearPickerPet && matrixInteractionFor(b, gearPickerPet, gearPickerSig) ? 1 : 0) - (gearPickerPet && matrixInteractionFor(a, gearPickerPet, gearPickerSig) ? 1 : 0))
+          || (TIER_VALUE[communityTier(b.id)] || 3) - (TIER_VALUE[communityTier(a.id)] || 3) || a.name.localeCompare(b.name))
     : []
   // One row of the item picker: owned first, equipped-elsewhere disabled.
   const gearRow = (e) => {
     const equippedElsewhere = Object.entries(team.gear || {}).some(([idx, g]) =>
       g && TEAM_ITEM_SLOTS.some((s) => (Number(idx) !== gearPicker.petSlot || s !== gearPicker.itemSlot) && g[s] === e.id))
     const equippedHere = gearPicker && gearFor(gearPicker.petSlot)[gearPicker.itemSlot] === e.id
+    // Synergy with this pet (matrix first, regex fallback) and any
+    // anti-synergy warning — so the picker shows which items actually
+    // work with the pet, not just which have the best stats.
+    const gearSyn = gearPickerPet ? matrixInteractionFor(e, gearPickerPet, gearPickerSig) : null
+    const gearWarn = gearPickerPet ? matrixWarning(e, gearPickerPet) : null
     return (
       <button key={e.id} type="button" className="collection-row gear-pick-row" disabled={equippedElsewhere} onClick={() => equipItem(gearPicker.petSlot, gearPicker.itemSlot, e.id)} title={equippedElsewhere ? 'Already equipped on this team' : `Equip ${e.name}`}>
         {e.image_url
@@ -2236,6 +2296,8 @@ export default function App() {
         <span className="collection-name">{e.name}</span>
         {statBadges(e)}
         <small>{e.rarity} · Tier {communityTier(e.id)}{e.passive ? ` · ${e.passive}` : ''}</small>
+        {gearSyn && <span className="gear-synergy">★ {gearSyn}</span>}
+        {gearWarn && <span className="gear-warning">{gearWarn}</span>}
         {equippedHere ? <span className="owned-mark">✓ Equipped</span> : equippedElsewhere ? <span className="muted">On this team</span> : !owned.has(e.id) ? <span className="muted">Not owned</span> : null}
       </button>
     )
@@ -3443,9 +3505,10 @@ export default function App() {
                                   ? <img className={rarClass(it).trim()} src={it.image_url} alt={it.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                                   : <span className="gear-slot-icon">✦</span>}
                                 <span className="rec-main">
-                                  <span className="rec-name"><b>{it.name}</b> <small>{rec.slot} · {it.rarity}</small></span>
+                                  <span className="rec-name"><b>{it.name}</b> <small>{rec.slot} · {it.rarity}</small>{rec.synergy && <span className="rec-synergy">★ Synergy</span>}</span>
                                   {statBadges(it)}
                                   <span className="rec-why">{rec.why}</span>
+                                  {rec.warning && <span className="rec-warning">{rec.warning}</span>}
                                 </span>
                                 {equippedHere
                                   ? <span className="owned-mark">✓ Equipped</span>
@@ -3523,6 +3586,14 @@ export default function App() {
               <ul className="weak-list">
                 {teamAnalysis.weakSpots.map((w, i) => <li key={i}>{w}</li>)}
               </ul>
+              {teamAnalysis.signatureMissing.length > 0 && (
+                <>
+                  <div className="detail-heading">SIGNATURE ITEMS YOU OWN</div>
+                  <ul className="strength-list">
+                    {teamAnalysis.signatureMissing.map((sm) => <li key={sm.pet}><b>{sm.pet}</b> — {sm.line} You own <b>{sm.item}</b>.</li>)}
+                  </ul>
+                </>
+              )}
               {teamSuggestion && (
                 <div className="suggest-box">
                   <div className="detail-heading">{teamSuggestion.action === 'add' ? 'SUGGESTED ADD' : 'SUGGESTED SWAP'}</div>
