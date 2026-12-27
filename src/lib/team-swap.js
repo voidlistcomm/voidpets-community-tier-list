@@ -221,6 +221,23 @@ const CAPABILITY_PHRASE = {
 // Missing-capability priority: survivability first, then team damage.
 const CAPABILITY_PRIORITY = ['Healing', 'Shields', 'Cleansing', 'Hits all enemies', 'Extra actions', 'Ignores enemy defense']
 
+// Dec 27, 2026: a base form is never recommended while its Higher
+// Form is owned — the Higher Form is the better version of the same
+// pet. If both forms are owned, the Higher Form is the one that gets
+// recommended. Owned state itself is untouched: both forms can still
+// be ticked in the collection, and the base form is recommendable
+// again when its Higher Form is not owned.
+//   entryId: the candidate pet's id ('lust', 'lust-higher-form', ...)
+//   ownedIds: a Set of owned entry ids (My Collection)
+//   higherFormSlugs: base slugs that have a Higher Form ('lust', ...)
+// Returns true when entryId is a base form whose Higher Form is owned.
+export function supersededByOwnedHigherForm(entryId, ownedIds, higherFormSlugs) {
+  if (typeof entryId !== 'string' || !ownedIds || !Array.isArray(higherFormSlugs)) return false
+  if (entryId.endsWith('-higher-form')) return false
+  if (!higherFormSlugs.includes(entryId)) return false
+  return ownedIds.has(`${entryId}-higher-form`)
+}
+
 // Suggest a swap for a full 4-pet team, based on how the pets function
 // together — or null when the team is functionally solid.
 //   teamPets: the filled team (pet entries, Higher Form ids included)

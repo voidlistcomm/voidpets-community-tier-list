@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import html2canvas from 'html2canvas'
 import { supabase } from './lib/supabase'
 import { recommendItemsForPet, statTypesOf, findCritMove, ROLE_STAT_WEIGHTS } from './lib/recommend'
-import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, sharedWeakness, suggestTeamSwap } from './lib/team-swap'
+import { TEAM_CAPABILITIES, parseTeamEffects, petEffectSignals, sharedWeakness, suggestTeamSwap, supersededByOwnedHigherForm } from './lib/team-swap'
 import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
@@ -2017,7 +2017,10 @@ export default function App() {
     const roles = { Tank: 0, Fighter: 0, Healer: 0, Support: 0 }
     filled.forEach((p) => { if (roles[p.role] != null) roles[p.role] += 1 })
     const onTeam = new Set(team.pets.filter(Boolean))
-    const candidates = collectionEntries.filter((e) => e.category === 'pet' && !onTeam.has(e.id))
+    // Dec 27, 2026: when a Higher Form is owned, its base form is
+    // never recommended — the Higher Form is the better version of
+    // the same pet. (Owned state itself is untouched.)
+    const candidates = collectionEntries.filter((e) => e.category === 'pet' && !onTeam.has(e.id) && !supersededByOwnedHigherForm(e.id, owned, HIGHER_FORM_SLUGS))
     const ownedCandidates = candidates.filter((e) => owned.has(e.id))
     const pool = ownedCandidates.length ? ownedCandidates : candidates
     const bestForRole = (roleList) => pool.filter((e) => roleList.includes(e.role)).sort(sortByTier)[0] || null
@@ -2059,7 +2062,9 @@ export default function App() {
   // Support, each the highest community tier owned in that role. Pets
   // only — item equipping stays manual.
   const buildBestTeamFromCollection = () => {
-    const ownedPets = collectionEntries.filter((e) => e.category === 'pet' && owned.has(e.id))
+    // A base form whose Higher Form is owned never gets picked — the
+    // Higher Form is the one that gets recommended instead.
+    const ownedPets = collectionEntries.filter((e) => e.category === 'pet' && owned.has(e.id) && !supersededByOwnedHigherForm(e.id, owned, HIGHER_FORM_SLUGS))
     if (!ownedPets.length) { setToast('Add pets to your collection in the Account tab first — then this builds your best team from what you own.'); return }
     const picked = []
     const take = (roleList) => {
