@@ -3455,7 +3455,7 @@
     "passive": null,
     "skills": [],
     "item_slot": "Trinket",
-    "stat_effects": "Crit Chance",
+    "stat_effects": "Attack, Crit Chance",
     "image_url": "/items/stress-ball.png",
     "summary": "Drops from: Vulko, Voidweaver.",
     "has_higher_form": false
