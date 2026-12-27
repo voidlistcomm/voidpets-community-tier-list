@@ -4587,7 +4587,7 @@
   "defense": null,
   "speed": null,
   "crit": null,
-  "passive": "Gain 100% crit chance for 3 turns at the start of battle.",
+  "passive": "Crit chance over 100% gives you a chance to double crit.",
   "skills": [],
   "item_slot": "Head",
   "stat_effects": "Attack 40",
