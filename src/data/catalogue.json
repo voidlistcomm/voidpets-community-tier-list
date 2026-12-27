@@ -4754,7 +4754,7 @@
     "item_slot": "Head",
     "stat_effects": "Speed 4, Crit Chance 3%",
     "image_url": "/items/legionnaire-hat.png",
-    "summary": "Drops from: 1 boss (unknown which).",
+    "summary": "Drops from: Krov.",
     "has_higher_form": false,
     "base_tier": "B"
   },
