@@ -349,11 +349,11 @@ footer a:hover{color:var(--gold)}
 .chip-image.pet.el-wood,.entry-image.pet.el-wood,.collection-card img.pet.el-wood,.chip-symbol.pet.el-wood,.team-pet-img.el-wood{background:#c4e9b8}
 .chip-image.pet.el-earth,.entry-image.pet.el-earth,.collection-card img.pet.el-earth,.chip-symbol.pet.el-earth,.team-pet-img.el-earth{background:#e0c48d}
 .chip-image.pet.el-metal,.entry-image.pet.el-metal,.collection-card img.pet.el-metal,.chip-symbol.pet.el-metal,.team-pet-img.el-metal{background:#d5dbe5}
-/* Item backdrops tinted by rarity */
-.chip-image.rar-rare,.entry-image.rar-rare,.collection-card img.rar-rare,.chip-symbol.rar-rare,.gear-chip img.rar-rare,.gear-pick-row img.rar-rare{background:#bfe3ff}
-.chip-image.rar-epic,.entry-image.rar-epic,.collection-card img.rar-epic,.chip-symbol.rar-epic,.gear-chip img.rar-epic,.gear-pick-row img.rar-epic{background:#d9b8ff}
+/* Item backdrops tinted by rarity — colours sampled from the game's own item screens (Allen's screenshots Dec 27: Rare header #70c7da / tile #9adee3, Epic header #e986fa / tile #f7c6fe; Legendary gold and Uber red per the game's rarity key) */
+.chip-image.rar-rare,.entry-image.rar-rare,.collection-card img.rar-rare,.chip-symbol.rar-rare,.gear-chip img.rar-rare,.gear-pick-row img.rar-rare{background:#9adee3}
+.chip-image.rar-epic,.entry-image.rar-epic,.collection-card img.rar-epic,.chip-symbol.rar-epic,.gear-chip img.rar-epic,.gear-pick-row img.rar-epic{background:#f7c6fe}
 .chip-image.rar-legendary,.entry-image.rar-legendary,.collection-card img.rar-legendary,.chip-symbol.rar-legendary,.gear-chip img.rar-legendary,.gear-pick-row img.rar-legendary{background:#ffe08a}
-.chip-image.rar-uber,.entry-image.rar-uber,.collection-card img.rar-uber,.chip-symbol.rar-uber,.gear-chip img.rar-uber,.gear-pick-row img.rar-uber{background:#ff9db1}
+.chip-image.rar-uber,.entry-image.rar-uber,.collection-card img.rar-uber,.chip-symbol.rar-uber,.gear-chip img.rar-uber,.gear-pick-row img.rar-uber{background:#ffb3b3}
 /* Board chips are image-only (pets and items alike) at the same size */
 .tier-content .chip-image{width:63px;height:63px}
 .tier-content .chip-symbol{width:63px;height:63px;display:grid;place-items:center;font-size:29px}
