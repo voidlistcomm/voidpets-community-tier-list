@@ -607,3 +607,41 @@ footer a:hover{color:var(--gold)}
 .sub1k-banner{background:transparent;border:2px solid var(--gold);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;margin:0 0 16px}
 .list-comment-form{margin-top:12px}
 .list-comment-form textarea{width:100%;min-height:64px}
+
+/* --- Dark mode: the old dungeon theme (Dec 23, 2026), toggled from
+   Settings → Appearance. Purple and black with white lettering.
+   Restores the pre–Candy Pop variables verbatim, plus dark versions
+   of the pink hardcoded colours and the element/rarity backdrops. */
+:root.dark-mode{
+  color-scheme:dark;
+  --bg:#120e1a; --bg-2:#1a1424; --panel:#1f1830; --raised:#2a2140;
+  --ink:#f4efe3; --ink-dim:#b6abc9; --ink-faint:#83779e;
+  --line:#3a2f52; --line-soft:#2c2340;
+  --gold:#ffc53d; --gold-deep:#a67c00; --violet:#9b6bff;
+  --green:#4ade80; --red:#ff5a4e; --amber:#f0a832;
+}
+html.dark-mode body{
+  background:
+    radial-gradient(900px 340px at 50% -90px, rgba(155,107,255,.24), transparent 70%),
+    radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.4px) 0 0/26px 26px,
+    var(--bg);
+}
+html.dark-mode .topbar{background:rgba(18,14,26,.92)}
+html.dark-mode .account-btn,html.dark-mode .primary-btn,html.dark-mode .section-switch button.active,html.dark-mode .collection-btn,html.dark-mode .collection-group-toggle{background:linear-gradient(180deg,var(--gold) 0%,#e8a91c 60%,#c98f12 100%)}
+html.dark-mode .light-btn{background:var(--ink);color:#1c1300;box-shadow:0 3px 0 #8a8266}
+html.dark-mode .google-btn{background:var(--ink);border:1px solid var(--ink);color:#1c1300}
+html.dark-mode .entry-chip.owned,html.dark-mode .collection-row.owned,html.dark-mode .collection-card.owned{background:#2b2210}
+html.dark-mode .contribute{background:linear-gradient(135deg,#2b1b4d,#1d1233);border:1px solid #4a3480}
+html.dark-mode .modal-nav{background:rgba(31,24,48,.92)}
+html.dark-mode .modal-nav:active{background:#2a2140}
+html.dark-mode .role-count.has{color:var(--ink)}
+/* Element + rarity backdrops, deepened so the colour coding survives on black */
+html.dark-mode .chip-image.pet.el-fire,html.dark-mode .entry-image.pet.el-fire,html.dark-mode .collection-card img.pet.el-fire,html.dark-mode .chip-symbol.pet.el-fire,html.dark-mode .team-pet-img.el-fire{background:#7c3f31}
+html.dark-mode .chip-image.pet.el-water,html.dark-mode .entry-image.pet.el-water,html.dark-mode .collection-card img.pet.el-water,html.dark-mode .chip-symbol.pet.el-water,html.dark-mode .team-pet-img.el-water{background:#274b6d}
+html.dark-mode .chip-image.pet.el-wood,html.dark-mode .entry-image.pet.el-wood,html.dark-mode .collection-card img.pet.el-wood,html.dark-mode .chip-symbol.pet.el-wood,html.dark-mode .team-pet-img.el-wood{background:#33582f}
+html.dark-mode .chip-image.pet.el-earth,html.dark-mode .entry-image.pet.el-earth,html.dark-mode .collection-card img.pet.el-earth,html.dark-mode .chip-symbol.pet.el-earth,html.dark-mode .team-pet-img.el-earth{background:#6b5a33}
+html.dark-mode .chip-image.pet.el-metal,html.dark-mode .entry-image.pet.el-metal,html.dark-mode .collection-card img.pet.el-metal,html.dark-mode .chip-symbol.pet.el-metal,html.dark-mode .team-pet-img.el-metal{background:#454e5e}
+html.dark-mode .chip-image.rar-rare,html.dark-mode .entry-image.rar-rare,html.dark-mode .collection-card img.rar-rare,html.dark-mode .chip-symbol.rar-rare,html.dark-mode .gear-chip img.rar-rare,html.dark-mode .gear-pick-row img.rar-rare{background:#155263}
+html.dark-mode .chip-image.rar-epic,html.dark-mode .entry-image.rar-epic,html.dark-mode .collection-card img.rar-epic,html.dark-mode .chip-symbol.rar-epic,html.dark-mode .gear-chip img.rar-epic,html.dark-mode .gear-pick-row img.rar-epic{background:#6b3a7d}
+html.dark-mode .chip-image.rar-legendary,html.dark-mode .entry-image.rar-legendary,html.dark-mode .collection-card img.rar-legendary,html.dark-mode .chip-symbol.rar-legendary,html.dark-mode .gear-chip img.rar-legendary,html.dark-mode .gear-pick-row img.rar-legendary{background:#7a6420}
+html.dark-mode .chip-image.rar-uber,html.dark-mode .entry-image.rar-uber,html.dark-mode .collection-card img.rar-uber,html.dark-mode .chip-symbol.rar-uber,html.dark-mode .gear-chip img.rar-uber,html.dark-mode .gear-pick-row img.rar-uber{background:#7c3232}

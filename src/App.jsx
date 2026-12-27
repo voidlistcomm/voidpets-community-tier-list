@@ -382,6 +382,11 @@ export default function App() {
   // (legendary + Uber only). Remembered between visits.
   const [sheetHideEpicRareGear, setSheetHideEpicRareGear] = useState(() => { try { return window.localStorage.getItem('voidpets-sheet-hide-epic-rare-gear') === '1' } catch { return false } })
   const toggleSheetHideEpicRareGear = () => setSheetHideEpicRareGear((v) => { const next = !v; try { window.localStorage.setItem('voidpets-sheet-hide-epic-rare-gear', next ? '1' : '0') } catch {}; return next })
+  // Dark mode: the old dark dungeon theme (Dec 23, 2026) — purple and
+  // black with white lettering. Remembered between visits, per device.
+  const [darkMode, setDarkMode] = useState(() => { try { return window.localStorage.getItem('voidpets-dark-mode') === '1' } catch { return false } })
+  const toggleDarkMode = () => setDarkMode((v) => { const next = !v; try { window.localStorage.setItem('voidpets-dark-mode', next ? '1' : '0') } catch {}; return next })
+  useEffect(() => { document.documentElement.classList.toggle('dark-mode', darkMode) }, [darkMode])
   const [sheetMaking, setSheetMaking] = useState(false)
   const captureSheetImage = async () => {
     setSheetMaking(true)
@@ -3038,6 +3043,12 @@ export default function App() {
                       <button type="button" className="text-btn inline" onClick={removeAvatar} disabled={avatarSaving}>Remove photo</button>
                     )}
                   </div>
+                  <label className="floor-control username-control" title="The old dark dungeon theme — purple and black with white lettering.">
+                    <span>Dark mode</span>
+                    <button type="button" className="floor-save" onClick={toggleDarkMode} aria-pressed={darkMode}>
+                      {darkMode ? 'On' : 'Off'}
+                    </button>
+                  </label>
                   {avatarPreview && <p className="muted">Preview — tap “Save photo” to use it.</p>}
                 </div>
               )}
