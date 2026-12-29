@@ -41,7 +41,12 @@
 export const TEAM_CAPABILITIES = [
   { label: 'Healing', test: /\bheals?\b(?!\s+received)|\bhealing\b(?!\s+received)/i },
   { label: 'Shields', test: /shield/i },
-  { label: 'Cleansing', test: /cleanse|remov\w*\s+(a\s+)?debuff/i },
+  // Cleansing (tightened Dec 28, 2026 — same fix as the recommend.js
+  // cleanse rule): only an ALLY cleanse counts. Apathy's Sweep
+  // ("Remove a debuff at the start of each turn") and Determination's
+  // "Remove all debuffs from self" are self-only and do not make the
+  // team able to cleanse anyone else.
+  { label: 'Cleansing', test: /cleanse|remove all debuffs from (all )?allies|remove all debuffs from an ally/i },
   { label: 'Hits all enemies', test: /all enemies/i },
   { label: 'Extra actions', test: /extra action/i },
   { label: 'Ignores enemy defense', test: /ignor\w*\s+(\d+%\s+of\s+)?(their\s+)?defense|bypass/i },

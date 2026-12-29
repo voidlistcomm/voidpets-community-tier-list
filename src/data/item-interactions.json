@@ -10,7 +10,7 @@
   "webPairs": 196,
   "webNew": 176,
   "warnings": 17,
-  "totalPairs": 889
+  "totalPairs": 883
  },
  "pairs": {
   "adventure-buddy-hat": {
@@ -1208,7 +1208,7 @@
   },
   "focus-scarf": {
    "bummer": {
-    "line": "Focus Scarf on Bummer: S3 Lingering Malaise — Spread is still AOE.",
+    "line": "Focus Scarf on Bummer: S3 Lingering Malaise — already single-target; the scarf only makes the death spread hit one enemy, 50% harder.",
     "source": "text",
     "confidence": "high"
    },
@@ -1218,7 +1218,7 @@
     "confidence": "high"
    },
    "chastity": {
-    "line": "Focus Scarf on Chastity: S3 Crimson Tithe — Apply to all enemies. Heal one random ally.",
+    "line": "Focus Scarf on Chastity: S3 Crimson Tithe — hits one enemy, 50% stronger, and with only one enemy affected it applies twice.",
     "source": "text",
     "confidence": "high"
    },
@@ -1228,22 +1228,22 @@
     "confidence": "high"
    },
    "dauntless": {
-    "line": "Focus Scarf on Dauntless: S3 Mass Ignition — Buff AoE/Damage and burn single target.",
+    "line": "Focus Scarf on Dauntless: S3 Mass Ignition — buffs one ally and burns one enemy, both 50% stronger.",
     "source": "text",
     "confidence": "high"
    },
    "defiance": {
-    "line": "Focus Scarf on Defiance: S3 Dragon Breath — Damage single target/Statuses AoE.",
+    "line": "Focus Scarf on Defiance: S3 Dragon Breath — hits one enemy, 50% stronger; burn and attack-down land on the same target.",
     "source": "text",
     "confidence": "high"
    },
    "denial": {
-    "line": "Focus Scarf on Denial: S3 Quicksand — Damage single target/Statuses AoE.",
+    "line": "Focus Scarf on Denial: S3 Quicksand — hits one enemy, 50% stronger; speed-down and debuff extension land on the same target.",
     "source": "text",
     "confidence": "high"
    },
    "disdain": {
-    "line": "Focus Scarf on Disdain: S3 Toxify — Damage single target/Statuses AoE.",
+    "line": "Focus Scarf on Disdain: S3 Toxify — hits one enemy, 50% stronger; the healing cut lands on the same target.",
     "source": "text",
     "confidence": "high"
    },
@@ -1253,12 +1253,12 @@
     "confidence": "high"
    },
    "gluttony": {
-    "line": "Focus Scarf on Gluttony: S2 Ravage — Damage single target/Brittle AoE.",
+    "line": "Focus Scarf on Gluttony: S2 Ravage — hits one enemy, 50% stronger; damage scales off that enemy’s bleed.",
     "source": "text",
     "confidence": "high"
    },
    "greed": {
-    "line": "Focus Scarf on Greed: S3 Firestorm — Damage and burn single target/Def down AoE.",
+    "line": "Focus Scarf on Greed: S3 Firestorm — hits one enemy, 50% stronger; burn and defense-down land on the same target.",
     "source": "text",
     "confidence": "high"
    },
@@ -1268,7 +1268,7 @@
     "confidence": "high"
    },
    "humble": {
-    "line": "Focus Scarf on Humble: S1 Ripple — Damage single target/Passive picks at random.",
+    "line": "Focus Scarf on Humble: S1 Ripple — hits one enemy, 50% stronger.",
     "source": "text",
     "confidence": "high"
    },
@@ -1288,12 +1288,12 @@
     "confidence": "high"
    },
    "malice": {
-    "line": "Focus Scarf on Malice: S3A Tear Asunder — Debuff all, dmg single target.",
+    "line": "Focus Scarf on Malice: S4 Tear Asunder — hits one enemy, 50% stronger; defense-down lands on the same target.",
     "source": "text",
     "confidence": "high"
    },
    "nostalgia": {
-    "line": "Focus Scarf on Nostalgia: S3 Warm Dream — Single target shield/AoE defense buff.",
+    "line": "Focus Scarf on Nostalgia: S3 Warm Dream — shields and buffs one ally, 50% stronger.",
     "source": "text",
     "confidence": "high"
    },
@@ -1303,12 +1303,12 @@
     "confidence": "high"
    },
    "persistence": {
-    "line": "Focus Scarf on Persistence: S3 Whirlpool — Damage single target, heal only top ally.",
+    "line": "Focus Scarf on Persistence: S3 Whirlpool — hits one enemy and heals one ally, both 50% stronger.",
     "source": "text",
     "confidence": "high"
    },
    "pride": {
-    "line": "Focus Scarf on Pride: S3 Steel Fury — single target damage and heal, AoE attack boost….",
+    "line": "Focus Scarf on Pride: S3 Steel Fury — boosts one ally and hits one enemy, both 50% stronger.",
     "source": "text",
     "confidence": "high"
    },
@@ -1328,22 +1328,22 @@
     "confidence": "high"
    },
    "sanctimony": {
-    "line": "Focus Scarf on Sanctimony: S3 Fracture — single target damage, AoE defense reduction.",
+    "line": "Focus Scarf on Sanctimony: S3 Fracture — hits one enemy, 50% stronger; defense-down lands on the same target.",
     "source": "text",
     "confidence": "high"
    },
    "sloth": {
-    "line": "Focus Scarf on Sloth: S3 Shockwave — single target damage, AoE stun.",
+    "line": "Focus Scarf on Sloth: S3 Shockwave — hits and stuns one enemy, 50% stronger.",
     "source": "text",
     "confidence": "high"
    },
    "sonder": {
-    "line": "Focus Scarf on Sonder: S3 Meaning of Life — single target buff.",
+    "line": "Focus Scarf on Sonder: S3 Meaning of Life — heals one ally over 3 turns, 50% stronger.",
     "source": "text",
     "confidence": "high"
    },
    "temperance": {
-    "line": "Focus Scarf on Temperance: S3 Tidal Reclamation — single target damage.",
+    "line": "Focus Scarf on Temperance: S3 Tidal Reclamation — hits one enemy harder, but the heal drops to 15% HP; fewer targets, less healing.",
     "source": "text",
     "confidence": "high"
    },
@@ -1816,7 +1816,7 @@
     "confidence": "high"
    },
    "desperate": {
-    "line": "Rip to Shreds damage ∝ target max HP.",
+    "line": "Chomp damage ∝ target max HP.",
     "source": "derived",
     "confidence": "high"
    },
@@ -2426,38 +2426,7 @@
     "confidence": "high"
    }
   },
-  "karen-hair": {
-   "defiance": {
-    "line": "Non-tanks become valid targets and valid Buster Scarf targets; Defiance's bruiser kit is built for it.",
-    "source": "community",
-    "confidence": "high"
-   },
-   "denial": {
-    "line": "Non-tanks become valid targets and valid Buster Scarf targets.",
-    "source": "community",
-    "confidence": "high"
-   },
-   "kind": {
-    "line": "Non-tanks become valid targets and valid Buster Scarf targets.",
-    "source": "community",
-    "confidence": "high"
-   },
-   "mischief": {
-    "line": "Non-tanks become valid targets and valid Buster Scarf targets.",
-    "source": "community",
-    "confidence": "high"
-   },
-   "pride": {
-    "line": "57 defence, heals team on damage.",
-    "source": "community",
-    "confidence": "high"
-   },
-   "sanctimony": {
-    "line": "57 defence, heals team on damage.",
-    "source": "community",
-    "confidence": "high"
-   }
-  },
+  "karen-hair": {},
   "laser-chicken-hat": {
    "diligence": {
     "line": "Crit chance over 100% gives you a chance to double crit — Diligence's multi-hit kit rolls the double-crit chance most often.",
