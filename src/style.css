@@ -354,6 +354,11 @@ footer a:hover{color:var(--gold)}
 .chip-image.rar-epic,.entry-image.rar-epic,.collection-card img.rar-epic,.chip-symbol.rar-epic,.gear-chip img.rar-epic,.gear-pick-row img.rar-epic{background:#f7c6fe}
 .chip-image.rar-legendary,.entry-image.rar-legendary,.collection-card img.rar-legendary,.chip-symbol.rar-legendary,.gear-chip img.rar-legendary,.gear-pick-row img.rar-legendary{background:#ffe08a}
 .chip-image.rar-uber,.entry-image.rar-uber,.collection-card img.rar-uber,.chip-symbol.rar-uber,.gear-chip img.rar-uber,.gear-pick-row img.rar-uber{background:#ffb3b3}
+/* Gear picker rows carry the item's rarity colour as their background (Allen, Dec 28) */
+.gear-pick-row.rar-rare{background:#9adee3}
+.gear-pick-row.rar-epic{background:#f7c6fe}
+.gear-pick-row.rar-legendary{background:#ffe08a}
+.gear-pick-row.rar-uber{background:#ffb3b3}
 /* Board chips are image-only (pets and items alike) at the same size */
 .tier-content .chip-image{width:63px;height:63px}
 .tier-content .chip-symbol{width:63px;height:63px;display:grid;place-items:center;font-size:29px}
@@ -663,3 +668,7 @@ html.dark-mode .chip-image.rar-rare,html.dark-mode .entry-image.rar-rare,html.da
 html.dark-mode .chip-image.rar-epic,html.dark-mode .entry-image.rar-epic,html.dark-mode .collection-card img.rar-epic,html.dark-mode .chip-symbol.rar-epic,html.dark-mode .gear-chip img.rar-epic,html.dark-mode .gear-pick-row img.rar-epic{background:#6b3a7d}
 html.dark-mode .chip-image.rar-legendary,html.dark-mode .entry-image.rar-legendary,html.dark-mode .collection-card img.rar-legendary,html.dark-mode .chip-symbol.rar-legendary,html.dark-mode .gear-chip img.rar-legendary,html.dark-mode .gear-pick-row img.rar-legendary{background:#7a6420}
 html.dark-mode .chip-image.rar-uber,html.dark-mode .entry-image.rar-uber,html.dark-mode .collection-card img.rar-uber,html.dark-mode .chip-symbol.rar-uber,html.dark-mode .gear-chip img.rar-uber,html.dark-mode .gear-pick-row img.rar-uber{background:#7c3232}
+html.dark-mode .gear-pick-row.rar-rare{background:#155263}
+html.dark-mode .gear-pick-row.rar-epic{background:#6b3a7d}
+html.dark-mode .gear-pick-row.rar-legendary{background:#7a6420}
+html.dark-mode .gear-pick-row.rar-uber{background:#7c3232}

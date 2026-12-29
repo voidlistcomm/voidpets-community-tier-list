@@ -75,4 +75,4 @@ Disallow: /
 # when the site is shared on Facebook/Discord. Meta's AI training
 # crawler (Meta-ExternalAgent, above) is blocked instead.
 
-Sitemap: https://voidpets-community-tier-list-woad.vercel.app/sitemap.xml
+Sitemap: https://www.voidpetstierlist.com/sitemap.xml

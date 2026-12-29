@@ -414,7 +414,7 @@ const scoreItemForPet = (item, pet, sig, interactionLine, critPicked = 0, equipp
   // carried through so the UI can show the warning line.
   if (warning) score -= 6
   if (!why && types.includes('Crit Chance') && equippedCrit < 2) {
-    why = `${item.name} adds the Crit Chance ${pet.name} needs — every pet needs at least 2.`
+    why = `${item.name} adds the Crit Chance ${pet.name} needs — every pet should have at least 2 crit items.`
   }
   if (!why) {
     // Only on-role stats ever justify a recommendation — never credit

@@ -2342,10 +2342,10 @@ export default function App() {
     const gearSyn = gearPickerPet ? matrixInteractionFor(e, gearPickerPet, gearPickerSig) : null
     const gearWarn = gearPickerPet ? matrixWarning(e, gearPickerPet) : null
     return (
-      <button key={e.id} type="button" className="collection-row gear-pick-row" disabled={equippedElsewhere} onClick={() => equipItem(gearPicker.petSlot, gearPicker.itemSlot, e.id)} title={equippedElsewhere ? 'Already equipped on this team' : `Equip ${e.name}`}>
+      <button key={e.id} type="button" className={`collection-row gear-pick-row${rarClass(e)}`} disabled={equippedElsewhere} onClick={() => equipItem(gearPicker.petSlot, gearPicker.itemSlot, e.id)} title={equippedElsewhere ? 'Already equipped on this team' : `Equip ${e.name}`}>
         {e.image_url
-          ? <img src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
-          : <span className="chip-symbol">✧</span>}
+          ? <img className={rarClass(e).trim()} src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+          : <span className={`chip-symbol${rarClass(e)}`}>✧</span>}
         <span className="collection-name">{e.name}</span>
         {statBadges(e)}
         <small>{e.rarity} · Tier {communityTier(e.id)}{e.passive ? ` · ${e.passive}` : ''}</small>

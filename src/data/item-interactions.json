@@ -10,7 +10,7 @@
   "webPairs": 196,
   "webNew": 176,
   "warnings": 17,
-  "totalPairs": 898
+  "totalPairs": 890
  },
  "pairs": {
   "adventure-buddy-hat": {
@@ -226,11 +226,6 @@
     "line": "Healing grows each turn — more turns = more healing.",
     "source": "derived",
     "confidence": "high"
-   },
-   "sonder": {
-    "line": "Anger equipped with rainbow party hat and anxiety scarf serves as a reliable core damage dealer against metal bosses.",
-    "source": "community",
-    "confidence": "high"
    }
   },
   "balance-scarf": {
@@ -272,12 +267,12 @@
     "confidence": "high"
    },
    "lust": {
-    "line": "HF passive auto-casts S1 when enemy drops below 10% HP.",
+    "line": "Black Cat Scarf's +60% damage to enemies below 35% HP helps Lust land killing blows and take another turn after a kill.",
     "source": "derived",
     "confidence": "high"
    },
    "malice": {
-    "line": "HF passive auto-casts S1 when enemy drops below 10% HP.",
+    "line": "Black Cat Scarf adds 60% damage to enemies below 35% HP, stacking with Decimate's bonus against enemies below half HP.",
     "source": "derived",
     "confidence": "high"
    },
@@ -479,13 +474,8 @@
    }
   },
   "cake-hat": {
-   "denial": {
-    "line": "Cake Hat on Merry saves her from Spite's turn-1 assassination).",
-    "source": "community",
-    "confidence": "high"
-   },
    "merry": {
-    "line": "Cake Hat specifically answers Spite's turn-1 assassination of Merry.",
+    "line": "Cake Hat ignores the first attack of the battle, keeping Merry alive to Cleanse.",
     "source": "community",
     "confidence": "high"
    }
@@ -619,12 +609,12 @@
   },
   "checkered-scarf-dungeon": {
    "conviction": {
-    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "line": "A tank's huge stamina and defense convert into attacker-level attack.",
     "source": "community",
     "confidence": "high"
    },
    "devotion": {
-    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "line": "A tank's huge stamina and defense convert into attacker-level attack.",
     "source": "community",
     "confidence": "high"
    },
@@ -634,7 +624,7 @@
     "confidence": "high"
    },
    "rejection": {
-    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "line": "A tank's huge stamina and defense convert into attacker-level attack.",
     "source": "community",
     "confidence": "high"
    },
@@ -649,7 +639,7 @@
     "confidence": "high"
    },
    "temperance": {
-    "line": "Tanks' huge HP+DEF convert into attacker-level attack; Resistance's skills still scale off defence, so it double-dips.",
+    "line": "A tank's huge stamina and defense convert into attacker-level attack.",
     "source": "community",
     "confidence": "high"
    }
@@ -910,7 +900,7 @@
     "confidence": "high"
    },
    "merry": {
-    "line": "On floors where she must Cleanse Discord notes Doge on Merry vs Sloth floor 2510.",
+    "line": "Doge Scarf's debuff immunity keeps Merry free to Cleanse.",
     "source": "community",
     "confidence": "high"
    },
@@ -2032,8 +2022,8 @@
     "confidence": "high"
    },
    "apathy": {
-    "line": "Apathy S3 becomes an AoE stun; Wonder's Big Dream becomes instant AoE on <40% HP targets; Cringe's Watermelon Seeds hits the whole team 4×.",
-    "source": "community",
+    "line": "Jellyfish Scarf on Apathy: S1 Hoof Strike — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
     "confidence": "high"
    },
    "bummer": {
@@ -2057,8 +2047,8 @@
     "confidence": "high"
    },
    "cringe": {
-    "line": "Apathy S3 becomes an AoE stun; Wonder's Big Dream becomes instant AoE on <40% HP targets; Cringe's Watermelon Seeds hits the whole team 4×.",
-    "source": "community",
+    "line": "Jellyfish Scarf on Cringe: S1 Tendril Slap — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
     "confidence": "high"
    },
    "curious": {
@@ -2292,8 +2282,8 @@
     "confidence": "high"
    },
    "wonder": {
-    "line": "Apathy S3 becomes an AoE stun; Wonder's Big Dream becomes instant AoE on <40% HP targets; Cringe's Watermelon Seeds hits the whole team 4×.",
-    "source": "community",
+    "line": "Jellyfish Scarf on Wonder: S1 Sylvan Pulse — first single-target skill — becomes multi-target (once per battle).",
+    "source": "text",
     "confidence": "high"
    }
   },
@@ -2443,17 +2433,17 @@
     "confidence": "high"
    },
    "denial": {
-    "line": "Non-tanks become valid targets and valid Buster Scarf targets; Defiance's bruiser kit is built for it.",
+    "line": "Non-tanks become valid targets and valid Buster Scarf targets.",
     "source": "community",
     "confidence": "high"
    },
    "kind": {
-    "line": "Non-tanks become valid targets and valid Buster Scarf targets; Defiance's bruiser kit is built for it.",
+    "line": "Non-tanks become valid targets and valid Buster Scarf targets.",
     "source": "community",
     "confidence": "high"
    },
    "mischief": {
-    "line": "Non-tanks become valid targets and valid Buster Scarf targets; Defiance's bruiser kit is built for it.",
+    "line": "Non-tanks become valid targets and valid Buster Scarf targets.",
     "source": "community",
     "confidence": "high"
    },
@@ -2871,12 +2861,12 @@
   },
   "lonely-hat": {
    "down-bad": {
-    "line": "HFDB can S3-buff + S2 every turn; Merry Ding Dongs every 2 turns instead of 3.",
+    "line": "Cooldowns drop by 1, so Growth Spurt and Jungle Rush come back faster.",
     "source": "community",
     "confidence": "high"
    },
    "merry": {
-    "line": "HFDB can S3-buff + S2 every turn; Merry Ding Dongs every 2 turns instead of 3.",
+    "line": "Merry Ding Dongs every 2 turns instead of 3.",
     "source": "community",
     "confidence": "high"
    }
@@ -2895,11 +2885,6 @@
    "chastity": {
     "line": "Mermaid Scarf makes Chastity's heals stronger after it deals damage, and its attacks stronger after it heals.",
     "source": "text",
-    "confidence": "high"
-   },
-   "conviction": {
-    "line": "Pride ping-pongs both halves every turn; Temperance S3 does both in one skill.",
-    "source": "community",
     "confidence": "high"
    },
    "cringe": {
@@ -3543,11 +3528,6 @@
    }
   },
   "rainbow-party-hat-dungeon": {
-   "bummer": {
-    "line": "Repeated basics trigger Kind S3 (Nature's Gift) multiple times per turn.",
-    "source": "community",
-    "confidence": "high"
-   },
    "dauntless": {
     "line": "Rainbow Party Hat repeats Dauntless's team basic attacks.",
     "source": "text",
@@ -3558,28 +3538,13 @@
     "source": "community",
     "confidence": "high"
    },
-   "down-bad": {
-    "line": "Kind S3 triggers per attack.",
-    "source": "community",
-    "confidence": "high"
-   },
    "jealous": {
     "line": "S1 grants 3 fragments × 2.",
     "source": "derived",
     "confidence": "high"
    },
-   "kind": {
-    "line": "You operate by hitting with the Rainbow Party Hat four times with normal attacks while building up stats with the Spider Necklace.",
-    "source": "community",
-    "confidence": "high"
-   },
-   "nostalgia": {
-    "line": "Repeated basics trigger Kind S3 (Nature's Gift) multiple times per turn.",
-    "source": "community",
-    "confidence": "high"
-   },
    "paranoia": {
-    "line": "Each basic is 2 hits → 4 hits/turn → 4 × 3% max-HP passive procs.",
+    "line": "Each basic is 2 hits → 4 hits/turn → more crits feeding her bleed-on-crit passive.",
     "source": "community",
     "confidence": "high"
    },
@@ -3635,11 +3600,6 @@
    "rejection": {
     "line": "Healing grows each turn — by turn 15 it is enormous.",
     "source": "derived",
-    "confidence": "high"
-   },
-   "resistance": {
-    "line": "Glee's speed/crit helps Resistance reach turn 15 faster — the synergy is via a teammate.",
-    "source": "community",
     "confidence": "high"
    },
    "temperance": {
@@ -3779,7 +3739,7 @@
     "confidence": "high"
    },
    "malice": {
-    "line": "Extra action ≠ extra turn: burn effects do not trigger twice.",
+    "line": "The extra action lets Malice fire Sabotage and Rip to Shreds on turn 1.",
     "source": "community",
     "confidence": "high"
    },
@@ -3978,7 +3938,7 @@
     "confidence": "high"
    },
    "desperate": {
-    "line": "Desperate's S3 on a low minion alongside Disdain AoE attempts a wipe with Special Top Hat.",
+    "line": "Desperate's S3 (Chomp) on a low minion spills overkill damage to all remaining enemies.",
     "source": "community",
     "confidence": "high"
    },
@@ -4050,7 +4010,7 @@
     "confidence": "high"
    },
    "pride": {
-    "line": "HF passive explodes every 6 hits — Spider stacks per crit hit.",
+    "line": "Steamroll hits once more per buff on Pride, stacking Spider Necklace's crit damage with every crit.",
     "source": "derived",
     "confidence": "high"
    },
