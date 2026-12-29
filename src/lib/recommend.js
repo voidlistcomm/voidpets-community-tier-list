@@ -224,7 +224,12 @@ export const passiveFit = (item, pet, sig) => {
   if (/basic attack/i.test(it) && sig.teamAttack && !/next basic attack/i.test(it)) {
     return { bonus: 5, why: `Its passive boosts basic attacks — ${pet.name} calls the whole team to attack.` }
   }
-  if (/cleanse|remove (a )?debuff/i.test(it) && /cleanse|remov\w* (a )?debuff/i.test(petText(pet))) {
+  // Cleanse rule (tightened Dec 28, 2026): the pet must cleanse ALLIES.
+  // Apathy's Sweep ("Remove a debuff at the start of each turn") and
+  // Determination's "Remove all debuffs from self" are self-only and do
+  // not count as a cleansing kit — the loose regex matched them and
+  // wrongly paired Pearl Cloche Hat with Apathy.
+  if (/cleanse|remove (a )?debuff/i.test(it) && /cleanse|remove all debuffs from (all )?allies|remove all debuffs from an ally/i.test(petText(pet))) {
     return { bonus: 5, why: `Its passive cleanses debuffs, matching ${pet.name}'s cleansing kit.` }
   }
   if (/ignore the first attack/i.test(it) && pet.role === 'Tank') {

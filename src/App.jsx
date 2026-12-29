@@ -2020,8 +2020,8 @@ export default function App() {
       }
       critByPet.forEach(({ name, count }) => {
         if (count < 2) weakSpots.push(count === 0
-          ? `${name} has no item with Crit Chance — every pet needs at least 2.`
-          : `${name} has only 1 item with Crit Chance — every pet needs at least 2.`)
+          ? `${name} has no item with Crit Chance — every pet should have at least 2 crit items.`
+          : `${name} has only 1 item with Crit Chance — every pet should have at least 2 crit items.`)
       })
       offRoleByPet.forEach(({ role, items, stats }, petName) => {
         const roleStats = Object.entries(ROLE_STAT_WEIGHTS[role] || ROLE_STAT_WEIGHTS.Fighter).filter(([, w]) => w >= 3).map(([k]) => k).join(' and ')

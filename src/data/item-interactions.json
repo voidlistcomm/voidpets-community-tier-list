@@ -10,7 +10,7 @@
   "webPairs": 196,
   "webNew": 176,
   "warnings": 17,
-  "totalPairs": 890
+  "totalPairs": 889
  },
  "pairs": {
   "adventure-buddy-hat": {
@@ -2289,22 +2289,22 @@
   },
   "jester-hat": {
    "apathy": {
-    "line": "S3 stun — open with it, use it again 3 turns later without waiting.",
+    "line": "Open with S3 (Ram) — it doesn't go on cooldown, so the stun is ready again next turn.",
     "source": "community",
     "confidence": "high"
    },
    "dauntless": {
-    "line": "Open S2 Supernova, then S2 again — but S3 needs a kill first.",
+    "line": "Open with S3 (Mass Ignition) — it doesn't go on cooldown, so it fires again next turn.",
     "source": "community",
     "confidence": "high"
    },
    "merry": {
-    "line": "S3 AoE burn + slow, 4-turn CD.",
+    "line": "Open with Ding Dong — it doesn't go on cooldown, so the team attacks again next turn.",
     "source": "community",
     "confidence": "high"
    },
    "mischief": {
-    "line": "S2 stun + defence-down, or S3 buff-steal.",
+    "line": "Open with S2 (Ambush) — it doesn't go on cooldown, so the stun and defense-down land again next turn.",
     "source": "community",
     "confidence": "high"
    },
@@ -3308,11 +3308,6 @@
    }
   },
   "pearl-cloche-hat": {
-   "apathy": {
-    "line": "Its passive cleanses debuffs, matching Apathy's cleansing kit.",
-    "source": "text",
-    "confidence": "high"
-   },
    "charity": {
     "line": "Pearl Cloche Hat lets Charity's healing also cleanse a debuff.",
     "source": "text",
