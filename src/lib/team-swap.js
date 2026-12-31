@@ -197,16 +197,13 @@ export const petEffectSignals = (pet) => {
   const consumesGeneric = /per debuff on the target|for each debuff on the target|at least one debuff/i.test(text)
   // Debuffs the game treats as debuffs for duration extension
   // (Sorrow Scarf, Denial's Quicksand). Brittle is NOT one — Allen
-  // tested Dec 27, 2026: Sorrow Scarf does not extend Brittle. Bleed
-  // is untested and stays in for now.
-  const extendableDebuffs = [...debuffs].filter((d) => d !== 'Brittle')
+  // tested Dec 27, 2026: Sorrow Scarf does not extend Brittle.
+  // Bleed is NOT one either — Allen tested Dec 31, 2026: the scarf
+  // does not affect bleed at all.
+  const extendableDebuffs = [...debuffs].filter((d) => d !== 'Brittle' && d !== 'Bleed')
   // The stricter list for claims that NAME the debuff (Denial's
-  // "X's Brittle lasts longer"): when Bleed is the only extendable
-  // debuff left but the pet also applies Brittle, the claim rested on
-  // Brittle — say nothing rather than present the untested bleed
-  // version as fact (Gluttony).
-  const extensionDebuffs = (extendableDebuffs.length === 1 && extendableDebuffs[0] === 'Bleed' && debuffs.has('Brittle'))
-    ? [] : extendableDebuffs
+  // "X's Brittle lasts longer") — the same list now that Bleed is out.
+  const extensionDebuffs = extendableDebuffs
   return {
     debuffs: [...debuffs], buffs: [...buffs],
     // Buffs this pet puts on an ally (not on itself) — what Santa Hat

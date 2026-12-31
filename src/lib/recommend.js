@@ -174,9 +174,10 @@ export const passiveFit = (item, pet, sig) => {
   // not the pet's own debuffs getting stronger. Duration extension
   // (Sorrow Scarf: "Debuffs applied last 1 turn longer") only counts
   // debuffs the game treats as debuffs for extension — Brittle does
-  // not count (Allen tested Dec 27, 2026), and a Brittle-only pet
-  // gets no extension fit at all (Gluttony: Brittle + Bleed is
-  // untested, so no claim is made either way).
+  // not count (Allen tested Dec 27, 2026) and neither does Bleed
+  // (Allen tested Dec 31, 2026), so a Bleed- or Brittle-only pet
+  // gets no extension fit at all (Gluttony, Curious, Paranoia,
+  // Rapture, Salty: no claim is made).
   if (/\bdebuff/i.test(it) && sig.debuffs.length
     && !/immunity to/i.test(it) && !/remove a debuff/i.test(it)) {
     if (/\bdebuffs applied last/i.test(it)) {
@@ -265,8 +266,8 @@ export const deadPassiveReason = (item, pet, sig) => {
   }
   // Sorrow Scarf: "Debuffs applied last 1 turn longer" — needs a
   // debuff the game treats as a debuff for extension (Brittle does
-  // not count — Allen tested Dec 27, 2026; bleed is untested and
-  // still counts).
+  // not count — Allen tested Dec 27, 2026; Bleed does not count
+  // either — Allen tested Dec 31, 2026).
   if (/\bdebuffs applied last/i.test(it)) {
     if (!(sig.extendableDebuffs || []).length) return noEffect(`${pet.name} applies no debuffs the scarf can extend`)
     return null

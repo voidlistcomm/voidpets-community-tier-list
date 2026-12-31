@@ -6,11 +6,11 @@
   "legendary-uber-interactions.md — Laser Chicken Hat corrected Dec 27 by Allen's in-game screenshot"
  ],
  "counts": {
-  "textPairs": 727,
+  "textPairs": 723,
   "webPairs": 196,
   "webNew": 176,
   "warnings": 17,
-  "totalPairs": 883
+  "totalPairs": 879
  },
  "pairs": {
   "adventure-buddy-hat": {
@@ -3749,11 +3749,6 @@
     "source": "text",
     "confidence": "high"
    },
-   "curious": {
-    "line": "Sorrow Scarf makes Curious's debuffs last a turn longer.",
-    "source": "text",
-    "confidence": "high"
-   },
    "dauntless": {
     "line": "Sorrow Scarf makes Dauntless's debuffs last a turn longer.",
     "source": "text",
@@ -3834,18 +3829,8 @@
     "source": "text",
     "confidence": "high"
    },
-   "paranoia": {
-    "line": "Sorrow Scarf makes Paranoia's debuffs last a turn longer.",
-    "source": "text",
-    "confidence": "high"
-   },
    "persistence": {
     "line": "Sorrow Scarf makes Persistence's debuffs last a turn longer.",
-    "source": "text",
-    "confidence": "high"
-   },
-   "rapture": {
-    "line": "Sorrow Scarf makes Rapture's debuffs last a turn longer.",
     "source": "text",
     "confidence": "high"
    },
@@ -3861,11 +3846,6 @@
    },
    "sadge": {
     "line": "Sorrow Scarf makes Sadge's debuffs last a turn longer.",
-    "source": "text",
-    "confidence": "high"
-   },
-   "salty": {
-    "line": "Sorrow Scarf makes Salty's debuffs last a turn longer.",
     "source": "text",
     "confidence": "high"
    },
