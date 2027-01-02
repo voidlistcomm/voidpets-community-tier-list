@@ -674,6 +674,12 @@ html.dark-mode .account-btn,html.dark-mode .primary-btn,html.dark-mode .section-
 html.dark-mode .light-btn{background:var(--ink);color:#1c1300;box-shadow:0 3px 0 #8a8266}
 html.dark-mode .google-btn{background:var(--ink);border:1px solid var(--ink);color:#1c1300}
 html.dark-mode .entry-chip.owned,html.dark-mode .collection-row.owned,html.dark-mode .collection-card.owned{background:#2b2210}
+/* Owned Higher Forms on the community board: the owned tint must not win over
+   the transparent Higher Form button in dark mode (Allen, Jan 1, 2027) — the
+   muddy olive showed on owned HF tiles while My Rankings (no .owned class)
+   showed the page background. Higher specificity so .hf wins, matching light
+   mode where .entry-chip.hf already comes later and wins. */
+html.dark-mode .entry-chip.owned.hf{background:transparent;border:none;padding:0}
 html.dark-mode .admin-panel{background:#2a1418}
 html.dark-mode .rec-warning,html.dark-mode .gear-warning{color:#ff9a92}
 html.dark-mode .gear-synergy{color:#ffc53d}
