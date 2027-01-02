@@ -2845,7 +2845,7 @@ export default function App() {
                 <div className="tier-label" style={{ background: TIER_COLORS[g.tier] }}><b>{g.tier}</b><small>TIER</small></div>
                 <div className="tier-content">
                   {g.list.map(({ entry }) => (
-                    <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={entry.name}>
+                    <button key={entry.id} type="button" className={`entry-chip${hfClass(entry)}`} onClick={() => setSelected(entry)} title={entry.name}>
                       {entry.image_url
                         ? <img className={chipImgClass(entry)} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                         : <span className={chipSymbolClass(entry)}>{entry.category === 'item' ? '✧' : '✿'}</span>}
@@ -3049,7 +3049,7 @@ export default function App() {
                           {g.list.map(({ entry, tier }) => {
                             const lean = voteLean(entry.id, votes)
                             return (
-                              <button key={entry.id} type="button" className="entry-chip" onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
+                              <button key={entry.id} type="button" className={`entry-chip${hfClass(entry)}`} onClick={() => setSelected(entry)} title={`${entry.name} — your vote: ${tier}`}>
                                 {entry.image_url
                                   ? <img className={chipImgClass(entry)} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                                   : <span className={chipSymbolClass(entry)}>{entry.category === 'item' ? '✧' : '✿'}</span>}
@@ -3704,7 +3704,7 @@ export default function App() {
                   {teamPickerPets.map((e) => {
                     const onTeam = team.pets.includes(e.id)
                     return (
-                      <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
+                      <button key={e.id} type="button" className={onTeam ? `entry-chip team-pick on-team${hfClass(e)}` : `entry-chip team-pick${hfClass(e)}`} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
                         {e.image_url
                           ? <img className={`chip-image pet${elClass(e)}${hfClass(e)}`} src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                           : <span className={`chip-symbol pet${elClass(e)}`}>✿</span>}
@@ -3789,7 +3789,7 @@ export default function App() {
                 <div className="tier-label" style={{ background: TIER_COLORS[row.tier] }}><b>{row.tier}</b><small>TIER</small></div>
                 <div className="tier-content">
                   {row.entries.length ? row.entries.map((entry) => (
-                    <button key={entry.id} className={isOwned(entry.id) ? 'entry-chip owned' : 'entry-chip'} onClick={() => { setSelected(entry); setToast('') }}>
+                    <button key={entry.id} className={isOwned(entry.id) ? `entry-chip owned${hfClass(entry)}` : `entry-chip${hfClass(entry)}`} onClick={() => { setSelected(entry); setToast('') }}>
                       {isOwned(entry.id) && <span className="owned-mark" title="You own this">✓</span>}
                       {hasUnreadNotes(entry.id) && <span className="unread-star" title="New field note you haven't opened yet">★</span>}
                       {entry.image_url
@@ -3863,7 +3863,7 @@ export default function App() {
               const entry = collectionEntries.find((e) => e.id === id)
               if (!entry) return null
               return (
-                <button key={id} type="button" className="entry-chip arrival-chip" onClick={() => setSelected(entry)} title={`Open ${entry.name}`}>
+                <button key={id} type="button" className={`entry-chip arrival-chip${hfClass(entry)}`} onClick={() => setSelected(entry)} title={`Open ${entry.name}`}>
                   <span className="arrival-badge">NEW</span>
                   {entry.image_url
                     ? <img className={chipImgClass(entry)} src={entry.image_url} alt={entry.name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
