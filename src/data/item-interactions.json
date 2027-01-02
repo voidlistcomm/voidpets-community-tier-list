@@ -4,14 +4,15 @@
   "matrix-space-data.json — text-pass matrix (site INTERACTIONS / per-skill / Focus table / recommender)",
   "research_notes/voidpet-item-pet-interactions-20261227-1124/report.md §1/§2/§3 — web layer",
   "legendary-uber-interactions.md — Laser Chicken Hat corrected Dec 27 by Allen's in-game screenshot",
-  "Chagrin — 4 text pairs added Jan 1, 2027 from matrix-space-data.json (Titanium Tiara, Legionnaire Hat, Bubblegum Scarf, Lemon Dolphin Float); hand-added, do NOT regenerate with build-interactions.mjs (it reverts the Dec 28/31 audit fixes)."
+  "Chagrin — 4 text pairs added Jan 1, 2027 from matrix-space-data.json (Titanium Tiara, Legionnaire Hat, Bubblegum Scarf, Lemon Dolphin Float); hand-added, do NOT regenerate with build-interactions.mjs (it reverts the Dec 28/31 audit fixes).",
+  "Blue Tie x Chagrin — added Jan 1, 2027 from Johnny's in-game answer (Discord, 11:50 PM): the boost applies to a manually-cast Razor Tail, not the free one from Skittish. Hand-added, do NOT regenerate with build-interactions.mjs."
  ],
  "counts": {
   "textPairs": 727,
   "webPairs": 196,
   "webNew": 176,
   "warnings": 17,
-  "totalPairs": 883
+  "totalPairs": 884
  },
  "pairs": {
   "adventure-buddy-hat": {
@@ -296,6 +297,11 @@
    },
    "apathy": {
     "line": "Apathy's S1 reduces defence by 30% — Blue Tie makes the defence-shred hit a real hit.",
+    "source": "community",
+    "confidence": "high"
+   },
+   "chagrin": {
+    "line": "Chagrin's S1 Razor Tail is the attack Blue Tie boosts — after Brave Face or Skedaddle, the next manually-cast Razor Tail deals +100% damage. The free Razor Tail from Skittish doesn't get the boost; cast Razor Tail yourself (Johnny, Jan 1, 2027). Speed 4 and Crit Chance 3% also feed Skittish.",
     "source": "community",
     "confidence": "high"
    },
