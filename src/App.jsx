@@ -8,6 +8,7 @@ import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
 import { getOrCreateSessionId, mergeActivity, aggregateVisits, mergeUserActivity, matchReportsByEmail, compressActivity } from './lib/admin-dashboard'
 import { scanVoteFraud } from './lib/vote-fraud'
+import { getIpHash } from './lib/ip-hash'
 import catalogue from './data/catalogue.json'
 import itemInteractions from './data/item-interactions.json'
 
@@ -2458,7 +2459,13 @@ export default function App() {
       // updates the vote instead of tripping the one-vote-per-user
       // unique constraint with a raw database error.
       const voteTable = boardMode === 'sub1k' ? 'sub1k_votes' : 'entry_votes'
-      const { error } = await supabase.from(voteTable).upsert({ entry_id: entryId, user_id: user.id, tier }, { onConflict: 'entry_id,user_id' })
+      // Hashed IP for abuse-spotting — entry_votes only (sub1k_votes
+      // has no ip_hash column). A failed lookup must never block the
+      // vote: ip_hash is omitted, the stored hash (if any) is kept.
+      const ipHash = voteTable === 'entry_votes' ? await getIpHash() : null
+      const voteRow = { entry_id: entryId, user_id: user.id, tier }
+      if (ipHash) voteRow.ip_hash = ipHash
+      const { error } = await supabase.from(voteTable).upsert(voteRow, { onConflict: 'entry_id,user_id' })
       if (error) throw error
       await loadAll()
       setToast(boardMode === 'sub1k' ? 'Your Sub 1K vote has been saved.' : 'Your community vote has been saved.')
@@ -2476,7 +2483,10 @@ export default function App() {
     if (!supabase) { dbUnavailable(); return }
     let error
     try {
-      ;({ error } = await supabase.from('entry_descriptions').insert({ entry_id: selected.id, user_id: user.id, body: descText.trim() }))
+      const ipHash = await getIpHash()
+      const noteRow = { entry_id: selected.id, user_id: user.id, body: descText.trim() }
+      if (ipHash) noteRow.ip_hash = ipHash
+      ;({ error } = await supabase.from('entry_descriptions').insert(noteRow))
     } catch (err) { setToast('Could not publish your note: ' + (err.message || 'database unreachable')); return }
     if (error) { setToast('Could not publish your note: ' + error.message); return }
     setDescText(''); await loadAll(); setToast('Your field note has been published.')
