@@ -7,6 +7,7 @@ import { focusScarfEffects } from './lib/focus-scarf'
 import { petDependentEffects } from './lib/pet-dependent-items'
 import { validateBugFiles, bugFileRejectReason, bugScreenshotPath, MAX_BUG_SCREENSHOTS, MAX_BUG_SCREENSHOT_BYTES, BUG_SCREENSHOTS_BUCKET } from './lib/bug-screenshots'
 import { getOrCreateSessionId, mergeActivity, aggregateVisits, mergeUserActivity, matchReportsByEmail, compressActivity } from './lib/admin-dashboard'
+import { scanVoteFraud } from './lib/vote-fraud'
 import catalogue from './data/catalogue.json'
 import itemInteractions from './data/item-interactions.json'
 
@@ -580,6 +581,11 @@ export default function App() {
   const [adminVisitsLive, setAdminVisitsLive] = useState(false) // page_views table exists yet?
   const [adminReports, setAdminReports] = useState([]) // bug_reports rows, newest first
   const [adminAccounts, setAdminAccounts] = useState([]) // profiles rows, newest first
+  // Vote-fraud watch (Jan 2, 2027): the detection model (src/lib/vote-fraud)
+  // runs live on the votes/profiles/descriptions loaded below and flags
+  // accounts for manual review. Null when the fraud queries fail — the
+  // rest of the dashboard still loads.
+  const [adminFraud, setAdminFraud] = useState(null) // { flagged, watched, all_accounts, totals, copycat_pairs } or null
   // Per-account drill-down (Dec 19, 2026): click a row in the Accounts
   // table to see everything that user has done. adminUserDetail holds
   // the loaded rows for the open account (or null when none is open).
@@ -1283,8 +1289,9 @@ export default function App() {
       profRes, profCount, votesRes, votesCount, descsRes, descsCount,
       likesRes, likesCount, reportsRes, openCount,
       viewsAllCount, views7Count, viewsTodayCount, sessionsRes,
+      fraudVotesRes, fraudDescsRes,
     ] = await Promise.all([
-      q('accounts', supabase.from('profiles').select('id,username,display_name,is_admin,is_moderator,created_at').order('created_at', { ascending: false }).limit(500)),
+      q('accounts', supabase.from('profiles').select('id,username,display_name,is_admin,is_moderator,created_at,floor').order('created_at', { ascending: false }).limit(500)),
       q('accounts', supabase.from('profiles').select('*', { count: 'exact', head: true })),
       q('votes', supabase.from('entry_votes').select('id,entry_id,user_id,tier,created_at').order('created_at', { ascending: false }).limit(200)),
       q('votes', supabase.from('entry_votes').select('*', { count: 'exact', head: true })),
@@ -1298,6 +1305,12 @@ export default function App() {
       isAdmin ? q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true }).gte('visited_at', sevenAgo.toISOString())) : Promise.resolve(null),
       isAdmin ? q('visits', supabase.from('page_views').select('*', { count: 'exact', head: true }).gte('visited_at', dayStart.toISOString())) : Promise.resolve(null),
       isAdmin ? q('visits', supabase.from('page_views').select('visited_at,session_id').gte('visited_at', fourteenAgo.toISOString()).order('visited_at', { ascending: false }).limit(5000)) : Promise.resolve(null),
+      // Vote-fraud watch (Jan 2, 2027): full vote + description rows for the
+      // detection model. Separate from the capped activity-feed queries
+      // above so the scan never undercounts. If either fails the scan is
+      // skipped (adminFraud stays null) and the rest loads as normal.
+      q('fraud', supabase.from('entry_votes').select('id,entry_id,user_id,tier,created_at').order('created_at', { ascending: false }).limit(2000)),
+      q('fraud', supabase.from('entry_descriptions').select('id,entry_id,user_id,created_at,reported,hidden').order('created_at', { ascending: false }).limit(2000)),
     ])
     const profiles = profRes?.data || []
     const votesRows = votesRes?.data || []
@@ -1312,6 +1325,16 @@ export default function App() {
     descsRows.forEach((d) => { commentById[d.id] = d })
     setAdminAccounts(profiles)
     setAdminReports(reportsRows)
+    // Vote-fraud watch (Jan 2, 2027): run the detection model on the full
+    // vote rows. A failure here (or a failed fraud query above) leaves
+    // adminFraud null and never touches the rest of the dashboard.
+    if (fraudVotesRes && fraudDescsRes) {
+      try {
+        setAdminFraud(scanVoteFraud({ profiles, votes: fraudVotesRes.data || [], descriptions: fraudDescsRes.data || [] }))
+      } catch { setAdminFraud(null) }
+    } else {
+      setAdminFraud(null)
+    }
     setAdminActivity(mergeActivity({
       votes: votesRows, comments: descsRows, likes: likesRows,
       reports: reportsRows, accounts: profiles,
@@ -3269,6 +3292,36 @@ export default function App() {
                     </div>
                   )}
                   {adminLoading && !adminCounts && <p className="muted">Loading the dashboard…</p>}
+
+                  <div className="detail-heading">VOTE FRAUD WATCH</div>
+                  {adminLoaded && !adminFraud && <p className="muted">Fraud scan unavailable — the vote data could not be loaded this time.</p>}
+                  {adminFraud && (
+                    <>
+                      <p className="muted">{adminFraud.totals.voting_accounts} voting accounts · {adminFraud.totals.votes} votes · {adminFraud.totals.flagged} flagged · {adminFraud.totals.watched} on watch. Nothing auto-bans — flags are for manual review only.</p>
+                      {adminFraud.flagged.length === 0
+                        ? <p className="muted">No accounts flagged.</p>
+                        : adminFraud.flagged.map((a) => (
+                          <div key={a.user_id} className="admin-report">
+                            <div className="admin-report-head">
+                              <b>{a.name}</b>
+                              <span className="admin-report-status">score {a.score}</span>
+                              <span className="muted">{a.votes} votes · floor {a.floor ?? '—'}{a.is_admin ? ' · Admin' : a.is_moderator ? ' · Moderator' : ''}</span>
+                            </div>
+                            {a.signals.map((s, i) => (
+                              <p key={i}>{s.severity} {s.code}: {s.detail}</p>
+                            ))}
+                          </div>
+                        ))}
+                      {adminFraud.watched.length > 0 && (
+                        <>
+                          <div className="detail-heading">ON WATCH · {adminFraud.watched.length}</div>
+                          {adminFraud.watched.map((a) => (
+                            <p key={a.user_id} className="muted"><b>{a.name}</b> — score {a.score}, {a.votes} votes — {a.signals.map((s) => `${s.code}: ${s.detail}`).join('; ')}</p>
+                          ))}
+                        </>
+                      )}
+                    </>
+                  )}
 
                   {isAdmin && (
                     <>
