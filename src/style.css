@@ -352,16 +352,10 @@ footer a:hover{color:var(--gold)}
 /* Higher Form art is pale in places (white Estrangement, mint Down Bad) and
    washes out on the light element backdrops — a soft silhouette shadow keeps
    it readable. Scoped to .hf so base pets are untouched. */
-.chip-image.hf,.entry-image.hf,.team-pet-img.hf,.collection-card img.hf{filter:drop-shadow(0 4px 8px rgba(15,10,50,.6))}
-/* Higher Form element backdrops (Allen, Jan 1, 2027): the pale Higher Form
-   art washes out on the light pastel element colours, so Higher Forms use
-   these darker element colours instead. Same element order as the main
-   palette — Fire, Earth, Wood, Water, Metal. Overrides the .el-* rules. */
-.chip-image.pet.el-fire.hf,.entry-image.pet.el-fire.hf,.collection-card img.pet.el-fire.hf,.team-pet-img.el-fire.hf{background:#804050}
-.chip-image.pet.el-earth.hf,.entry-image.pet.el-earth.hf,.collection-card img.pet.el-earth.hf,.team-pet-img.el-earth.hf{background:#808060}
-.chip-image.pet.el-wood.hf,.entry-image.pet.el-wood.hf,.collection-card img.pet.el-wood.hf,.team-pet-img.el-wood.hf{background:#408050}
-.chip-image.pet.el-water.hf,.entry-image.pet.el-water.hf,.collection-card img.pet.el-water.hf,.team-pet-img.el-water.hf{background:#406080}
-.chip-image.pet.el-metal.hf,.entry-image.pet.el-metal.hf,.collection-card img.pet.el-metal.hf,.team-pet-img.el-metal.hf{background:#606080}
+/* Higher Forms (Allen, Jan 1, 2027): no element background at all — the
+   original art is shown directly, as sent. Overrides the .el-* rules
+   (same specificity, later in the file, so it wins). */
+.chip-image.pet.hf,.entry-image.pet.hf,.collection-card img.pet.hf,.team-pet-img.hf{background:transparent}
 /* Item backdrops tinted by rarity — colours sampled from the game's own item screens (Allen's screenshots Dec 27: Rare header #70c7da / tile #9adee3, Epic header #e986fa / tile #f7c6fe; Legendary gold and Uber red per the game's rarity key) */
 .chip-image.rar-rare,.entry-image.rar-rare,.collection-card img.rar-rare,.chip-symbol.rar-rare,.gear-chip img.rar-rare,.gear-pick-row img.rar-rare{background:#9adee3}
 .chip-image.rar-epic,.entry-image.rar-epic,.collection-card img.rar-epic,.chip-symbol.rar-epic,.gear-chip img.rar-epic,.gear-pick-row img.rar-epic{background:#f7c6fe}
@@ -677,13 +671,9 @@ html.dark-mode .chip-image.pet.el-water,html.dark-mode .entry-image.pet.el-water
 html.dark-mode .chip-image.pet.el-wood,html.dark-mode .entry-image.pet.el-wood,html.dark-mode .collection-card img.pet.el-wood,html.dark-mode .chip-symbol.pet.el-wood,html.dark-mode .team-pet-img.el-wood{background:#33582f}
 html.dark-mode .chip-image.pet.el-earth,html.dark-mode .entry-image.pet.el-earth,html.dark-mode .collection-card img.pet.el-earth,html.dark-mode .chip-symbol.pet.el-earth,html.dark-mode .team-pet-img.el-earth{background:#6b5a33}
 html.dark-mode .chip-image.pet.el-metal,html.dark-mode .entry-image.pet.el-metal,html.dark-mode .collection-card img.pet.el-metal,html.dark-mode .chip-symbol.pet.el-metal,html.dark-mode .team-pet-img.el-metal{background:#454e5e}
-/* Higher Form element backdrops in dark mode too — same darker colours, so a
-   Higher Form looks the same in both modes. */
-html.dark-mode .chip-image.pet.el-fire.hf,html.dark-mode .entry-image.pet.el-fire.hf,html.dark-mode .collection-card img.pet.el-fire.hf,html.dark-mode .team-pet-img.el-fire.hf{background:#804050}
-html.dark-mode .chip-image.pet.el-earth.hf,html.dark-mode .entry-image.pet.el-earth.hf,html.dark-mode .collection-card img.pet.el-earth.hf,html.dark-mode .team-pet-img.el-earth.hf{background:#808060}
-html.dark-mode .chip-image.pet.el-wood.hf,html.dark-mode .entry-image.pet.el-wood.hf,html.dark-mode .collection-card img.pet.el-wood.hf,html.dark-mode .team-pet-img.el-wood.hf{background:#408050}
-html.dark-mode .chip-image.pet.el-water.hf,html.dark-mode .entry-image.pet.el-water.hf,html.dark-mode .collection-card img.pet.el-water.hf,html.dark-mode .team-pet-img.el-water.hf{background:#406080}
-html.dark-mode .chip-image.pet.el-metal.hf,html.dark-mode .entry-image.pet.el-metal.hf,html.dark-mode .collection-card img.pet.el-metal.hf,html.dark-mode .team-pet-img.el-metal.hf{background:#606080}
+/* Higher Forms in dark mode too — no element background, original art shown
+   directly. Same specificity as the dark-mode .el-* rules, later, so wins. */
+html.dark-mode .chip-image.pet.hf,html.dark-mode .entry-image.pet.hf,html.dark-mode .collection-card img.pet.hf,html.dark-mode .team-pet-img.hf{background:transparent}
 html.dark-mode .chip-image.rar-rare,html.dark-mode .entry-image.rar-rare,html.dark-mode .collection-card img.rar-rare,html.dark-mode .chip-symbol.rar-rare,html.dark-mode .gear-chip img.rar-rare,html.dark-mode .gear-pick-row img.rar-rare{background:#155263}
 html.dark-mode .chip-image.rar-epic,html.dark-mode .entry-image.rar-epic,html.dark-mode .collection-card img.rar-epic,html.dark-mode .chip-symbol.rar-epic,html.dark-mode .gear-chip img.rar-epic,html.dark-mode .gear-pick-row img.rar-epic{background:#6b3a7d}
 html.dark-mode .chip-image.rar-legendary,html.dark-mode .entry-image.rar-legendary,html.dark-mode .collection-card img.rar-legendary,html.dark-mode .chip-symbol.rar-legendary,html.dark-mode .gear-chip img.rar-legendary,html.dark-mode .gear-pick-row img.rar-legendary{background:#7a6420}
