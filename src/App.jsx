@@ -149,10 +149,11 @@ const TIER_COLORS = { SS: '#ffd400', S: '#ff5a3c', A: '#b26bff', B: '#4da3ff', C
 const elClass = (entry) => (entry && entry.category === 'pet' && entry.element ? ` el-${entry.element.toLowerCase()}` : '')
 // Item tile backdrop by rarity — suffix appended to the item image/symbol classes.
 const rarClass = (entry) => (entry && entry.category === 'item' && entry.rarity ? ` rar-${entry.rarity.toLowerCase()}` : '')
-const chipImgClass = (entry) => (entry.category === 'pet' ? `chip-image pet${elClass(entry)}` : `chip-image${rarClass(entry)}`)
+const hfClass = (entry) => (entry && entry.id && entry.id.endsWith('-higher-form') ? ' hf' : '')
+const chipImgClass = (entry) => (entry.category === 'pet' ? `chip-image pet${elClass(entry)}${hfClass(entry)}` : `chip-image${rarClass(entry)}`)
 const chipSymbolClass = (entry) => (entry.category === 'pet' ? `chip-symbol pet${elClass(entry)}` : `chip-symbol${rarClass(entry)}`)
-const entryImgClass = (entry) => (entry.category === 'pet' ? `entry-image pet${elClass(entry)}` : `entry-image${rarClass(entry)}`)
-const collectionImgClass = (entry) => (entry.category === 'pet' ? `pet${elClass(entry)}` : (rarClass(entry).trim() || undefined))
+const entryImgClass = (entry) => (entry.category === 'pet' ? `entry-image pet${elClass(entry)}${hfClass(entry)}` : `entry-image${rarClass(entry)}`)
+const collectionImgClass = (entry) => (entry.category === 'pet' ? `pet${elClass(entry)}${hfClass(entry)}` : (rarClass(entry).trim() || undefined))
 const TIER_VALUE = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 }
 
 // --- New Arrivals (Dec 19, 2026) --------------------------------------
@@ -3513,7 +3514,7 @@ export default function App() {
                     <>
                       <button type="button" className="team-slot-remove" onClick={() => removePetFromTeam(slotIdx)} aria-label={`Remove ${p.name} from team`}>×</button>
                       {p.image_url
-                        ? <img className={`team-pet-img${elClass(p)}`} src={p.image_url} alt={p.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                        ? <img className={`team-pet-img${elClass(p)}${hfClass(p)}`} src={p.image_url} alt={p.name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
                         : <span className={`chip-symbol pet${elClass(p)}`}>✿</span>}
                       <b>{p.name}</b>
                       <small>{p.role} · {p.element} · Tier {communityTier(p.id)}</small>
@@ -3705,7 +3706,7 @@ export default function App() {
                     return (
                       <button key={e.id} type="button" className={onTeam ? 'entry-chip team-pick on-team' : 'entry-chip team-pick'} disabled={onTeam} onClick={() => addPetToTeam(e.id)} title={onTeam ? 'Already on your team' : `Add ${e.name} to your team`}>
                         {e.image_url
-                          ? <img className={`chip-image pet${elClass(e)}`} src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
+                          ? <img className={`chip-image pet${elClass(e)}${hfClass(e)}`} src={e.image_url} alt={e.name} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none' }} />
                           : <span className={`chip-symbol pet${elClass(e)}`}>✿</span>}
                         <span>{e.name}</span>
                         <small>{e.rarity} · {e.role} · Tier {communityTier(e.id)}</small>
