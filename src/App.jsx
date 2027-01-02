@@ -156,19 +156,19 @@ const entryImgClass = (entry) => (entry.category === 'pet' ? `entry-image pet${e
 const collectionImgClass = (entry) => (entry.category === 'pet' ? `pet${elClass(entry)}${hfClass(entry)}` : (rarClass(entry).trim() || undefined))
 const TIER_VALUE = { SS: 6, S: 5, A: 4, B: 3, C: 2, D: 1 }
 
-// --- New Arrivals (Dec 19, 2026) --------------------------------------
+// --- New Arrivals (Jan 1, 2027) ---------------------------------------
 // Refreshed each month with that month's additions: add one line per
 // entry, { id, added }. Only entries whose release month is verified in
-// the project notes go in. December 2026: HigherForm Pride (added Dec
-// 2026 per NamuWiki / GameGeekFusion — see research/rarity-notes.md)
-// and Santa Hat (seasonal December item). Entries from earlier months
-// are left out entirely — e.g. HigherForm Estrangement (Oct 2026) does
-// not belong here. If a release month cannot be verified, leave the
-// entry out rather than guessing. Higher Form ids are the synthetic
-// `${slug}-higher-form` ids the board uses (see collectionEntries).
+// the project notes go in. January 2027: Chagrin (dropped Jan 1, 2027,
+// Allen's screenshots). December 2026 entries are out — HigherForm
+// Pride and Santa Hat were December, and Allen asked Jan 1, 2027 to
+// take the Higher Form out of the New section and noted it is not
+// December anymore. Entries from earlier months are left out entirely.
+// If a release month cannot be verified, leave the entry out rather
+// than guessing. Higher Form ids are the synthetic `${slug}-higher-form`
+// ids the board uses (see collectionEntries).
 const NEW_ARRIVALS = [
-  { id: 'pride-higher-form', added: 'December 2026' },
-  { id: 'santa-hat', added: 'December 2026' },
+  { id: 'chagrin', added: 'January 2027' },
 ]
 
 // --- Team Builder item stats (Dec 19, 2026; badges reworked Dec 21, 2026) ---
@@ -3853,10 +3853,10 @@ export default function App() {
           <div className="section-heading">
             <div>
               <div className="eyebrow">FRESH IN THE DUNGEON</div>
-              <h2>New this month — <em>December 2026</em></h2>
+              <h2>New this month — <em>January 2027</em></h2>
               <p>What just dropped. Updated at the start of every month.</p>
             </div>
-            <div className="live-pill"><i /> DECEMBER 2026</div>
+            <div className="live-pill"><i /> JANUARY 2027</div>
           </div>
           <div className="arrivals-grid">
             {NEW_ARRIVALS.map(({ id, added }) => {
