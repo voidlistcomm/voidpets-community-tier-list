@@ -1,16 +1,17 @@
 {
- "generated": "2026-12-27",
+ "generated": "2027-01-01",
  "sources": [
   "matrix-space-data.json — text-pass matrix (site INTERACTIONS / per-skill / Focus table / recommender)",
   "research_notes/voidpet-item-pet-interactions-20261227-1124/report.md §1/§2/§3 — web layer",
-  "legendary-uber-interactions.md — Laser Chicken Hat corrected Dec 27 by Allen's in-game screenshot"
+  "legendary-uber-interactions.md — Laser Chicken Hat corrected Dec 27 by Allen's in-game screenshot",
+  "Chagrin — 4 text pairs added Jan 1, 2027 from matrix-space-data.json (Titanium Tiara, Legionnaire Hat, Bubblegum Scarf, Lemon Dolphin Float); hand-added, do NOT regenerate with build-interactions.mjs (it reverts the Dec 28/31 audit fixes)."
  ],
  "counts": {
-  "textPairs": 723,
+  "textPairs": 727,
   "webPairs": 196,
   "webNew": 176,
   "warnings": 17,
-  "totalPairs": 879
+  "totalPairs": 883
  },
  "pairs": {
   "adventure-buddy-hat": {
@@ -452,6 +453,11 @@
    },
    "temperance": {
     "line": "Bubblegum Scarf makes Temperance's buffs last a turn longer.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chagrin": {
+    "line": "Bubblegum Scarf makes Chagrin's buffs last a turn longer.",
     "source": "text",
     "confidence": "high"
    }
@@ -2634,6 +2640,11 @@
     "line": "Legionnaire Hat boosts Spite's direct hits for each debuff it places.",
     "source": "text",
     "confidence": "high"
+   },
+   "chagrin": {
+    "line": "Legionnaire Hat boosts Chagrin's direct hits for each debuff it places.",
+    "source": "text",
+    "confidence": "high"
    }
   },
   "lemon-dolphin-float-dungeon": {
@@ -2824,6 +2835,11 @@
    },
    "spite": {
     "line": "Lemon Dolphin Float on Spite: S2 Laser — applying Healing Down deals damage based on the enemy's max HP.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chagrin": {
+    "line": "Lemon Dolphin Float on Chagrin: Razor Tail — applying Bleed deals damage based on the enemy's max HP.",
     "source": "text",
     "confidence": "high"
    }
@@ -4069,6 +4085,11 @@
    },
    "temperance": {
     "line": "Titanium Tiara turns Temperance's defense into counter damage.",
+    "source": "text",
+    "confidence": "high"
+   },
+   "chagrin": {
+    "line": "Titanium Tiara turns Chagrin's defense into counter damage.",
     "source": "text",
     "confidence": "high"
    }
