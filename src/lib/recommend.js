@@ -91,13 +91,21 @@ export const clearFitMinForRole = (role) => {
 // text ("increased by attack", "Damage increased by stamina", "based
 // on speed", "scales with defense", a crit mention). An item boosting
 // one of these powers the kit, not just the role.
+// Jan 1, 2027 (Chagrin): the trigger and the stat need not be adjacent
+// — "dealing damage based on your speed" and "50% of your speed as
+// defense and stamina" both scale off Speed, but the old adjacent-only
+// patterns missed them, so Chagrin's kit stats came back empty and the
+// recommender scored Speed items at 0 for him. The patterns now allow
+// up to ~20 non-terminator characters between trigger and stat, and a
+// "of your speed" conversion pattern covers the passive. Verified
+// against all 61 pets: the only kit-stats change is Chagrin ([]→Speed).
 export const kitStatsOf = (pet) => {
   const text = petText(pet)
   const out = new Set()
-  if (/(increased by|damage increased by|scales? with|based on) attack/i.test(text)) out.add('Attack')
-  if (/(based on|damage increased by|increased by) speed/i.test(text)) out.add('Speed')
-  if (/(damage increased by|increased by) stamina/i.test(text)) out.add('Stamina')
-  if (/scales? with defense|damage increased by defense/i.test(text)) out.add('Defense')
+  if (/(increased by|damage increased by|scales? with|based on)[^.,;]{0,20}?attack/i.test(text)) out.add('Attack')
+  if (/(based on|damage increased by|increased by)[^.,;]{0,20}?speed/i.test(text) || /\bof (?:your |the )?speed\b/i.test(text)) out.add('Speed')
+  if (/(damage increased by|increased by)[^.,;]{0,20}?stamina/i.test(text)) out.add('Stamina')
+  if (/scales? with[^.,;]{0,20}?defense|damage increased by[^.,;]{0,20}?defense/i.test(text)) out.add('Defense')
   if (/\bcrit/i.test(text)) out.add('Crit Chance')
   return out
 }
