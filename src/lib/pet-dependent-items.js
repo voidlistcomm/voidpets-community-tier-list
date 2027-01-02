@@ -675,7 +675,7 @@ export const PET_DEPENDENT_EFFECTS = {
     ],
     "rejection": [
       { label: "S1 Hydro Gulp", effect: "healing also deals damage to a random enemy, based on the amount healed" },
-      { label: "Passive Floor Cleaner", effect: "healing also deals damage to a random enemy, based on the amount healed" }
+      { label: "Passive Bottom Feeder", effect: "healing also deals damage to a random enemy, based on the amount healed" }
     ],
     "merry": [
       { label: "S1 Rejuvenate", effect: "healing also deals damage to a random enemy, based on the amount healed" }
